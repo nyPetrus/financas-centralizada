@@ -16,6 +16,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLocalStorage, writeLocalStorage } from "@/hooks/use-local-storage";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/app/login/actions";
 
@@ -40,26 +41,10 @@ const COLLAPSED_STORAGE_KEY = "sidebar-collapsed";
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
-
-  useEffect(() => {
-    try {
-      setCollapsed(localStorage.getItem(COLLAPSED_STORAGE_KEY) === "1");
-    } catch {
-      // ignore inaccessible storage
-    }
-  }, []);
+  const collapsed = useLocalStorage(COLLAPSED_STORAGE_KEY) === "1";
 
   function toggleCollapsed() {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(COLLAPSED_STORAGE_KEY, next ? "1" : "0");
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    writeLocalStorage(COLLAPSED_STORAGE_KEY, collapsed ? "0" : "1");
   }
 
   return (
