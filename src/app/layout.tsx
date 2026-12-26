@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Finances",
+  title: "Finanças Centralizada",
   description: "Personal finance and budget tracker",
 };
 
