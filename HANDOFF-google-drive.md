@@ -3,7 +3,7 @@
 Paste this as the first message of a new session, or ask Claude to read this
 file. Delete it once the work it describes is done.
 
-Continue the Google Drive work in this project (finances-app). Read the
+Continue the Google Drive work in this project (financas-gestao). Read the
 google-drive-conventions skill first.
 
 ## Goal
