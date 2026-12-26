@@ -29,7 +29,7 @@ see `src/lib/google-drive/`, `src/app/accounts/google-drive-*`).
   URL), since the callback route computes the redirect URI from the
   incoming request's own origin at runtime rather than a hardcoded value.
 - Deployed on Vercel, auto-deploys on push to `main`
-  (https://github.com/nyPetrus/finances-app). Live at
+  (https://github.com/nyPetrus/financas-gestao). Live at
   https://finances-app-two-zeta.vercel.app.
 - **Body font is Inter** (`src/app/layout.tsx`, loaded via `next/font/google`
   as `--font-inter`, wired to Tailwind's `--font-sans` in `globals.css`),

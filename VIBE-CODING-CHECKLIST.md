@@ -1,4 +1,4 @@
-# Vibe Coding Checklist — finances-app
+# Vibe Coding Checklist — financas-gestao
 
 Personal notes on good vibe-coding practice, written after a review of this
 repo on 2026-09-15. Keep this file updated as items get closed out — treat
