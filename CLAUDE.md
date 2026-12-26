@@ -29,8 +29,8 @@ see `src/lib/google-drive/`, `src/app/accounts/google-drive-*`).
   URL), since the callback route computes the redirect URI from the
   incoming request's own origin at runtime rather than a hardcoded value.
 - Deployed on Vercel, auto-deploys on push to `main`
-  (https://github.com/nyPetrus/financas-gestao). Live at
-  https://financas-concentrador.vercel.app.
+  (https://github.com/nyPetrus/financas-centralizada). Live at
+  https://financascentralizada.vercel.app.
 - **Body font is Inter** (`src/app/layout.tsx`, loaded via `next/font/google`
   as `--font-inter`, wired to Tailwind's `--font-sans` in `globals.css`),
   chosen for a numbers-heavy app because of its legibility at small sizes and

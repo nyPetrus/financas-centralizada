@@ -67,7 +67,7 @@ export function SidebarNav() {
           >
             <MenuIcon />
           </Button>
-          {!collapsed && <span className="truncate font-semibold">Finances</span>}
+          {!collapsed && <span className="truncate text-sm font-semibold">Finanças Centralizada</span>}
         </div>
         <NavContent pathname={pathname} collapsed={collapsed} />
       </aside>

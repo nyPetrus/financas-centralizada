@@ -5,8 +5,8 @@ import type { MetadataRoute } from "next";
 // src/proxy.ts — the browser fetches it without the session cookie.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Finances",
-    short_name: "Finances",
+    name: "Finanças Centralizada",
+    short_name: "Finanças",
     description: "Personal finance and budget tracker",
     start_url: "/",
     display: "standalone",
