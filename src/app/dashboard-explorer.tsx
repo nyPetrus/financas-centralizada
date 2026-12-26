@@ -173,7 +173,7 @@ export function DashboardExplorer({
   );
 
   function setAllMonths(visible: boolean) {
-    // toggle() uses a functional state update, so toggling several in a row composes.
+    // toggle() starts from the stored value, so toggling several in a row composes.
     for (const key of MONTH_KEYS) {
       if (hiddenMonthKeys.has(key) === visible) toggleMonthKey(key);
     }
