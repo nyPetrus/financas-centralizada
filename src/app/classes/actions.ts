@@ -13,7 +13,7 @@ import type { Autonomy } from "@/lib/supabase/types";
 export type ClassActionResult = { error: string | null };
 
 function friendlyError(message: string, code?: string) {
-  if (code === "23505") return "Já existe uma classe com esse nome.";
+  if (code === "23505") return "Já existe um subgrupo com esse nome.";
   return message;
 }
 
@@ -152,7 +152,7 @@ export async function updateClass(formData: FormData): Promise<ClassActionResult
     const categoryName = (link.categories as unknown as { name: string } | null)?.name ?? "um grupo";
     messages.push(
       unlinkError.code === "23503"
-        ? `Não foi possível desvincular "${categoryName}": ainda há transações ou regras de descrição que usam esse grupo com esta classe.`
+        ? `Não foi possível desvincular "${categoryName}": ainda há transações ou regras de descrição que usam esse grupo com este subgrupo.`
         : unlinkError.message,
     );
   }
@@ -175,7 +175,7 @@ export async function linkClassToCategory(classId: string, categoryId: string): 
     .insert({ user_id: user.id, category_id: categoryId, class_id: classId });
 
   revalidateClassPages();
-  if (error?.code === "23505") return { error: "Esta classe já está nesse grupo." };
+  if (error?.code === "23505") return { error: "Este subgrupo já está nesse grupo." };
   return { error: error?.message ?? null };
 }
 
@@ -208,8 +208,8 @@ export async function unlinkClassesFromCategories(
   if (blocked > 0) {
     messages.unshift(
       blocked === 1
-        ? "Não foi possível remover 1 classe do grupo: ainda há transações ou regras de descrição que usam os dois juntos."
-        : `Não foi possível remover ${blocked} classes dos grupos: ainda há transações ou regras de descrição que usam essas combinações.`,
+        ? "Não foi possível remover 1 subgrupo do grupo: ainda há transações ou regras de descrição que usam os dois juntos."
+        : `Não foi possível remover ${blocked} subgrupos dos grupos: ainda há transações ou regras de descrição que usam essas combinações.`,
     );
   }
 

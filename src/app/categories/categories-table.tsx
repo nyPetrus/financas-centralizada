@@ -90,7 +90,7 @@ const COLUMNS: {
 }[] = [
   { key: "name", label: "Nome", cellClassName: "max-w-96 font-medium", headerIcon: BoxIcon },
   { key: "type", label: "Tipo", cellClassName: "text-center" },
-  { key: "classes", label: "Classes", cellClassName: "text-center", headerIcon: TagIcon, headerIconOnly: true },
+  { key: "classes", label: "Subgrupos", cellClassName: "text-center", headerIcon: TagIcon, headerIconOnly: true },
   { key: "autonomy", label: "Autonomia", cellClassName: "text-center", headerIcon: LockOpenIcon, headerIconOnly: true },
 ];
 
@@ -236,9 +236,9 @@ export function CategoriesTable({
   function handleDelete() {
     const type = selectedCategories.length > 0 ? "category" : "class";
     const ids = type === "category" ? selectedCategories.map((c) => c.id) : selectedClasses.map((c) => c.id);
-    const noun = type === "category" ? ["grupo", "grupos"] : ["classe", "classes"];
-    const label = ids.length === 1 ? `${type === "category" ? "este" : "esta"} ${noun[0]}` : `${type === "category" ? "estes" : "estas"} ${ids.length} ${noun[1]}`;
-    const extra = type === "class" ? " Ela sai de todos os grupos em que está." : "";
+    const noun = type === "category" ? ["grupo", "grupos"] : ["subgrupo", "subgrupos"];
+    const label = ids.length === 1 ? `este ${noun[0]}` : `estes ${ids.length} ${noun[1]}`;
+    const extra = type === "category" ? "" : ids.length === 1 ? " Ele sai de todos os grupos em que está." : " Eles saem de todos os grupos em que estão.";
     if (!window.confirm(`Excluir ${label}?${extra} O que ainda estiver em uso não será excluído.`)) return;
     resetMessages();
     startDelete(async () => {
@@ -286,7 +286,7 @@ export function CategoriesTable({
     const expandSole = () => setExpanded((prev) => new Set(prev).add(soleCategory.id));
     extraActions.push(
       {
-        label: "Adicionar classe",
+        label: "Adicionar subgrupo",
         icon: PlusIcon,
         onClick: () => {
           expandSole();
@@ -294,7 +294,7 @@ export function CategoriesTable({
         },
       },
       {
-        label: "Vincular classe existente",
+        label: "Vincular subgrupo existente",
         icon: LinkIcon,
         onClick: () => {
           expandSole();
@@ -374,7 +374,7 @@ export function CategoriesTable({
           <div className="flex items-center gap-2 pl-6 font-normal">
             <CategoryIcon icon={classItem.icon} className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 truncate">{classItem.name}</span>
-            {!classItem.is_active && <Badge variant="outline">Inativa</Badge>}
+            {!classItem.is_active && <Badge variant="outline">Inativo</Badge>}
             {alsoIn.length > 0 && (
               <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                 também em
@@ -414,7 +414,7 @@ export function CategoriesTable({
           ) : (
             <DropdownMenu>
               <DropdownMenuTrigger
-                render={<Button variant="ghost" size="icon" aria-label="Adicionar grupo ou classe" title="Adicionar grupo ou classe" />}
+                render={<Button variant="ghost" size="icon" aria-label="Adicionar grupo ou subgrupo" title="Adicionar grupo ou subgrupo" />}
               >
                 <PlusIcon />
               </DropdownMenuTrigger>
@@ -425,7 +425,7 @@ export function CategoriesTable({
                 </DropdownMenuItem>
                 <DropdownMenuItem disabled={categories.length === 0} onClick={() => setAddClassFor("")}>
                   <TagIcon />
-                  Classe
+                  Subgrupo
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -526,7 +526,7 @@ export function CategoriesTable({
                         // Dashboard's dynamic table (no separate toggle).
                         onClick={column.key === "name" && canExpand ? () => toggleExpanded(key) : undefined}
                         title={
-                          column.key === "name" && canExpand ? (isExpanded ? "Ocultar classes" : "Mostrar classes") : undefined
+                          column.key === "name" && canExpand ? (isExpanded ? "Ocultar subgrupos" : "Mostrar subgrupos") : undefined
                         }
                         className={cn(column.cellClassName, column.key === "name" && canExpand && "cursor-pointer select-none")}
                       >
@@ -645,7 +645,7 @@ export function CategoriesTable({
         <Dialog open={editingClass !== null} onOpenChange={(open) => !open && setEditingClass(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Editar classe</DialogTitle>
+              <DialogTitle>Editar subgrupo</DialogTitle>
             </DialogHeader>
             <form
               id={`edit-class-${editingClass.id}`}
@@ -657,7 +657,7 @@ export function CategoriesTable({
                     if (result.error) setActionError(result.error);
                     else setEditingClass(null);
                   } catch (err) {
-                    setActionError(errorMessage(err, "Não foi possível atualizar a classe."));
+                    setActionError(errorMessage(err, "Não foi possível atualizar o subgrupo."));
                   }
                 });
               }}

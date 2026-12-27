@@ -158,7 +158,7 @@ export function AddMappingDialog({
             </Select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="class_id">Classe</Label>
+            <Label htmlFor="class_id">Subgrupo</Label>
             <Select
               name="class_id"
               value={classId}
@@ -171,8 +171,8 @@ export function AddMappingDialog({
                     !categoryId
                       ? "Escolha o grupo antes"
                       : classesForCategory.length === 0
-                        ? "Sem classes"
-                        : "Nenhuma"
+                        ? "Sem subgrupos"
+                        : "Nenhum"
                   }
                 />
               </SelectTrigger>

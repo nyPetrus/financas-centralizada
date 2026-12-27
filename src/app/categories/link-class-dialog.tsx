@@ -41,17 +41,17 @@ export function LinkClassDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Vincular classe existente a {category.name}</DialogTitle>
+          <DialogTitle>Vincular subgrupo existente a {category.name}</DialogTitle>
         </DialogHeader>
         {options.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Todas as classes ativas já estão neste grupo.</p>
+          <p className="text-sm text-muted-foreground">Todos os subgrupos ativos já estão neste grupo.</p>
         ) : (
           <form
             id="link-class-form"
             action={(formData) => {
               const classId = formData.get("class_id");
               if (typeof classId !== "string" || !classId) {
-                setError("Escolha uma classe.");
+                setError("Escolha um subgrupo.");
                 return;
               }
               setError(null);
@@ -61,17 +61,17 @@ export function LinkClassDialog({
                   if (result.error) setError(result.error);
                   else onClose();
                 } catch (err) {
-                  setError(errorMessage(err, "Não foi possível vincular a classe."));
+                  setError(errorMessage(err, "Não foi possível vincular o subgrupo."));
                 }
               });
             }}
             className="flex flex-col gap-4"
           >
             <div className="flex flex-col gap-2">
-              <Label htmlFor="class_id">Classe</Label>
+              <Label htmlFor="class_id">Subgrupo</Label>
               <Select name="class_id" required>
                 <SelectTrigger id="class_id">
-                  <SelectValue placeholder="Selecione uma classe" />
+                  <SelectValue placeholder="Selecione um subgrupo" />
                 </SelectTrigger>
                 <SelectContent>
                   {options.map((classItem) => (

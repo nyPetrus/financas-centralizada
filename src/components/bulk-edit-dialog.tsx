@@ -148,14 +148,14 @@ export function BulkEditDialog({
             </Select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="bulk-class">Classe</Label>
+            <Label htmlFor="bulk-class">Subgrupo</Label>
             <Select value={classValue} onValueChange={(value) => setClassValue(value ?? NO_CHANGE)}>
               <SelectTrigger id="bulk-class" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={NO_CHANGE}>Sem alteração</SelectItem>
-                <SelectItem value={CLEAR}>Sem classe</SelectItem>
+                <SelectItem value={CLEAR}>Sem subgrupo</SelectItem>
                 {classOptions.map((classItem) => (
                   <SelectItem key={classItem.id} value={classItem.id}>
                     <CategoryOptionLabel icon={classItem.icon} name={classItem.name} />
@@ -172,7 +172,7 @@ export function BulkEditDialog({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={NO_CHANGE}>Sem alteração</SelectItem>
-                <SelectItem value={CLEAR}>Padrão da classe</SelectItem>
+                <SelectItem value={CLEAR}>Padrão do subgrupo</SelectItem>
                 <SelectItem value="high"><AutonomyOptionLabel autonomy="high" /></SelectItem>
                 <SelectItem value="low"><AutonomyOptionLabel autonomy="low" /></SelectItem>
               </SelectContent>

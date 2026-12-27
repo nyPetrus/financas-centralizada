@@ -39,7 +39,7 @@ export function AddClassDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nova classe</DialogTitle>
+          <DialogTitle>Novo subgrupo</DialogTitle>
         </DialogHeader>
         <form
           id="add-class-form"
@@ -49,7 +49,7 @@ export function AddClassDialog({
               if (result.error) setError(result.error);
               else onOpenChange(false);
             } catch (err) {
-              setError(errorMessage(err, "Não foi possível criar a classe."));
+              setError(errorMessage(err, "Não foi possível criar o subgrupo."));
             }
           }}
           className="flex flex-col gap-4"

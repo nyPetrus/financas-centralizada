@@ -9,7 +9,7 @@ description: Use when showing a category, class, transaction type, autonomy or a
 value that has a symbol shows only the symbol, with the name as a `title`
 tooltip.** App-wide rule set by the user. Values without a symbol
 ("Sem grupo", descriptions) keep their text. A missing class is "—" in a
-table cell and "Sem classe" in Search's filters.
+table cell and "Sem subgrupo" in Search's filters.
 
 | Value | Symbol | Source | Render with | Original table |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@ Icons always sit left of names. The stored account type `manual` is labeled
   **and** name, because choosing from bare icons is error-prone. Use
   `CategoryOptionLabel` (categories and classes), `AccountOptionLabel`,
   `AccountTypeOptionLabel`, `AutonomyOptionLabel`,
-  `TransactionTypeOptionLabel`. Options with no symbol ("Nenhuma", "Sem alteração")
+  `TransactionTypeOptionLabel`. Options with no symbol ("Nenhum", "Sem alteração")
   stay text.
 - **Budget** shows icon + name: the category is each row's only label.
 

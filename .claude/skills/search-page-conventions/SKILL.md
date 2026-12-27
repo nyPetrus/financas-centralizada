@@ -71,7 +71,7 @@ With several rows selected, Edit opens `BulkEditDialog` →
 
 - Category, Class and Autonomy each start at **"Sem alteração", which is different
   from clearing**. Only fields present in `updates` are written; clearing
-  ("Sem grupo", "Sem classe", "Padrão da classe") sends `null`.
+  ("Sem grupo", "Sem subgrupo", "Padrão do subgrupo") sends `null`.
 - Picking a category limits Class to its classes and drops one that no longer
   fits.
 - Success clears the selection.

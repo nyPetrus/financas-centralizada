@@ -31,7 +31,7 @@ type CheckboxField = "account" | "category" | "class" | "autonomy";
 const FIELDS: { field: Field; label: string }[] = [
   { field: "account", label: "Conta" },
   { field: "category", label: "Grupo" },
-  { field: "class", label: "Classe" },
+  { field: "class", label: "Subgrupo" },
   { field: "autonomy", label: "Autonomia" },
   { field: "description", label: "Descrição" },
   { field: "date", label: "Data" },
@@ -142,7 +142,7 @@ export function SearchFilterBar({
         ...categories.map((category) => ({ value: category.id, label: category.name, icon: category.icon })),
       ],
       class: [
-        { value: UNCLASSED_VALUE, label: "Sem classe" },
+        { value: UNCLASSED_VALUE, label: "Sem subgrupo" },
         ...classes.map((classItem) => ({ value: classItem.id, label: classItem.name, icon: classItem.icon })),
       ],
       autonomy: AUTONOMY_VALUES.map((value) => ({

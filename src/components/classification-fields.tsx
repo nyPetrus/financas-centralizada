@@ -67,7 +67,7 @@ export function ClassificationFields({
           </Select>
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="class_id">Classe</Label>
+          <Label htmlFor="class_id">Subgrupo</Label>
           <Select
             name="class_id"
             value={classId}
@@ -76,7 +76,7 @@ export function ClassificationFields({
           >
             <SelectTrigger id="class_id">
               <SelectValue
-                placeholder={!categoryId ? "Escolha o grupo antes" : classOptions.length === 0 ? "Sem classes" : "Nenhuma"}
+                placeholder={!categoryId ? "Escolha o grupo antes" : classOptions.length === 0 ? "Sem subgrupos" : "Nenhum"}
               />
             </SelectTrigger>
             <SelectContent>
@@ -102,7 +102,7 @@ export function ClassificationFields({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="default">
-                Padrão da classe (<AutonomyOptionLabel autonomy={classDefault ?? DEFAULT_AUTONOMY} />)
+                Padrão do subgrupo (<AutonomyOptionLabel autonomy={classDefault ?? DEFAULT_AUTONOMY} />)
               </SelectItem>
               <SelectItem value="high"><AutonomyOptionLabel autonomy="high" /></SelectItem>
               <SelectItem value="low"><AutonomyOptionLabel autonomy="low" /></SelectItem>

@@ -114,7 +114,7 @@ const COLUMNS: {
   },
   {
     key: "class",
-    label: "Classe",
+    label: "Subgrupo",
     align: "center",
     cellClassName: "text-center",
     headerIcon: TagIcon,

@@ -20,7 +20,7 @@ export const CLASSIFICATION_LEVEL_LABELS: Record<ClassificationLevel, string> = 
   type: "Tipo",
   autonomy: "Autonomia",
   category: "Grupo",
-  class: "Classe",
+  class: "Subgrupo",
 };
 
 export const DEFAULT_CLASSIFICATION_LEVELS: ClassificationLevel[] = ["type", "autonomy", "category", "class"];

@@ -75,7 +75,7 @@ const COLUMNS: {
   },
   {
     key: "class",
-    label: "Classe",
+    label: "Subgrupo",
     align: "center",
     cellClassName: "text-center",
     headerIcon: TagIcon,
@@ -347,7 +347,7 @@ export function DescriptionsTable({
                 </Select>
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="class_id">Classe</Label>
+                <Label htmlFor="class_id">Subgrupo</Label>
                 <Select
                   name="class_id"
                   value={editClassId}
@@ -360,8 +360,8 @@ export function DescriptionsTable({
                         !editCategoryId
                           ? "Escolha o grupo antes"
                           : editClassesForCategory.length === 0
-                            ? "Sem classes"
-                            : "Nenhuma"
+                            ? "Sem subgrupos"
+                            : "Nenhum"
                       }
                     />
                   </SelectTrigger>

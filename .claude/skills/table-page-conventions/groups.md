@@ -15,7 +15,7 @@ One tree table for categories and their classes
   Type and Classes sort categories, Autonomy sorts classes. The other level
   stays by name.
 - **"+" is a menu**: Category or Class.
-- **"⋮" extras**: on one category, "Adicionar classe" and "Vincular classe existente"; on
+- **"⋮" extras**: on one category, "Adicionar subgrupo" and "Vincular subgrupo existente"; on
   class rows only, "Remover do grupo".
 - **Delete** needs a selection of one kind. Items in use are skipped, and the
   error offers "Desativar em vez de excluir". Desativar/Ativar works on mixed
