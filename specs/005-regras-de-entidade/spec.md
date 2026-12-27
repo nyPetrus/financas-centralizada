@@ -1,0 +1,127 @@
+# 005: Regras que geram a entidade
+
+- **Situação:** aguardando aprovação de Nayme
+- **Pedido por:** Nayme, em 27/12/2026
+- **Continua:** [004, entidade, grupo e subgrupo](../004-entidade-grupo-classe/spec.md)
+
+## Objetivo
+
+Preencher a entidade sem precisar cadastrar uma por uma. Nayme cria regras que
+dizem **em que parte da descrição está o nome**, e o app cria a entidade e a
+liga às transações.
+
+## Situação atual
+
+- O app só reconhece entidades já cadastradas, pelos textos de cada uma. Uma loja
+  ou pessoa nova fica sem entidade até alguém cadastrá-la.
+- Muitas descrições já trazem o nome depois de um começo fixo:
+
+| Descrição do banco | Nome |
+| --- | --- |
+| `transferência enviada\|fulano de tal` | fulano de tal |
+| `compra no débito\|loja x` | loja x |
+| `ifd*loja x` | loja x |
+
+## Regras
+
+### Tipos de regra
+
+1. **O nome vem depois de**: tem um texto, como `ifd*`. Se a descrição começa com
+   ele, o que vem em seguida é o nome da entidade.
+2. **Não gerar entidade**: tem um texto e o modo igual, começa com ou contém.
+   Serve para transferências entre contas de Nayme e para intermediários de
+   pagamento, que não dizem com quem foi a compra.
+3. Maiúsculas e minúsculas não fazem diferença. Se duas regras de nome servirem,
+   vale a de texto mais longo.
+
+### Limpeza do nome
+
+1. Saem do nome: a parcela no fim ("2/4"), aspas, espaços sobrando, CPF ou CNPJ no
+   começo ou no fim, e tudo o que vier depois de " - ", onde alguns bancos
+   colocam documento, banco e agência.
+2. O nome é salvo em minúsculas, como em toda entidade.
+3. Um nome com menos de 3 letras não gera entidade.
+4. Alguns nomes chegam cortados pelo banco. A entidade nasce com o nome cortado, e
+   Nayme pode corrigi-lo sem perder o reconhecimento.
+
+### Ordem
+
+Para cada transação **sem entidade**:
+
+1. Valem primeiro os textos das entidades já cadastradas, como hoje.
+2. Se nenhum servir e houver uma regra "Não gerar entidade" para a descrição, ela
+   fica sem entidade.
+3. Senão, a regra de nome separa o nome. Se já existe uma entidade com esse nome,
+   ou que nasceu dele, a transação é ligada a ela. O mesmo nome vindo de um Pix e
+   de uma compra no débito é uma entidade só.
+4. Se não existe, o app cria a entidade quando o nome aparece em **pelo menos 2
+   transações**, somando as antigas, e liga todas elas. Até lá, a transação fica
+   sem entidade. É o critério da spec 004: nome que aparece uma vez só não vira
+   entidade.
+5. Entidade desativada não é preenchida nem criada de novo.
+
+Uma entidade já preenchida nunca é trocada.
+
+### Entidade gerada
+
+1. Nasce sem grupo, subgrupo e autonomia padrão. Quem dá o grupo continua sendo a
+   regra de descrição, e Nayme pode definir um padrão depois.
+2. Fica marcada como **automática** na página Entidades, para ser fácil de
+   conferir. A marca sai quando Nayme edita a entidade.
+3. Apagar ou mudar uma regra não apaga as entidades que ela já criou.
+4. Uma entidade excluída pode ser criada de novo pela regra. Para impedir isso, é
+   preciso desativá-la ou criar uma regra "Não gerar entidade".
+
+### Quando roda
+
+Nos mesmos momentos da classificação de hoje: no fim da sincronização e da
+importação e em "Aplicar regras". Salvar uma regra, sozinho, não muda nenhuma
+transação.
+
+### Telas
+
+- Na página **Entidades**, um lugar para ver, criar, editar e excluir as regras.
+- Antes de salvar uma regra, o app mostra uma **prévia**: os nomes que ela
+  encontra, quantas transações cada um tem e quais virariam entidade.
+- Na página Entidades, um filtro para ver só as automáticas.
+
+### Primeira carga
+
+1. Claude cadastra regras para os formatos que já existem: transferência enviada e
+   recebida, Pix enviado e recebido, compra no débito e iFood.
+2. Claude sugere as regras "Não gerar entidade", inclusive para as contas de
+   Nayme. Elas têm dados pessoais e ficam só no banco de dados.
+3. Nayme confere a prévia no app antes de aplicar as regras.
+
+## Efeito nos números
+
+Nenhum. As regras só preenchem a entidade; grupo, subgrupo, valores e saldos não
+mudam. Só o total por entidade, na Busca, passa a incluir mais transações.
+
+## Fora do escopo
+
+- Compras em que a descrição é só o nome da loja, sem um começo fixo. O app não
+  consegue separá-las de textos genéricos do banco, como "pagamento recebido".
+  Continuam pelo "Criar entidade" no menu "⋮".
+- Regras por valor, conta ou data.
+- Juntar duas entidades em uma.
+- Descobrir o nome completo de quem chega com o nome cortado.
+
+## Critérios de pronto
+
+- [ ] Com a regra `ifd*`, uma loja nova que aparece 2 vezes vira uma entidade
+      ligada às duas transações.
+- [ ] Um nome que aparece uma vez só continua sem entidade.
+- [ ] O mesmo nome em um Pix e em uma compra no débito gera uma entidade só.
+- [ ] Parcela, CPF ou CNPJ, banco e agência não aparecem no nome gerado.
+- [ ] Transferências entre contas de Nayme não geram entidade.
+- [ ] Depois de renomear uma entidade gerada, a transação seguinte ainda a
+      encontra.
+- [ ] Uma entidade desativada não volta.
+- [ ] Nenhuma transação que já tinha entidade mudou.
+- [ ] Os totais por mês e por grupo são iguais antes e depois.
+- [ ] A prévia mostra os mesmos nomes que a aplicação cria.
+- [ ] Há testes para a limpeza do nome, a ordem das regras e o mínimo de 2
+      transações.
+- [ ] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no
+      repositório.
