@@ -7,20 +7,25 @@ import { AUTONOMY_LABELS } from "@/lib/classification";
 import { EntitiesTable } from "./entities-table";
 import { isSortKey, type SortKey } from "./sort";
 
-// Transactions per entity. Paged: see PITFALLS.md.
-async function countTransactionsByEntity(supabase: SupabaseClient): Promise<Record<string, number>> {
+// Transactions per entity, and how many of those have no category. Paged: see
+// PITFALLS.md.
+async function countTransactionsByEntity(supabase: SupabaseClient) {
   const pageSize = 1000;
-  const counts: Record<string, number> = {};
+  const total: Record<string, number> = {};
+  const uncategorized: Record<string, number> = {};
   for (let offset = 0; ; offset += pageSize) {
     const { data, error } = await supabase
       .from("transactions")
-      .select("entity_id")
+      .select("entity_id, category_id")
       .not("entity_id", "is", null)
       .order("id")
       .range(offset, offset + pageSize - 1);
     if (error) throw new Error(error.message);
-    for (const { entity_id } of data ?? []) counts[entity_id] = (counts[entity_id] ?? 0) + 1;
-    if (!data || data.length < pageSize) return counts;
+    for (const { entity_id, category_id } of data ?? []) {
+      total[entity_id] = (total[entity_id] ?? 0) + 1;
+      if (!category_id) uncategorized[entity_id] = (uncategorized[entity_id] ?? 0) + 1;
+    }
+    if (!data || data.length < pageSize) return { total, uncategorized };
   }
 }
 
@@ -34,7 +39,7 @@ export default async function EntitiesPage({
   const sortDir: "asc" | "desc" = dirParam === "desc" ? "desc" : "asc";
 
   const supabase = await createClient();
-  const [entities, { data: categories, error: catError }, classes, transactionCounts] = await Promise.all([
+  const [entities, { data: categories, error: catError }, classes, counts] = await Promise.all([
     fetchEntities(supabase),
     supabase.from("categories").select("*").order("name"),
     fetchClasses(supabase),
@@ -64,7 +69,7 @@ export default async function EntitiesPage({
   const sortedEntities = [...entities].sort((a, b) => {
     const cmp =
       sortKey === "transactions"
-        ? (transactionCounts[a.id] ?? 0) - (transactionCounts[b.id] ?? 0)
+        ? (counts.total[a.id] ?? 0) - (counts.total[b.id] ?? 0)
         : sortText(a).localeCompare(sortText(b));
     return (sortDir === "asc" ? cmp : -cmp) || a.name.localeCompare(b.name);
   });
@@ -77,7 +82,8 @@ export default async function EntitiesPage({
         entities={sortedEntities}
         categories={allCategories}
         classes={classes}
-        transactionCounts={transactionCounts}
+        transactionCounts={counts.total}
+        uncategorizedCounts={counts.uncategorized}
         sortKey={sortKey}
         sortDir={sortDir}
       />

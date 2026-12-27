@@ -19,6 +19,7 @@ function entity(
     source_name: null,
     created_at: "2026-01-01",
     patterns: patterns.map(([check_type, text]) => ({ check_type, text })),
+    inherited_names: [],
     ...fields,
   };
 }

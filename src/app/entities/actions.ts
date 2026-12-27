@@ -8,13 +8,17 @@ import { comparisonKey, normalizeText } from "@/lib/text-match";
 import { deleteIfUnused, type DeleteResult } from "@/lib/supabase/delete-if-unused";
 import { fetchEntities } from "@/lib/supabase/fetch-entities";
 import { createClient } from "@/lib/supabase/server";
+import { namesToInherit, type EntityDefaults } from "@/lib/merge-entities";
 import type { Entity, EntityPattern } from "@/lib/supabase/types";
 
 // Errors are returned as values rather than thrown: Next.js hides thrown
 // server-action messages in production.
 export type EntityActionResult = { error: string | null };
 
-export type EntityInput = Pick<Entity, "name" | "category_id" | "class_id" | "autonomy" | "patterns">;
+export type EntityInput = Pick<Entity, "name" | "category_id" | "class_id" | "autonomy" | "patterns"> & {
+  // Editing only: inherited names that stop recognizing the entity.
+  removedNames?: string[];
+};
 
 async function requireUser() {
   const supabase = await createClient();
@@ -36,6 +40,14 @@ function friendlyError(error: { message: string; code?: string }) {
   return error.message;
 }
 
+function parseDefaults(input: EntityDefaults): EntityDefaults {
+  return {
+    category_id: input.category_id || null,
+    class_id: (input.category_id && input.class_id) || null,
+    autonomy: isAutonomy(input.autonomy) ? input.autonomy : null,
+  };
+}
+
 // The name and texts are stored the way descriptions are: trimmed and
 // lowercase. A text repeated in the form keeps its last operator.
 function parseInput(input: EntityInput) {
@@ -45,12 +57,7 @@ function parseInput(input: EntityInput) {
     if (text && isCheckType(pattern.check_type)) patterns.set(text, { text, check_type: pattern.check_type });
   }
   return {
-    fields: {
-      name: normalizeText(input.name),
-      category_id: input.category_id || null,
-      class_id: (input.category_id && input.class_id) || null,
-      autonomy: isAutonomy(input.autonomy) ? input.autonomy : null,
-    },
+    fields: { name: normalizeText(input.name), ...parseDefaults(input) },
     patterns: [...patterns.values()],
   };
 }
@@ -76,13 +83,15 @@ async function findTextConflict(supabase: SupabaseClient, userId: string, patter
   return `O texto "${data[0].text}" já é de "${owner}".`;
 }
 
-// Names that differ only by accents are the same entity.
-async function findNameConflict(supabase: SupabaseClient, name: string, entityId?: string) {
+// Names that differ only by accents are the same entity. `ownIds` are the
+// entities being saved, which can't conflict with themselves.
+function findNameConflict(entities: Entity[], name: string, ownIds: string[] = []) {
   const key = comparisonKey(name);
-  const owner = (await fetchEntities(supabase)).find(
-    (entity) => entity.id !== entityId && comparisonKey(entity.name) === key,
-  );
-  return owner ? `Já existe a entidade "${owner.name}".` : null;
+  const others = entities.filter((entity) => !ownIds.includes(entity.id));
+  const owner = others.find((entity) => comparisonKey(entity.name) === key);
+  if (owner) return `Já existe a entidade "${owner.name}".`;
+  const heir = others.find((entity) => entity.inherited_names.includes(key));
+  return heir ? `O nome "${name}" foi juntado à entidade "${heir.name}".` : null;
 }
 
 function savePatterns(supabase: SupabaseClient, userId: string, entityId: string, patterns: EntityPattern[]) {
@@ -100,7 +109,7 @@ export async function addEntity(input: EntityInput): Promise<EntityActionResult>
   if (!fields.name) return { error: "Informe um nome." };
 
   const conflict =
-    (await findNameConflict(supabase, fields.name)) ?? (await findTextConflict(supabase, userId, patterns));
+    findNameConflict(await fetchEntities(supabase), fields.name) ?? (await findTextConflict(supabase, userId, patterns));
   if (conflict) return { error: conflict };
 
   const { data, error } = await supabase
@@ -131,7 +140,7 @@ export async function updateEntity(id: string, input: EntityInput): Promise<Enti
   if (!fields.name) return { error: "Informe um nome." };
 
   const conflict =
-    (await findNameConflict(supabase, fields.name, id)) ?? (await findTextConflict(supabase, userId, patterns, id));
+    findNameConflict(await fetchEntities(supabase), fields.name, [id]) ?? (await findTextConflict(supabase, userId, patterns, id));
   if (conflict) return { error: conflict };
 
   const { error } = await supabase
@@ -164,6 +173,52 @@ export async function updateEntity(id: string, input: EntityInput): Promise<Enti
       .eq("user_id", userId)
       .in("text", removed);
     if (removeError) return { error: removeError.message };
+  }
+
+  if (input.removedNames?.length) {
+    const { error: namesError } = await supabase
+      .from("entity_names")
+      .delete()
+      .eq("entity_id", id)
+      .eq("user_id", userId)
+      .in("name", input.removedNames);
+    if (namesError) return { error: namesError.message };
+  }
+
+  revalidateEntityPages();
+  return { error: null };
+}
+
+/**
+ * Merges the entities into one, which keeps the transactions, texts and names
+ * of all of them. The database function does it all or nothing.
+ */
+export async function mergeEntities(
+  ids: string[],
+  input: { name: string } & EntityDefaults,
+): Promise<EntityActionResult> {
+  const { supabase } = await requireUser();
+  const name = normalizeText(input.name);
+  if (!name) return { error: "Informe um nome." };
+  if (new Set(ids).size < 2) return { error: "Escolha pelo menos duas entidades." };
+
+  const entities = await fetchEntities(supabase);
+  const conflict = findNameConflict(entities, name, ids);
+  if (conflict) return { error: conflict };
+
+  const defaults = parseDefaults(input);
+  const { error } = await supabase.rpc("merge_entities", {
+    p_ids: ids,
+    p_name: name,
+    p_names: namesToInherit(entities.filter((entity) => ids.includes(entity.id))),
+    p_category_id: defaults.category_id,
+    p_class_id: defaults.class_id,
+    p_autonomy: defaults.autonomy,
+  });
+  if (error) {
+    // Raised by the function when one of them no longer exists.
+    if (error.code === "P0002") return { error: "Uma das entidades não existe mais. Recarregue a página." };
+    return { error: friendlyError(error) };
   }
 
   revalidateEntityPages();

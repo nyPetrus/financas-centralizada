@@ -1,6 +1,6 @@
 # 006: Juntar entidades
 
-- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aguardando aprovação de Nayme
+- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado no mesmo dia
 - **Pedido por:** Nayme, em 27/12/2026
 - **Continua:** [005, regras que geram a entidade](../005-regras-de-entidade/spec.md)
 

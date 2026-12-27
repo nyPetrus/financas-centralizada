@@ -78,7 +78,7 @@ column. The one exception is Accounts' Sync button (see `accounts-page`).
 | Item | When |
 |---|---|
 | Editar | one row; the transactions table also takes several (batch editor) |
-| page-specific `extraActions` | Groups; "Criar entidade" for one transaction with no entity |
+| page-specific `extraActions` | Groups; "Criar entidade" for one transaction with no entity; "Juntar" for two or more entities |
 | Criar regra | one transaction that has a category |
 | Importar | one account |
 | Desativar / Ativar | some selected row is active / inactive |

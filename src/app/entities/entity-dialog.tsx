@@ -25,6 +25,7 @@ import { syncMappedDescriptions } from "@/app/descriptions/actions";
 import { CHECK_TYPES, CHECK_TYPE_LABELS } from "@/lib/check-types";
 import { errorMessage } from "@/lib/error-message";
 import type { Category, Class, Entity, EntityPattern } from "@/lib/supabase/types";
+import { comparisonKey } from "@/lib/text-match";
 import { addEntity, updateEntity, type EntityInput } from "./actions";
 
 const EMPTY_PATTERN: EntityPattern = { text: "", check_type: "contains" };
@@ -56,6 +57,10 @@ export function EntityDialog({
   const [categoryId, setCategoryId] = useState(initial?.category_id ?? null);
   const [classId, setClassId] = useState(initial?.class_id ?? null);
   const [autonomy, setAutonomy] = useState(initial?.autonomy ?? null);
+  const [removedNames, setRemovedNames] = useState<string[]>([]);
+  const inheritedNames = (entity?.inherited_names ?? []).filter(
+    (inherited) => !removedNames.includes(inherited) && inherited !== comparisonKey(entity?.name ?? ""),
+  );
   const [error, setError] = useState<string | null>(null);
   const [isSaving, startSave] = useTransition();
 
@@ -78,6 +83,7 @@ export function EntityDialog({
           category_id: categoryId,
           class_id: classId,
           autonomy,
+          removedNames,
         };
         const result = await (entity ? updateEntity(entity.id, input) : addEntity(input));
         if (result.error) {
@@ -107,7 +113,7 @@ export function EntityDialog({
             event.preventDefault();
             save(false);
           }}
-          className="flex flex-col gap-4"
+          className="flex min-w-0 flex-col gap-4"
         >
           <div className="flex flex-col gap-2">
             <Label htmlFor="entity-name">Nome</Label>
@@ -161,6 +167,34 @@ export function EntityDialog({
               </p>
             )}
           </fieldset>
+
+          {inheritedNames.length > 0 && (
+            <fieldset className="flex min-w-0 flex-col gap-2">
+              <legend className="mb-2 text-sm font-medium">Nomes herdados</legend>
+              <ul className="max-h-40 divide-y overflow-y-auto rounded-md border text-sm">
+                {inheritedNames.map((inherited) => (
+                  <li key={inherited} className="flex items-center gap-2 py-1 pr-1 pl-3">
+                    <span className="min-w-0 flex-1 truncate" title={inherited}>
+                      {inherited}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => setRemovedNames((prev) => [...prev, inherited])}
+                      aria-label={`Remover o nome ${inherited}`}
+                      title={`Remover o nome ${inherited}`}
+                    >
+                      <XIcon />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-sm text-muted-foreground">
+                Vieram das entidades juntadas a esta. Ao remover um, as próximas transações com ele deixam de entrar aqui.
+              </p>
+            </fieldset>
+          )}
 
           <p className="text-sm text-muted-foreground">
             Opcional: o que as próximas transações desta entidade recebem.

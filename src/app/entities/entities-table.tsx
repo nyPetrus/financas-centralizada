@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { BoxIcon, ListChecksIcon, LockOpenIcon, PlusIcon, StoreIcon, TagIcon, type LucideIcon } from "lucide-react";
+import { BoxIcon, ListChecksIcon, LockOpenIcon, MergeIcon, PlusIcon, StoreIcon, TagIcon, type LucideIcon } from "lucide-react";
 import { AutonomyIcon } from "@/components/autonomy-icon";
 import { CategoryIcon } from "@/components/category-icon";
 import { ColumnHeaderIcon } from "@/components/column-header-icon";
@@ -28,8 +28,10 @@ import { CHECK_TYPE_LABELS } from "@/lib/check-types";
 import { AUTONOMY_LABELS } from "@/lib/classification";
 import { errorMessage } from "@/lib/error-message";
 import type { Category, Class, Entity } from "@/lib/supabase/types";
+import { comparisonKey } from "@/lib/text-match";
 import { deleteEntities, setEntitiesActive } from "./actions";
 import { EntityDialog } from "./entity-dialog";
+import { MergeDialog } from "./merge-dialog";
 import { type SortKey } from "./sort";
 
 const COLUMNS: {
@@ -59,6 +61,18 @@ const DEFAULT_COLUMN_ORDER = COLUMNS.map((column) => column.key);
 // Hidden by default on phone-width screens (still toggleable via Columns).
 const MOBILE_HIDDEN_COLUMNS: SortKey[] = ["patterns", "class", "autonomy"];
 
+// Everything the entity is recognized by: `text` for the cell, `hint` for its
+// tooltip. Names only show when they add something to the current one.
+function recognizedBy(entity: Entity): { text: string; hint: string }[] {
+  const names = entity.source_name && entity.patterns.length === 0 ? [entity.source_name] : [];
+  const inherited = entity.inherited_names.filter((name) => name !== comparisonKey(entity.name));
+  return [
+    ...entity.patterns.map(({ text, check_type }) => ({ text, hint: `${CHECK_TYPE_LABELS[check_type]} "${text}"` })),
+    ...names.map((text) => ({ text, hint: `Reconhecida pelas regras, com o nome "${text}"` })),
+    ...inherited.map((text) => ({ text, hint: `Nome herdado: "${text}"` })),
+  ];
+}
+
 const EMPTY_CELL = <span className="text-sm text-muted-foreground">—</span>;
 
 export function EntitiesTable({
@@ -66,6 +80,7 @@ export function EntitiesTable({
   categories,
   classes,
   transactionCounts,
+  uncategorizedCounts,
   sortKey,
   sortDir,
 }: {
@@ -73,6 +88,7 @@ export function EntitiesTable({
   categories: Category[];
   classes: Class[];
   transactionCounts: Record<string, number>;
+  uncategorizedCounts: Record<string, number>;
   sortKey: SortKey;
   sortDir: "asc" | "desc";
 }) {
@@ -80,6 +96,7 @@ export function EntitiesTable({
   const [actionError, setActionError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [editingEntity, setEditingEntity] = useState<Entity | null>(null);
+  const [mergingEntities, setMergingEntities] = useState<Entity[] | null>(null);
   const { hidden: hiddenColumns, order: columnOrder, toggle: toggleColumn, move: moveColumn } =
     useColumnPreferences<SortKey>("entities-table", DEFAULT_COLUMN_ORDER, MOBILE_HIDDEN_COLUMNS);
   const [onlyGenerated, setOnlyGenerated] = useState(false);
@@ -138,20 +155,14 @@ export function EntitiesTable({
             )}
           </div>
         );
-      case "patterns":
-        return entity.patterns.length > 0 ? (
-          <span
-            title={entity.patterns
-              .map((pattern) => `${CHECK_TYPE_LABELS[pattern.check_type]} "${pattern.text}"`)
-              .join("\n")}
-          >
-            {entity.patterns.map((pattern) => pattern.text).join(", ")}
-          </span>
-        ) : entity.source_name ? (
-          <span title={`Reconhecida pelas regras, com o nome "${entity.source_name}"`}>{entity.source_name}</span>
+      case "patterns": {
+        const items = recognizedBy(entity);
+        return items.length > 0 ? (
+          <span title={items.map((item) => item.hint).join("\n")}>{items.map((item) => item.text).join(", ")}</span>
         ) : (
           EMPTY_CELL
         );
+      }
       case "category":
         return renderIcon(entity.category_id ? categoriesById.get(entity.category_id) : undefined);
       case "class":
@@ -216,7 +227,7 @@ export function EntitiesTable({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {selected.size > 0 ? (
             <span className="text-sm text-muted-foreground">
               {selected.size === 1 ? "1 selecionada" : `${selected.size} selecionadas`}
@@ -240,6 +251,11 @@ export function EntitiesTable({
           {selected.size > 0 && (
             <RowActionsMenu
               onEdit={soleSelectedRow ? () => setEditingEntity(soleSelectedRow) : undefined}
+              extraActions={
+                selectedRows.length > 1
+                  ? [{ label: "Juntar", icon: MergeIcon, onClick: () => setMergingEntities(selectedRows) }]
+                  : []
+              }
               onDeactivate={selectedRows.some((entity) => entity.is_active) ? () => setActive(false) : undefined}
               onActivate={selectedRows.some((entity) => !entity.is_active) ? () => setActive(true) : undefined}
               onDelete={handleDelete}
@@ -325,6 +341,20 @@ export function EntitiesTable({
           categories={categories}
           classes={classes}
           onClose={() => setEditingEntity(null)}
+        />
+      )}
+      {mergingEntities && (
+        <MergeDialog
+          entities={mergingEntities}
+          categories={categories}
+          classes={classes}
+          transactionCounts={transactionCounts}
+          uncategorizedCounts={uncategorizedCounts}
+          onClose={() => setMergingEntities(null)}
+          onMerged={() => {
+            setMergingEntities(null);
+            clearSelection();
+          }}
         />
       )}
     </div>
