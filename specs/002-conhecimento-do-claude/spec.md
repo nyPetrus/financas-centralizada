@@ -1,6 +1,6 @@
 # 002: Organizar o conhecimento do Claude
 
-- **Situação:** aguardando aprovação de Nayme
+- **Situação:** aprovada por Nayme em 26/12/2026
 - **Pedido por:** Nayme, em 26/12/2026
 
 ## Objetivo
