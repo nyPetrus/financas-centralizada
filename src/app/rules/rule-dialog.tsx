@@ -137,7 +137,12 @@ export function RuleDialog({
   }
 
   const normalized = normalizeRule(input);
-  const problem = ruleProblem(normalized, classes);
+  const filledFields = conditionFields(normalized);
+  // Saving without it would make the rule wider than it looks.
+  const emptyField = filledFields.length > 0 && fields.find((field) => !filledFields.includes(field));
+  const problem = emptyField
+    ? `Preencha a condição ${CONDITION_LABELS[emptyField]}, ou remova-a.`
+    : ruleProblem(normalized, classes);
   const entityOption: EntityOption =
     input.entity_action === "set" && input.new_entity !== null ? "new" : input.entity_action;
 
@@ -357,8 +362,8 @@ export function RuleDialog({
             )}
           </fieldset>
 
-          <fieldset className="flex min-w-0 flex-col gap-4 border-t pt-4">
-            <legend className="float-left mb-2 text-sm font-semibold">Então</legend>
+          <fieldset className="flex min-w-0 flex-col gap-3 border-t pt-4">
+            <legend className="float-left text-sm font-semibold">Então</legend>
             <div className="clear-both flex flex-col gap-2">
               <Label htmlFor="rule-entity-action">Entidade</Label>
               <OptionSelect
@@ -397,7 +402,7 @@ export function RuleDialog({
               onAutonomyChange={(set_autonomy) => change({ set_autonomy })}
               clearable
               classCategoryIds={input.category_ids}
-              autonomyEmptyLabel="Não preencher"
+              emptyLabel="Não preencher"
             />
           </fieldset>
 
@@ -405,7 +410,14 @@ export function RuleDialog({
 
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <Button type="button" variant="outline" disabled={isSaving} onClick={() => save(true)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSaving}
+              onClick={(event) => {
+                if (event.currentTarget.form?.reportValidity()) save(true);
+              }}
+            >
               {rule ? "Salvar e classificar pendentes" : "Criar e classificar pendentes"}
             </Button>
             <Button type="submit" disabled={isSaving}>
