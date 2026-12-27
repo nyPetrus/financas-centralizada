@@ -5,7 +5,7 @@ description: Use when touching bank statement CSV import (src/lib/import/, src/a
 
 # Statement import
 
-Accounts' "⋮" → **Import** uploads one or more CSV files from disk for the one
+Accounts' "⋮" → **Importar** uploads one or more CSV files from disk for the one
 selected account: `import-transactions-dialog.tsx` →
 `importTransactionsFromFiles` (`import-actions.ts`). The parked Drive path
 shares the insert code (see `google-drive-conventions`).
@@ -25,10 +25,10 @@ shares the insert code (see `google-drive-conventions`).
 | Nubank | `Data,Valor,Identificador,Descrição` | plain signed decimal | none | `Identificador` |
 
 - **`detectParser()` decides from the header alone.** Don't try parsers until
-  one works: a bad row must surface its own "Line N: …" error, not "format not
-  recognized".
+  one works: a bad row must surface its own "Linha N: …" error, not "formato não
+  reconhecido".
 - **Adding a bank**: write a parser that maps its columns, add its header check
-  to `detectParser()`, and update the "Unrecognized file format" message.
+  to `detectParser()`, and update the "Formato de arquivo não reconhecido" message.
 - **Stored as**: `source = 'csv'`, lowercase description (see
   `transaction-description-rules`), date at naive midnight
   (`YYYY-MM-DDT00:00:00`, like the manual form), `balance` as the file reports.

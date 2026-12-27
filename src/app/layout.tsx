@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Finanças Centralizada",
-  description: "Personal finance and budget tracker",
+  description: "Controle de finanças pessoais e orçamento",
 };
 
 // Android Chrome otherwise overlays the on-screen keyboard on top of the
@@ -32,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="pt-BR"
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
@@ -42,7 +42,7 @@ export default function RootLayout({
           <main className="min-w-0 flex-1 max-md:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">{children}</main>
         </div>
         {/* Phones: toasts sit above the bottom nav bar. */}
-        <Toaster mobileOffset={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom))" }} />
+        <Toaster containerAriaLabel="Notificações" mobileOffset={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom))" }} />
       </body>
     </html>
   );

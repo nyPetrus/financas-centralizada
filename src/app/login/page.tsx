@@ -23,16 +23,16 @@ export default async function LoginPage({
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Finanças Centralizada</CardTitle>
-          <CardDescription>Sign in or create an account to continue.</CardDescription>
+          <CardDescription>Entre ou crie uma conta para continuar.</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">E-mail</Label>
               <Input id="email" name="email" type="email" required autoComplete="email" />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Senha</Label>
               <Input
                 id="password"
                 name="password"
@@ -48,17 +48,17 @@ export default async function LoginPage({
 
             <div className="flex flex-col gap-2 pt-2">
               <Button formAction={login} type="submit">
-                Log in
+                Entrar
               </Button>
               <Button formAction={signup} type="submit" variant="outline">
-                Sign up
+                Criar conta
               </Button>
             </div>
           </form>
         </CardContent>
         <CardFooter>
           <p className="text-xs text-muted-foreground">
-            If your project requires email confirmation, check your inbox after signing up.
+            Depois de criar a conta, confira seu e-mail: pode ser preciso confirmar o cadastro.
           </p>
         </CardFooter>
       </Card>

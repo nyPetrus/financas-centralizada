@@ -14,7 +14,7 @@ import type { ParsedStatementRow } from "./parsed-statement-row";
 
 export function parseNubankCsv(text: string): ParsedStatementRow[] {
   const [header, ...records] = parseCsv(text.replace(/^﻿/, ""));
-  if (!header) throw new Error("The file is empty.");
+  if (!header) throw new Error("O arquivo está vazio.");
 
   const columns = header.map(normalizeHeader);
   const dateIndex = columns.indexOf("data");
@@ -23,19 +23,19 @@ export function parseNubankCsv(text: string): ParsedStatementRow[] {
   const descriptionIndex = columns.indexOf("descricao");
 
   if ([dateIndex, valueIndex, idIndex, descriptionIndex].includes(-1)) {
-    throw new Error("Unrecognized columns — expected Data, Valor, Identificador, Descrição.");
+    throw new Error("Colunas não reconhecidas. O arquivo precisa ter Data, Valor, Identificador e Descrição.");
   }
 
   return records.map((record, index) => {
     const line = index + 2;
     const dateMatch = record[dateIndex]?.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    if (!dateMatch) throw new Error(`Line ${line}: invalid date "${record[dateIndex] ?? ""}".`);
+    if (!dateMatch) throw new Error(`Linha ${line}: data inválida "${record[dateIndex] ?? ""}".`);
 
     const amount = Number(record[valueIndex]?.trim());
-    if (!Number.isFinite(amount)) throw new Error(`Line ${line}: invalid amount "${record[valueIndex] ?? ""}".`);
+    if (!Number.isFinite(amount)) throw new Error(`Linha ${line}: valor inválido "${record[valueIndex] ?? ""}".`);
 
     const externalId = record[idIndex]?.trim();
-    if (!externalId) throw new Error(`Line ${line}: missing Identificador.`);
+    if (!externalId) throw new Error(`Linha ${line}: falta o Identificador.`);
 
     return {
       date: `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`,

@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/select";
 import { addAccount } from "./actions";
 import { getPluggyConnectToken, syncPluggyItem } from "./pluggy-actions";
+import { errorMessage } from "@/lib/error-message";
 
 // react-pluggy-connect touches `window` at module load time, which crashes
 // server-side rendering. Load it client-only.
@@ -60,7 +61,7 @@ export function AddAccountMenu({
         const token = await getPluggyConnectToken();
         setConnectToken(token);
       } catch (err) {
-        onError?.(err instanceof Error ? err.message : "Failed to start bank connection.");
+        onError?.(errorMessage(err, "Não foi possível iniciar a conexão com o banco."));
       }
     });
   }
@@ -69,18 +70,18 @@ export function AddAccountMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="ghost" size="icon" aria-label="Add account" title="Add account" />}
+          render={<Button variant="ghost" size="icon" aria-label="Adicionar conta" title="Adicionar conta" />}
         >
           <PlusIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
           <DropdownMenuItem onClick={() => setManualOpen(true)}>
             <PencilIcon />
-            Manually
+            Manualmente
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleConnectBank} disabled={isConnecting}>
             <PlugZapIcon />
-            Connect
+            Conectar
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -88,7 +89,7 @@ export function AddAccountMenu({
       <Dialog open={manualOpen} onOpenChange={setManualOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>New account</DialogTitle>
+            <DialogTitle>Nova conta</DialogTitle>
           </DialogHeader>
           <form
             id="add-account-form"
@@ -99,11 +100,11 @@ export function AddAccountMenu({
             className="flex flex-col gap-4"
           >
             <div className="flex flex-col gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input id="name" name="name" placeholder="e.g. Nubank Checking" required autoFocus />
+              <Label htmlFor="name">Nome</Label>
+              <Input id="name" name="name" placeholder="ex.: Nubank conta corrente" required autoFocus />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="type">Type</Label>
+              <Label htmlFor="type">Tipo</Label>
               <Select name="type" defaultValue="manual">
                 <SelectTrigger id="type">
                   <SelectValue />
@@ -118,12 +119,12 @@ export function AddAccountMenu({
               </Select>
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="current_balance">Current balance</Label>
+              <Label htmlFor="current_balance">Saldo atual</Label>
               <AmountInput id="current_balance" name="current_balance" defaultValue={0} required />
             </div>
             <DialogFooter>
               <Button type="submit" form="add-account-form">
-                Create
+                Criar
               </Button>
             </DialogFooter>
           </form>
@@ -134,6 +135,7 @@ export function AddAccountMenu({
         <PluggyConnect
           connectToken={connectToken}
           includeSandbox
+          language="pt"
           onSuccess={({ item }) => {
             startConnecting(async () => {
               try {
@@ -141,14 +143,14 @@ export function AddAccountMenu({
                 setConnectToken(null);
                 onConnected?.();
               } catch (err) {
-                onError?.(err instanceof Error ? err.message : "Failed to sync the connected bank.");
+                onError?.(errorMessage(err, "Não foi possível sincronizar o banco conectado."));
                 setConnectToken(null);
               }
             });
           }}
           onError={(err) => {
             console.error("Pluggy Connect error:", err);
-            onError?.(err.message ?? "Failed to connect bank.");
+            onError?.(err.message ?? "Não foi possível conectar o banco.");
             setConnectToken(null);
           }}
         />

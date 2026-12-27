@@ -13,7 +13,7 @@ import type { Autonomy } from "@/lib/supabase/types";
 export type ClassActionResult = { error: string | null };
 
 function friendlyError(message: string, code?: string) {
-  if (code === "23505") return "A class with this name already exists.";
+  if (code === "23505") return "Já existe um subgrupo com esse nome.";
   return message;
 }
 
@@ -48,11 +48,11 @@ export async function addClass(formData: FormData): Promise<ClassActionResult> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const { name, categoryIds, defaultAutonomy, icon } = parseClassForm(formData);
-  if (!name) return { error: "Name is required." };
-  if (categoryIds.length === 0) return { error: "Pick at least one category." };
+  if (!name) return { error: "Informe um nome." };
+  if (categoryIds.length === 0) return { error: "Escolha pelo menos um grupo." };
 
   const { data, error } = await supabase
     .from("classes")
@@ -73,11 +73,11 @@ export async function updateClass(formData: FormData): Promise<ClassActionResult
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const id = formData.get("id") as string;
   const { name, categoryIds, defaultAutonomy, icon } = parseClassForm(formData);
-  if (!name) return { error: "Name is required." };
+  if (!name) return { error: "Informe um nome." };
 
   const { data: existing, error: existingError } = await supabase
     .from("classes")
@@ -149,10 +149,10 @@ export async function updateClass(formData: FormData): Promise<ClassActionResult
       .eq("class_id", id)
       .eq("category_id", link.category_id);
     if (!unlinkError) continue;
-    const categoryName = (link.categories as unknown as { name: string } | null)?.name ?? "a category";
+    const categoryName = (link.categories as unknown as { name: string } | null)?.name ?? "um grupo";
     messages.push(
       unlinkError.code === "23503"
-        ? `Couldn't unlink "${categoryName}": transactions or description rules still use it with this class.`
+        ? `Não foi possível desvincular "${categoryName}": ainda há transações ou regras de descrição que usam esse grupo com este subgrupo.`
         : unlinkError.message,
     );
   }
@@ -168,14 +168,14 @@ export async function linkClassToCategory(classId: string, categoryId: string): 
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const { error } = await supabase
     .from("category_classes")
     .insert({ user_id: user.id, category_id: categoryId, class_id: classId });
 
   revalidateClassPages();
-  if (error?.code === "23505") return { error: "This class is already in that category." };
+  if (error?.code === "23505") return { error: "Este subgrupo já está nesse grupo." };
   return { error: error?.message ?? null };
 }
 
@@ -190,7 +190,7 @@ export async function unlinkClassesFromCategories(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   let blocked = 0;
   const messages: string[] = [];
@@ -208,8 +208,8 @@ export async function unlinkClassesFromCategories(
   if (blocked > 0) {
     messages.unshift(
       blocked === 1
-        ? "Couldn't remove 1 class from its category: transactions or description rules still use that pair."
-        : `Couldn't remove ${blocked} classes from their categories: transactions or description rules still use those pairs.`,
+        ? "Não foi possível remover 1 subgrupo do grupo: ainda há transações ou regras de descrição que usam os dois juntos."
+        : `Não foi possível remover ${blocked} subgrupos dos grupos: ainda há transações ou regras de descrição que usam essas combinações.`,
     );
   }
 
@@ -222,7 +222,7 @@ export async function deleteClasses(ids: string[]): Promise<DeleteResult> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   if (ids.length === 0) return { error: null, inUseIds: [] };
 
@@ -239,7 +239,7 @@ export async function setClassesActive(ids: string[], isActive: boolean) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   if (ids.length === 0) return;
 

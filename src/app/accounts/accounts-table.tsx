@@ -51,6 +51,7 @@ import { AddAccountMenu } from "./add-account-menu";
 import { ImportTransactionsDialog } from "./import-transactions-dialog";
 import { syncPluggyItem } from "./pluggy-actions";
 import { type SortKey } from "./sort";
+import { errorMessage } from "@/lib/error-message";
 
 
 function formatCurrency(value: number) {
@@ -82,10 +83,10 @@ const COLUMNS: {
   headerIcon?: LucideIcon;
   headerIconOnly?: boolean;
 }[] = [
-  { key: "name", label: "Account", cellClassName: "max-w-56 font-medium", headerIcon: LandmarkIcon },
-  { key: "lastSync", label: "Last update", align: "center", cellClassName: "text-center whitespace-nowrap" },
-  { key: "transactions", label: "Transactions", cellClassName: "text-right whitespace-nowrap" },
-  { key: "balance", label: "Balance", cellClassName: "text-right whitespace-nowrap" },
+  { key: "name", label: "Conta", cellClassName: "max-w-56 font-medium", headerIcon: LandmarkIcon },
+  { key: "lastSync", label: "Última atualização", align: "center", cellClassName: "text-center whitespace-nowrap" },
+  { key: "transactions", label: "Transações", cellClassName: "text-right whitespace-nowrap" },
+  { key: "balance", label: "Saldo", cellClassName: "text-right whitespace-nowrap" },
 ];
 
 const DEFAULT_COLUMN_ORDER = COLUMNS.map((column) => column.key);
@@ -99,7 +100,7 @@ function renderCell(account: Account, key: SortKey, transactionsTotalByAccount: 
         <span className="inline-flex max-w-full items-center gap-2">
           <AccountTypeIcon type={account.type} />
           <span className="min-w-0 truncate">{account.name}</span>
-          {!account.is_active && <Badge variant="outline">Inactive</Badge>}
+          {!account.is_active && <Badge variant="outline">Inativa</Badge>}
         </span>
       );
     // The source icon (plug = synced, file = imported) leads the value, so
@@ -204,7 +205,7 @@ export function AccountsTable({
         clearSelection();
         router.refresh();
       } catch (err) {
-        setActionError(err instanceof Error ? err.message : "Failed to sync.");
+        setActionError(errorMessage(err, "Não foi possível sincronizar."));
       }
     });
   }
@@ -216,7 +217,7 @@ export function AccountsTable({
         await setAccountsActive(ids, isActive);
         clearSelection();
       } catch (err) {
-        setActionError(err instanceof Error ? err.message : "Failed to update.");
+        setActionError(errorMessage(err, "Não foi possível atualizar."));
       }
     });
   }
@@ -233,7 +234,7 @@ export function AccountsTable({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {selected.size > 0 ? (
-            <span className="text-sm text-muted-foreground">{selected.size} selected</span>
+            <span className="text-sm text-muted-foreground">{selected.size === 1 ? "1 selecionada" : `${selected.size} selecionadas`}</span>
           ) : (
             <AddAccountMenu onError={setActionError} onConnected={() => router.refresh()} />
           )}
@@ -246,8 +247,8 @@ export function AccountsTable({
               size="icon-sm"
               disabled={isBusy}
               onClick={handleSync}
-              aria-label="Sync"
-              title="Sync"
+              aria-label="Sincronizar"
+              title="Sincronizar"
             >
               <RefreshCwIcon className={isSyncing ? "animate-spin" : undefined} />
             </Button>
@@ -275,7 +276,7 @@ export function AccountsTable({
         <div className="flex items-center gap-2">
           {inactiveCount > 0 && (
             <Button variant="ghost" size="sm" onClick={() => setShowInactive(!showInactive)}>
-              {showInactive ? "Hide inactive" : `Show inactive (${inactiveCount})`}
+              {showInactive ? "Ocultar inativas" : `Mostrar inativas (${inactiveCount})`}
             </Button>
           )}
           {/* Phones get the card list below, which has no columns to pick. */}
@@ -288,7 +289,7 @@ export function AccountsTable({
 
       {sorted.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No accounts yet. Add your first one to start tracking transactions.
+          Nenhuma conta ainda. Adicione a primeira para começar a acompanhar as transações.
         </p>
       ) : (
         <>
@@ -300,7 +301,7 @@ export function AccountsTable({
               allSelected={allSelected}
               someSelected={someSelected}
               onToggleAll={toggleAll}
-              selectAllLabel="Select all accounts"
+              selectAllLabel="Selecionar todas as contas"
               sortOptions={COLUMNS}
               sortKey={sortKey}
               sortDir={sortDir}
@@ -319,7 +320,7 @@ export function AccountsTable({
                   <Checkbox
                     checked={selected.has(account.id)}
                     onCheckedChange={() => toggleOne(account.id)}
-                    aria-label={`Select ${account.name}`}
+                    aria-label={`Selecionar ${account.name}`}
                   />
                   <button
                     type="button"
@@ -332,7 +333,7 @@ export function AccountsTable({
                         <span className="min-w-0 truncate font-medium">{account.name}</span>
                         {!account.is_active && (
                           <Badge variant="outline" className="shrink-0">
-                            Inactive
+                            Inativa
                           </Badge>
                         )}
                       </span>
@@ -345,7 +346,7 @@ export function AccountsTable({
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-1">
                       <span className="font-medium">{formatCurrency(account.current_balance)}</span>
-                      <span className="text-xs text-muted-foreground" title="Transactions total">
+                      <span className="text-xs text-muted-foreground" title="Total das transações">
                         Σ {formatCurrency(transactionsTotalByAccount[account.id] ?? 0)}
                       </span>
                     </span>
@@ -363,7 +364,7 @@ export function AccountsTable({
                       checked={allSelected}
                       indeterminate={someSelected}
                       onCheckedChange={toggleAll}
-                      aria-label="Select all accounts"
+                      aria-label="Selecionar todas as contas"
                     />
                   </TableHead>
                   {visibleColumns.map((column) => (
@@ -390,7 +391,7 @@ export function AccountsTable({
                       <Checkbox
                         checked={selected.has(account.id)}
                         onCheckedChange={() => toggleOne(account.id)}
-                        aria-label={`Select ${account.name}`}
+                        aria-label={`Selecionar ${account.name}`}
                         className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[checked]:opacity-100 pointer-coarse:opacity-100"
                       />
                     </TableCell>
@@ -415,7 +416,7 @@ export function AccountsTable({
         <Dialog open={editingAccount !== null} onOpenChange={(open) => !open && setEditingAccount(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Edit account</DialogTitle>
+              <DialogTitle>Editar conta</DialogTitle>
             </DialogHeader>
             <form
               id={`edit-account-${editingAccount.id}`}
@@ -426,7 +427,7 @@ export function AccountsTable({
                     await updateAccount(formData);
                     setEditingAccount(null);
                   } catch (err) {
-                    setActionError(err instanceof Error ? err.message : "Failed to save account.");
+                    setActionError(errorMessage(err, "Não foi possível salvar a conta."));
                   }
                 });
               }}
@@ -434,11 +435,11 @@ export function AccountsTable({
             >
               <input type="hidden" name="id" value={editingAccount.id} />
               <div className="flex flex-col gap-2">
-                <Label htmlFor="name">Name</Label>
+                <Label htmlFor="name">Nome</Label>
                 <Input id="name" name="name" defaultValue={editingAccount.name} required autoFocus />
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="type">Type</Label>
+                <Label htmlFor="type">Tipo</Label>
                 <Select name="type" defaultValue={editingAccount.type}>
                   <SelectTrigger id="type">
                     <SelectValue />
@@ -458,7 +459,7 @@ export function AccountsTable({
                   form={`edit-account-${editingAccount.id}`}
                   disabled={isSavingEdit}
                 >
-                  {isSavingEdit ? "Saving…" : "Save"}
+                  {isSavingEdit ? "Salvando…" : "Salvar"}
                 </Button>
               </DialogFooter>
             </form>
