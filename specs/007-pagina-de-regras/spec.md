@@ -39,6 +39,8 @@ entidade já cadastrada. Nenhum dos três combina campos.
      Mantém a coluna **Transações**, com a quantidade de cada entidade, que ordena a
      lista e abre as transações na Busca. O número é contado na hora, nunca gravado
      na entidade, para não ficar desatualizado.
+     O filtro **Sem transações** mostra só as que têm 0, inclusive as inativas, para
+     marcar todas e excluir de uma vez.
 3. A aba Regras mostra cada regra em uma linha, com as colunas **Se** e **Então**.
    Tem uma busca e um filtro por campo, porque são centenas.
 
@@ -127,8 +129,15 @@ O app não deixa salvar duas regras com as mesmas condições.
 
 1. Juntar entidades passa as regras de todas para a que fica. O grupo escolhido na
    janela vira a regra "Se a entidade é" dela, no lugar das anteriores.
-2. Excluir uma entidade sem transações exclui também as regras dela. O app avisa quantas
-   são.
+2. Só dá para excluir entidade **sem transações**. Vale para uma ou várias de uma vez:
+   - antes, uma janela mostra quantas entidades e quantas regras serão excluídas, e
+     avisa que não dá para desfazer;
+   - saem as regras que levam à entidade e as que têm só ela na condição. Se a regra
+     aceita outras entidades, só a excluída sai da condição;
+   - se uma das marcadas tiver transações, ela fica, e o app diz qual. As outras são
+     excluídas;
+   - se o nome aparecer em uma transação nova, a regra "o nome que vem depois" cria a
+     entidade de novo. Para impedir, é preciso desativá-la em vez de excluir.
 3. Grupo ou subgrupo usado em regra não pode ser excluído, só desativado.
 
 ### Mudança do que já existe
@@ -179,7 +188,9 @@ preenche o grupo de uma transação que estava sem.
 - [ ] Os totais por mês e por grupo são iguais antes e depois da troca.
 - [ ] Criar entidades pelo nome, juntar, renomear e desativar continuam funcionando.
 - [ ] A aba Entidades mostra a quantidade de transações de cada uma, igual à da Busca,
-      e dá para ordenar por ela.
+      e dá para ordenar por ela. Clicar no número mostra essas transações.
+- [ ] O filtro "Sem transações" mostra só as entidades com 0, e dá para excluir várias de
+      uma vez, com as regras delas, depois de confirmar. Nenhuma transação muda.
 - [ ] Estornos e impostos continuam seguindo a original.
 - [ ] A página e a janela funcionam no computador e no celular.
 - [ ] Há testes para as condições, a ordem entre regras e a conversão.
