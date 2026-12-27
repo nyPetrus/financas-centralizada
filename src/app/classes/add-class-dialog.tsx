@@ -12,6 +12,7 @@ import {
 import type { Category } from "@/lib/supabase/types";
 import { addClass } from "./actions";
 import { ClassFormFields } from "./class-form-fields";
+import { errorMessage } from "@/lib/error-message";
 
 // Opened from the Categories & Classes page — its "+" menu (no category
 // preselected) or a category row's "Add class" (`defaultCategoryId`).
@@ -38,7 +39,7 @@ export function AddClassDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New class</DialogTitle>
+          <DialogTitle>Nova classe</DialogTitle>
         </DialogHeader>
         <form
           id="add-class-form"
@@ -48,7 +49,7 @@ export function AddClassDialog({
               if (result.error) setError(result.error);
               else onOpenChange(false);
             } catch (err) {
-              setError(err instanceof Error ? err.message : "Failed to create class.");
+              setError(errorMessage(err, "Não foi possível criar a classe."));
             }
           }}
           className="flex flex-col gap-4"
@@ -61,7 +62,7 @@ export function AddClassDialog({
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="submit" form="add-class-form">
-              Create
+              Criar
             </Button>
           </DialogFooter>
         </form>

@@ -41,6 +41,12 @@ A Google Drive integration exists but is parked: no page shows it.
   `src/components/locale-inputs.tsx`, which post canonical values
   (`-1234.56`, `2026-10-05`) so server actions parse them unchanged.
 
+- **Everything the user sees is in Portuguese**: labels, tooltips,
+  `aria-label`s, messages and errors. Code, URLs and stored values stay in
+  English, and so do the page names in skills: Dashboard is "Painel", Budget
+  "Orçamento", Search "Busca", Groups "Grupos", Descriptions "Descrições",
+  Accounts "Contas".
+
 - **Deactivated transactions (`is_hidden`) still count in every total**:
   Dashboard, Budget, Search and Accounts.
 

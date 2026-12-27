@@ -21,7 +21,7 @@ panel under it.
   change there affects Search too. `dashboard-transactions-table.tsx` sets only
   the differences: sorting in local state (a URL sort would lose the filter),
   dates without the year, smaller rows (`compactRows`), its own column
-  preferences, no empty message and no "Apply rules" button.
+  preferences, no empty message and no "Aplicar regras" button.
 - **On phones the panel is a bottom sheet** (a restyled `Dialog`), titled with
   the selection's symbols plus the month or year, then the count and signed
   total. Closing it clears the selection. Keep

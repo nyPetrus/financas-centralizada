@@ -60,6 +60,7 @@ import {
 import { AddTransactionDialog } from "@/app/transactions/add-transaction-dialog";
 import { AddMappingDialog } from "@/app/descriptions/add-mapping-dialog";
 import { BulkEditDialog } from "@/components/bulk-edit-dialog";
+import { errorMessage } from "@/lib/error-message";
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
@@ -93,11 +94,11 @@ const COLUMNS: {
   headerIcon?: LucideIcon;
   headerIconOnly?: boolean;
 }[] = [
-  { key: "date", label: "Date", cellClassName: "whitespace-nowrap", headerIcon: CalendarIcon, headerIconOnly: true },
-  { key: "description", label: "Description", cellClassName: "max-w-64 truncate font-medium" },
+  { key: "date", label: "Data", cellClassName: "whitespace-nowrap", headerIcon: CalendarIcon, headerIconOnly: true },
+  { key: "description", label: "Descrição", cellClassName: "max-w-64 truncate font-medium" },
   {
     key: "account",
-    label: "Account",
+    label: "Conta",
     align: "center",
     cellClassName: "max-w-40 truncate text-center",
     headerIcon: LandmarkIcon,
@@ -105,7 +106,7 @@ const COLUMNS: {
   },
   {
     key: "category",
-    label: "Category",
+    label: "Categoria",
     align: "center",
     cellClassName: "text-center",
     headerIcon: BoxIcon,
@@ -113,17 +114,17 @@ const COLUMNS: {
   },
   {
     key: "class",
-    label: "Class",
+    label: "Classe",
     align: "center",
     cellClassName: "text-center",
     headerIcon: TagIcon,
     headerIconOnly: true,
   },
-  { key: "amount", label: "Amount", cellClassName: "text-right", headerIcon: BanknoteIcon, headerIconOnly: true },
+  { key: "amount", label: "Valor", cellClassName: "text-right", headerIcon: BanknoteIcon, headerIconOnly: true },
   // The account's balance: filled in for statement imports that report it
   // (per transaction), and by the Pluggy sync for bank accounts (end of day,
   // the same value on every transaction of that day).
-  { key: "balance", label: "Balance", align: "right", cellClassName: "text-right whitespace-nowrap" },
+  { key: "balance", label: "Saldo", align: "right", cellClassName: "text-right whitespace-nowrap" },
 ];
 
 const DEFAULT_COLUMN_ORDER = COLUMNS.map((column) => column.key);
@@ -217,7 +218,7 @@ export function TransactionsTable({
             <span className="min-w-0 truncate" title={transaction.description}>
               {transaction.description}
             </span>
-            {transaction.is_hidden && <Badge variant="outline" className="shrink-0">Inactive</Badge>}
+            {transaction.is_hidden && <Badge variant="outline" className="shrink-0">Inativa</Badge>}
           </div>
         );
       case "account": {
@@ -238,7 +239,7 @@ export function TransactionsTable({
             <CategoryIcon icon={category.icon} className="size-4" />
           </span>
         ) : (
-          <span className="text-sm text-orange-600 dark:text-orange-400">Uncategorized</span>
+          <span className="text-sm text-orange-600 dark:text-orange-400">Sem categoria</span>
         );
       }
       case "class": {
@@ -300,7 +301,7 @@ export function TransactionsTable({
         setEditingTransaction(null);
         setMappingPrefill(description);
       } catch (err) {
-        setActionError(err instanceof Error ? err.message : "Failed to save transaction.");
+        setActionError(errorMessage(err, "Não foi possível salvar a transação."));
       }
     });
   }
@@ -312,7 +313,7 @@ export function TransactionsTable({
         await setTransactionsActive(ids, isActive);
         clearSelection();
       } catch (err) {
-        setActionError(err instanceof Error ? err.message : "Failed to update.");
+        setActionError(errorMessage(err, "Não foi possível atualizar."));
       }
     });
   }
@@ -323,10 +324,10 @@ export function TransactionsTable({
       try {
         const count = await syncDescriptionsFromTransactions([transaction.id]);
         toast.success(
-          count === 1 ? "Description saved — 1 transaction categorized." : `Description saved — ${count} transactions categorized.`,
+          count === 1 ? "Regra criada: 1 transação categorizada." : `Regra criada: ${count} transações categorizadas.`,
         );
       } catch (err) {
-        setActionError(err instanceof Error ? err.message : "Failed to sync descriptions.");
+        setActionError(errorMessage(err, "Não foi possível criar a regra."));
       }
     });
   }
@@ -341,12 +342,12 @@ export function TransactionsTable({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {selected.size > 0 ? (
-            <span className="text-sm text-muted-foreground">{selected.size} selected</span>
+            <span className="text-sm text-muted-foreground">{selected.size === 1 ? "1 selecionada" : `${selected.size} selecionadas`}</span>
           ) : accounts.length > 0 ? (
             <AddTransactionDialog accounts={accounts} categories={categories} classes={classes} />
           ) : (
             <Button size="sm" render={<Link href="/accounts" />}>
-              Create an account first
+              Crie uma conta primeiro
             </Button>
           )}
           {toolbarExtra}
@@ -373,7 +374,7 @@ export function TransactionsTable({
         <div className="flex items-center gap-2">
           {inactiveCount > 0 && (
             <Button variant="ghost" size="sm" onClick={() => setShowInactive(!showInactive)}>
-              {showInactive ? "Hide inactive" : `Show inactive (${inactiveCount})`}
+              {showInactive ? "Ocultar inativas" : `Mostrar inativas (${inactiveCount})`}
             </Button>
           )}
           {/* Phones get the card list below, which has no columns to pick. */}
@@ -417,7 +418,7 @@ export function TransactionsTable({
                       checked={allSelected}
                       indeterminate={someSelected}
                       onCheckedChange={toggleAll}
-                      aria-label="Select all transactions"
+                      aria-label="Selecionar todas as transações"
                     />
                   </TableHead>
                   {visibleColumns.map((column) => (
@@ -446,7 +447,7 @@ export function TransactionsTable({
                       <Checkbox
                         checked={selected.has(transaction.id)}
                         onCheckedChange={() => toggleOne(transaction.id)}
-                        aria-label={`Select ${transaction.description}`}
+                        aria-label={`Selecionar ${transaction.description}`}
                         className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[checked]:opacity-100 pointer-coarse:opacity-100"
                       />
                     </TableCell>
@@ -467,7 +468,7 @@ export function TransactionsTable({
         <Dialog open={editingTransaction !== null} onOpenChange={(open) => !open && setEditingTransaction(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Edit transaction</DialogTitle>
+              <DialogTitle>Editar transação</DialogTitle>
             </DialogHeader>
             <form
               id={`edit-transaction-${editingTransaction.id}`}
@@ -479,7 +480,7 @@ export function TransactionsTable({
                     await updateTransaction(formData);
                     setEditingTransaction(null);
                   } catch (err) {
-                    setActionError(err instanceof Error ? err.message : "Failed to update transaction.");
+                    setActionError(errorMessage(err, "Não foi possível atualizar a transação."));
                   }
                 });
               }}
@@ -487,7 +488,7 @@ export function TransactionsTable({
             >
               <input type="hidden" name="id" value={editingTransaction.id} />
               <div className="flex flex-col gap-2">
-                <Label htmlFor="description">Description</Label>
+                <Label htmlFor="description">Descrição</Label>
                 <Input
                   id="description"
                   name="description"
@@ -498,16 +499,16 @@ export function TransactionsTable({
               <input type="hidden" name="time" value={splitDateTime(editingTransaction.date).time} />
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="date">Date</Label>
+                  <Label htmlFor="date">Data</Label>
                   <DateInput id="date" name="date" defaultValue={splitDateTime(editingTransaction.date).date} required />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="amount">Amount</Label>
+                  <Label htmlFor="amount">Valor</Label>
                   <AmountInput id="amount" name="amount" defaultValue={editingTransaction.amount} required />
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="account_id">Account</Label>
+                <Label htmlFor="account_id">Conta</Label>
                 <Select name="account_id" defaultValue={editingTransaction.account_id}>
                   <SelectTrigger id="account_id">
                     <SelectValue />
@@ -538,10 +539,10 @@ export function TransactionsTable({
                   onClick={handleSaveAndSyncDescription}
                   disabled={isSavingEdit}
                 >
-                  Save and map description
+                  Salvar e criar regra
                 </Button>
                 <Button type="submit" form={`edit-transaction-${editingTransaction.id}`} disabled={isSavingEdit}>
-                  {isSavingEdit ? "Saving…" : "Save"}
+                  {isSavingEdit ? "Salvando…" : "Salvar"}
                 </Button>
               </DialogFooter>
             </form>

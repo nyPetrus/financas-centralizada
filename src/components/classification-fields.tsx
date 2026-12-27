@@ -45,7 +45,7 @@ export function ClassificationFields({
     <>
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="category_id">Category</Label>
+          <Label htmlFor="category_id">Categoria</Label>
           <Select
             name="category_id"
             value={categoryId}
@@ -55,7 +55,7 @@ export function ClassificationFields({
             }}
           >
             <SelectTrigger id="category_id">
-              <SelectValue placeholder="Uncategorized" />
+              <SelectValue placeholder="Sem categoria" />
             </SelectTrigger>
             <SelectContent>
               {categoryOptions.map((category) => (
@@ -67,7 +67,7 @@ export function ClassificationFields({
           </Select>
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="class_id">Class</Label>
+          <Label htmlFor="class_id">Classe</Label>
           <Select
             name="class_id"
             value={classId}
@@ -76,7 +76,7 @@ export function ClassificationFields({
           >
             <SelectTrigger id="class_id">
               <SelectValue
-                placeholder={!categoryId ? "Pick a category first" : classOptions.length === 0 ? "No classes" : "None"}
+                placeholder={!categoryId ? "Escolha a categoria antes" : classOptions.length === 0 ? "Sem classes" : "Nenhuma"}
               />
             </SelectTrigger>
             <SelectContent>
@@ -91,7 +91,7 @@ export function ClassificationFields({
       </div>
       {onAutonomyChange && (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="autonomy">Autonomy</Label>
+          <Label htmlFor="autonomy">Autonomia</Label>
           <Select
             name="autonomy"
             value={autonomy ?? "default"}
@@ -102,7 +102,7 @@ export function ClassificationFields({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="default">
-                Class default (<AutonomyOptionLabel autonomy={classDefault ?? DEFAULT_AUTONOMY} />)
+                Padrão da classe (<AutonomyOptionLabel autonomy={classDefault ?? DEFAULT_AUTONOMY} />)
               </SelectItem>
               <SelectItem value="high"><AutonomyOptionLabel autonomy="high" /></SelectItem>
               <SelectItem value="low"><AutonomyOptionLabel autonomy="low" /></SelectItem>

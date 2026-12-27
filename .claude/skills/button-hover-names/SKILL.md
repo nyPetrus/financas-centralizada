@@ -18,15 +18,15 @@ Every button whose name isn't already fully visible as text must carry a
   `DropdownMenuTrigger` — e.g. every "+" Add trigger, `ColumnsMenu`, the
   "⋮" `RowActionsMenu`).
 - **Doesn't need a `title`**: a button whose visible text *is* its name
-  ("Save", "Create", "Show inactive (3)", "Apply") — a tooltip repeating
+  ("Salvar", "Criar", "Mostrar inativas (3)", "Aplicar") — a tooltip repeating
   the label adds nothing. Dropdown **menu items** also show their own
   icon + text label, so they don't need one either.
 - **Icon-only table headers** get their hover name from
   `ColumnHeaderIcon` (`src/components/column-header-icon.tsx`), which puts
   a `title` on the icon-only case — keep using it rather than a bare icon.
 - **Wording**: the plain action, capitalized like the rest of the UI —
-  "Add category", "Apply rules", "Actions", "Remove Class filter",
-  "Previous year (2025)". Dynamic labels are fine as long as `title` and
+  "Adicionar categoria", "Aplicar regras", "Ações", "Remover filtro Classe",
+  "Ano anterior (2025)". Dynamic labels are fine as long as `title` and
   `aria-label` stay identical (write both from the same expression).
 - **Put `title` on its own line right after `aria-label`**, matching the
   existing code:
@@ -35,8 +35,8 @@ Every button whose name isn't already fully visible as text must carry a
     variant="ghost"
     size="icon-sm"
     onClick={...}
-    aria-label="Apply rules"
-    title="Apply rules"
+    aria-label="Aplicar regras"
+    title="Aplicar regras"
   >
     <WandSparklesIcon />
   </Button>

@@ -26,7 +26,7 @@ Colors are in `amount-color-conventions`.
 - **Account**: a `Badge` with the type icon, then the name. `max-w-40` on the
   cell and `min-w-0 truncate` on the name, so the name gives way, not the icon.
 - **Category and Class**: icon only (see `symbol-display`). No category shows
-  "Uncategorized" in orange; no class shows "—".
+  "Sem categoria" in orange; no class shows "—".
 - **Amount**: right-aligned.
 - **Balance**: right-aligned, muted, empty when null. It holds the statement's
   own value for CSV imports (`statement-import`) or the end-of-day value for

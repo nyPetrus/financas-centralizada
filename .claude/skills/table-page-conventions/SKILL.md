@@ -59,9 +59,9 @@ How values look (icons vs. names) is in `symbol-display`.
 
 `flex items-center justify-between`, two groups:
 
-- **Left**: the "+" (replaced in place by "N selected" when rows are selected),
+- **Left**: the "+" (replaced in place by "N selecionadas" when rows are selected),
   then page-wide buttons, then "⋮" while anything is selected.
-- **Right**: "Show/Hide inactive" when there are inactive rows, then
+- **Right**: "Mostrar/Ocultar inativas" when there are inactive rows, then
   `ColumnsMenu` at the far right.
 
 The toolbar renders even with no rows, so "+" stays reachable; the empty message
@@ -75,19 +75,19 @@ column. The one exception is Accounts' Sync button (see `accounts-page`).
 
 | Item | When |
 |---|---|
-| Edit | one row; the transactions table also takes several (batch editor) |
+| Editar | one row; the transactions table also takes several (batch editor) |
 | page-specific `extraActions` | Groups only |
-| Create rule | one transaction that has a category |
-| Import | one account |
-| Deactivate / Activate | some selected row is active / inactive |
-| Delete | last, red, after a separator; confirm with the count first |
+| Criar regra | one transaction that has a category |
+| Importar | one account |
+| Desativar / Ativar | some selected row is active / inactive |
+| Excluir | last, red, after a separator; confirm with the count first |
 
 - **The user can't delete transactions or accounts, only deactivate them**, for
   safety. (Bank sync does remove canceled ones, see `pluggy-sync`.)
   Delete exists only for categories, classes and descriptions. Don't add a
   delete path without a new request. Transactions store this as `is_hidden`, but
-  the UI says Deactivate/Activate.
-- **"Apply rules" and "Create rule" are different.** Apply rules (`SyncButton`,
+  the UI says Desativar/Ativar.
+- **"Aplicar regras" and "Criar regra" are different.** Apply rules (`SyncButton`,
   on Search and Descriptions) runs existing rules on every uncategorized
   transaction. Create rule turns one row's category and class into a rule, then
   applies the rules.
@@ -114,16 +114,19 @@ Autonomy.
 
 ## Add and edit dialogs
 
-- "+" is a ghost icon button naming what it adds, such as "Add category" (see
+- "+" is a ghost icon button naming what it adds, such as "Adicionar categoria" (see
   `button-hover-names`). It's rendered inside the table component. With no
-  accounts, the transactions table shows "Create an account first" instead.
+  accounts, the transactions table shows "Crie uma conta primeiro" instead.
 - An edit dialog opens from its own `editing<X>` state, copied from the selected
   row, and is rendered only while that is set, so it prefills and unmounts
   cleanly.
 - Edit errors use the table's one `actionError` paragraph; don't repeat it in
   the dialog. Add dialogs keep their own error.
 - Server actions throw `Error`s written for the user (see `throwFriendlyError`
-  in `descriptions/actions.ts`).
+  in `descriptions/actions.ts`), but production hides their text. Show caught
+  errors with `errorMessage(err, "…")` (`lib/error-message.ts`), which falls back
+  to the given Portuguese text instead of Next.js's English one. A message the
+  user must read is returned as `{ error }`, not thrown.
 
 ## Phones and touch
 
@@ -134,7 +137,7 @@ Autonomy.
 - Touch sizes live in `components/ui/` under `pointer-coarse:`. Don't add
   padding per page.
 - Page padding is `p-4 sm:p-6`. Pages with their own bottom-bar tab hide the
-  `<h1>` on phones (`max-md:sr-only`); Budget and Descriptions, under "More",
+  `<h1>` on phones (`max-md:sr-only`); Budget and Descriptions, under "Mais",
   keep it (`max-md:text-lg`).
 - `useIsMobile()` is false on the server; use `sm:` classes for anything that
   must be right before hydration.

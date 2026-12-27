@@ -56,8 +56,8 @@ export function RowActionsMenu({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Actions for selected rows"
-            title="Actions"
+            aria-label="Ações"
+            title="Ações"
             disabled={disabled}
           />
         }
@@ -68,7 +68,7 @@ export function RowActionsMenu({
         {onEdit && (
           <DropdownMenuItem onClick={onEdit}>
             <PencilIcon />
-            Edit
+            Editar
           </DropdownMenuItem>
         )}
         {extraActions.map(({ label, icon: Icon, onClick }) => (
@@ -80,25 +80,25 @@ export function RowActionsMenu({
         {onCreateRule && (
           <DropdownMenuItem onClick={onCreateRule}>
             <ListPlusIcon />
-            Create rule
+            Criar regra
           </DropdownMenuItem>
         )}
         {onImport && (
           <DropdownMenuItem onClick={onImport}>
             <UploadIcon />
-            Import
+            Importar
           </DropdownMenuItem>
         )}
         {onDeactivate && (
           <DropdownMenuItem onClick={onDeactivate}>
             <ArchiveIcon />
-            Deactivate
+            Desativar
           </DropdownMenuItem>
         )}
         {onActivate && (
           <DropdownMenuItem onClick={onActivate}>
             <ArchiveRestoreIcon />
-            Activate
+            Ativar
           </DropdownMenuItem>
         )}
         {onDelete && (
@@ -106,7 +106,7 @@ export function RowActionsMenu({
             {(onEdit || extraActions.length > 0 || onCreateRule || onImport || onDeactivate || onActivate) && <DropdownMenuSeparator />}
             <DropdownMenuItem variant="destructive" onClick={onDelete}>
               <Trash2Icon />
-              Delete
+              Excluir
             </DropdownMenuItem>
           </>
         )}

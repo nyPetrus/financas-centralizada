@@ -20,6 +20,7 @@ import {
 import type { Category, Class } from "@/lib/supabase/types";
 import { linkClassToCategory } from "@/app/classes/actions";
 import { CategoryOptionLabel } from "@/components/category-icon";
+import { errorMessage } from "@/lib/error-message";
 
 // Adds an already-existing class under one more category — the alternative to
 // "Add class" (which creates a new one) on a category row's "⋮" menu.
@@ -40,17 +41,17 @@ export function LinkClassDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Link existing class to {category.name}</DialogTitle>
+          <DialogTitle>Vincular classe existente a {category.name}</DialogTitle>
         </DialogHeader>
         {options.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Every active class is already in this category.</p>
+          <p className="text-sm text-muted-foreground">Todas as classes ativas já estão nesta categoria.</p>
         ) : (
           <form
             id="link-class-form"
             action={(formData) => {
               const classId = formData.get("class_id");
               if (typeof classId !== "string" || !classId) {
-                setError("Pick a class.");
+                setError("Escolha uma classe.");
                 return;
               }
               setError(null);
@@ -60,17 +61,17 @@ export function LinkClassDialog({
                   if (result.error) setError(result.error);
                   else onClose();
                 } catch (err) {
-                  setError(err instanceof Error ? err.message : "Failed to link class.");
+                  setError(errorMessage(err, "Não foi possível vincular a classe."));
                 }
               });
             }}
             className="flex flex-col gap-4"
           >
             <div className="flex flex-col gap-2">
-              <Label htmlFor="class_id">Class</Label>
+              <Label htmlFor="class_id">Classe</Label>
               <Select name="class_id" required>
                 <SelectTrigger id="class_id">
-                  <SelectValue placeholder="Select a class" />
+                  <SelectValue placeholder="Selecione uma classe" />
                 </SelectTrigger>
                 <SelectContent>
                   {options.map((classItem) => (
@@ -84,7 +85,7 @@ export function LinkClassDialog({
             {error && <p className="text-sm text-destructive">{error}</p>}
             <DialogFooter>
               <Button type="submit" form="link-class-form" disabled={isSaving}>
-                {isSaving ? "Linking…" : "Link"}
+                {isSaving ? "Vinculando…" : "Vincular"}
               </Button>
             </DialogFooter>
           </form>

@@ -51,15 +51,15 @@ export function ClassFormFields({
   return (
     <>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="name">Name</Label>
+        <Label htmlFor="name">Nome</Label>
         <Input id="name" name="name" defaultValue={classItem?.name} required autoFocus={autoFocus} />
       </div>
       <div className="flex flex-col gap-2">
-        <Label>Icon</Label>
+        <Label>Ícone</Label>
         <IconSwatchPicker name="icon" value={icon} onChange={setIcon} />
       </div>
       <div className="flex flex-col gap-2">
-        <Label>Categories</Label>
+        <Label>Categorias</Label>
         <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto rounded-lg border p-2">
           {options.map((category) => (
             <label key={category.id} className="flex min-w-0 cursor-pointer items-center gap-2 text-sm">
@@ -74,13 +74,13 @@ export function ClassFormFields({
         ))}
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="autonomy">Default autonomy</Label>
+        <Label htmlFor="autonomy">Autonomia padrão</Label>
         <Select name="autonomy" defaultValue={classItem?.autonomy ?? "none"}>
           <SelectTrigger id="autonomy">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">None (defaults to <AutonomyOptionLabel autonomy="high" />)</SelectItem>
+            <SelectItem value="none">Nenhuma (vale <AutonomyOptionLabel autonomy="high" />)</SelectItem>
             <SelectItem value="high"><AutonomyOptionLabel autonomy="high" /></SelectItem>
             <SelectItem value="low"><AutonomyOptionLabel autonomy="low" /></SelectItem>
           </SelectContent>

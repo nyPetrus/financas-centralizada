@@ -28,11 +28,11 @@ async function describeUsage(supabase: SupabaseClient, column: "category_id" | "
     column === "category_id" ? countReferences(supabase, "budget_items", column, id) : 0,
   ]);
   const parts = [
-    transactions > 0 && plural(transactions, "transaction", "transactions"),
-    mappings > 0 && plural(mappings, "description rule", "description rules"),
-    budgetItems > 0 && "the budget",
+    transactions > 0 && plural(transactions, "transação", "transações"),
+    mappings > 0 && plural(mappings, "regra de descrição", "regras de descrição"),
+    budgetItems > 0 && "o orçamento",
   ].filter(Boolean);
-  return parts.length > 0 ? parts.join(", ") : "other records";
+  return parts.length > 0 ? parts.join(", ") : "outros registros";
 }
 
 /**
@@ -63,8 +63,8 @@ export async function deleteIfUnused(
 
     inUseIds.push(id);
     const { data: row } = await supabase.from(table).select("name").eq("id", id).single();
-    const name = (row?.name as string | undefined) ?? "This item";
-    messages.push(`"${name}" is in use (${await describeUsage(supabase, column, id)}) — deactivate it instead.`);
+    const name = (row?.name as string | undefined) ?? "Este item";
+    messages.push(`"${name}" está em uso (${await describeUsage(supabase, column, id)}). Desative em vez de excluir.`);
   }
 
   return { error: messages.length > 0 ? messages.join(" ") : null, inUseIds };

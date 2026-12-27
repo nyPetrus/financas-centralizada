@@ -25,7 +25,7 @@ export function MonthsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline" size="icon-sm" aria-label="Months" title="Months" />}
+        render={<Button variant="outline" size="icon-sm" aria-label="Meses" title="Meses" />}
       >
         <CalendarDaysIcon />
       </DropdownMenuTrigger>
@@ -35,16 +35,16 @@ export function MonthsMenu({
             checked={allVisible}
             indeterminate={!allVisible && hidden.size < 12}
             onCheckedChange={() => onSetAll(!allVisible)}
-            aria-label="Show all months"
+            aria-label="Mostrar todos os meses"
           />
-          <span className="flex-1 text-sm font-medium">All months</span>
+          <span className="flex-1 text-sm font-medium">Todos os meses</span>
         </div>
         {MONTH_LABELS.map((label, month) => (
           <div key={label} className="flex items-center gap-1.5 rounded-md px-1.5 py-1">
             <Checkbox
               checked={!hidden.has(month)}
               onCheckedChange={() => onToggle(month)}
-              aria-label={`Show ${label} column`}
+              aria-label={`Mostrar coluna ${label}`}
             />
             <span className="flex-1 text-sm capitalize">{label}</span>
           </div>

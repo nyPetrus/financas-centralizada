@@ -21,7 +21,7 @@ export async function addTransaction(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const account_id = formData.get("account_id") as string;
   const category_id = (formData.get("category_id") as string) || null;
@@ -57,7 +57,7 @@ export async function updateTransaction(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const id = formData.get("id") as string;
   const account_id = formData.get("account_id") as string;
@@ -96,7 +96,7 @@ export async function syncDescriptionsFromTransactions(transactionIds: string[])
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   if (transactionIds.length === 0) return 0;
 
@@ -112,7 +112,7 @@ export async function syncDescriptionsFromTransactions(transactionIds: string[])
     (transaction): transaction is typeof transaction & { category_id: string } => !!transaction.category_id,
   );
   if (eligible.length === 0) {
-    throw new Error("Assign a category to at least one selected transaction before syncing.");
+    throw new Error("Escolha uma categoria para pelo menos uma das transações selecionadas antes de criar a regra.");
   }
 
   const { error: upsertError } = await supabase.from("mapped_descriptions").upsert(
@@ -151,7 +151,7 @@ export async function bulkUpdateClassification(ids: string[], updates: BulkClass
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   if (ids.length === 0) return;
 
@@ -181,7 +181,7 @@ export async function setTransactionsActive(ids: string[], isActive: boolean) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   if (ids.length === 0) return;
 

@@ -38,12 +38,12 @@ async function runImport(formData: FormData): Promise<ImportResult> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const accountId = formData.get("account_id");
   const uploads = formData.getAll("files").filter((value): value is File => value instanceof File && value.size > 0);
-  if (typeof accountId !== "string" || !accountId) throw new Error("No account selected.");
-  if (uploads.length === 0) throw new Error("Choose at least one CSV file.");
+  if (typeof accountId !== "string" || !accountId) throw new Error("Nenhuma conta selecionada.");
+  if (uploads.length === 0) throw new Error("Escolha pelo menos um arquivo CSV.");
 
   const { data: account, error: accountError } = await supabase
     .from("accounts")
@@ -51,7 +51,7 @@ async function runImport(formData: FormData): Promise<ImportResult> {
     .eq("id", accountId)
     .maybeSingle();
   if (accountError) throw new Error(accountError.message);
-  if (!account) throw new Error("Account not found.");
+  if (!account) throw new Error("Conta não encontrada.");
 
   const knownHashes = await loadKnownImportHashes(supabase, account.id);
 
@@ -65,7 +65,7 @@ async function runImport(formData: FormData): Promise<ImportResult> {
     try {
       const text = await upload.text();
       const parser = detectParser(text);
-      if (!parser) throw new Error("Unrecognized file format — expected a Contabilizei or Nubank statement CSV.");
+      if (!parser) throw new Error("Formato de arquivo não reconhecido. Use um extrato CSV da Contabilizei ou do Nubank.");
       const parsed = parser(text);
       const { inserted, skipped: fileSkipped } = await insertNewStatementRows(supabase, {
         userId: user.id,
@@ -81,7 +81,7 @@ async function runImport(formData: FormData): Promise<ImportResult> {
         name: upload.name,
         rows: 0,
         inserted: 0,
-        error: err instanceof Error ? err.message : "Failed to import this file.",
+        error: err instanceof Error ? err.message : "Não foi possível importar este arquivo.",
       });
     }
   }
@@ -103,6 +103,6 @@ export async function importTransactionsFromFiles(formData: FormData): Promise<I
   try {
     return await runImport(formData);
   } catch (err) {
-    return { error: err instanceof Error ? err.message : "Failed to import the file." };
+    return { error: err instanceof Error ? err.message : "Não foi possível importar o arquivo." };
   }
 }

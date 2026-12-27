@@ -34,12 +34,12 @@ export function ImportTransactionsDialog({ account, onClose }: { account: Accoun
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Import transactions into {account.name}</DialogTitle>
+          <DialogTitle>Importar transações para {account.name}</DialogTitle>
         </DialogHeader>
         <form id="import-transactions-form" action={handleSubmit} className="flex flex-col gap-4">
           <input type="hidden" name="account_id" value={account.id} />
           <div className="flex flex-col gap-2">
-            <Label htmlFor="import-files">CSV file(s) from your bank</Label>
+            <Label htmlFor="import-files">Arquivos CSV do seu banco</Label>
             <Input
               id="import-files"
               name="files"
@@ -55,8 +55,8 @@ export function ImportTransactionsDialog({ account, onClose }: { account: Accoun
           {result && (
             <div className="flex flex-col gap-1 text-sm">
               <p>
-                {result.inserted} new transaction{result.inserted === 1 ? "" : "s"} imported, {result.skipped} already
-                present.
+                {result.inserted === 1 ? "1 transação nova importada" : `${result.inserted} transações novas importadas`},{" "}
+                {result.skipped} já {result.skipped === 1 ? "existia" : "existiam"}.
               </p>
               <ul className="flex flex-col gap-1">
                 {result.files.map((file) => (
@@ -66,7 +66,7 @@ export function ImportTransactionsDialog({ account, onClose }: { account: Accoun
                       <span className="shrink-0 text-destructive">{file.error}</span>
                     ) : (
                       <span className="shrink-0 text-muted-foreground">
-                        {file.inserted} of {file.rows} new
+                        {file.inserted} de {file.rows} novas
                       </span>
                     )}
                   </li>
@@ -77,10 +77,10 @@ export function ImportTransactionsDialog({ account, onClose }: { account: Accoun
         </form>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            {result ? "Close" : "Cancel"}
+            {result ? "Fechar" : "Cancelar"}
           </Button>
           <Button type="submit" form="import-transactions-form" disabled={isImporting || !hasFiles}>
-            {isImporting ? "Importing…" : "Import"}
+            {isImporting ? "Importando…" : "Importar"}
           </Button>
         </DialogFooter>
       </DialogContent>

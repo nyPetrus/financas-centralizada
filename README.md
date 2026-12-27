@@ -9,12 +9,12 @@ No ar em https://financascentralizada.vercel.app (acesso com login).
 
 | Página | Para que serve |
 | --- | --- |
-| Dashboard | Totais de cada mês do ano, por tipo, autonomia, categoria e classe |
-| Budget | Plano do ano por categoria e execução de cada mês |
-| Search | Transações, com filtros e edição em lote |
-| Groups | Categorias e classes |
-| Descriptions | Regras que categorizam transações pela descrição |
-| Accounts | Contas, sincronização com o banco e importação de extratos |
+| Painel | Totais de cada mês do ano, por tipo, autonomia, categoria e classe |
+| Orçamento | Plano do ano por categoria e execução de cada mês |
+| Busca | Transações, com filtros e edição em lote |
+| Grupos | Categorias e classes |
+| Descrições | Regras que categorizam transações pela descrição |
+| Contas | Contas, sincronização com o banco e importação de extratos |
 
 ## Como é feito
 

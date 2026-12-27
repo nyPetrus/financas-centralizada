@@ -16,7 +16,7 @@ function isCheckType(value: string | null): value is MappedDescription["check_ty
 // application-level check, so translate that into a message worth showing
 // instead of the raw constraint error.
 function throwFriendlyError(message: string, code?: string): never {
-  if (code === "23505") throw new Error("A mapping for this description already exists.");
+  if (code === "23505") throw new Error("Já existe uma regra para essa descrição.");
   throw new Error(message);
 }
 
@@ -25,7 +25,7 @@ export async function addMappedDescription(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const description = (formData.get("description") as string).trim();
   const categoryId = formData.get("category_id") as string;
@@ -53,7 +53,7 @@ export async function updateMappedDescription(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const originalDescription = formData.get("original_description") as string;
   const description = (formData.get("description") as string).trim();
@@ -80,7 +80,7 @@ export async function deleteMappedDescriptions(descriptions: string[]) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   if (descriptions.length === 0) return;
 
@@ -189,7 +189,7 @@ export async function syncMappedDescriptions() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const [{ data: mappings, error: mapError }, { data: candidates, error: txError }] = await Promise.all([
     supabase.from("mapped_descriptions").select("*").eq("user_id", user.id),

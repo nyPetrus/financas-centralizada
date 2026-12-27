@@ -36,9 +36,9 @@ re-filtered in the browser. Sorting and filtering each keep the other's params.
 - One line: a chip per active filter in `FIELDS` order, then a text input.
 - **Chips**: click to edit, ✕ to remove, a last ✕ to clear all. Values with a
   symbol show only it, up to 5; names show up to 2, then `+N`. A colon appears
-  only before list-style values (`Account: …`), not phrases (`Amount > -50`).
+  only before list-style values (`Conta: …`), not phrases (`Valor > -50`).
 - **Input**: empty, it lists the fields. Typing offers ready filters: Amount if
-  the text is a number, `Description contains "…"`, and up to 6 matching values.
+  the text is a number, `Descrição contém "…"`, and up to 6 matching values.
   Text that starts a field name lists fields first. Enter takes the highlighted
   one, Backspace on an empty input removes the last chip, Escape closes.
 - **Every finished edit applies at once.** There's no overall Apply. A local copy
@@ -60,7 +60,7 @@ re-filtered in the browser. Sorting and filtering each keep the other's params.
   `amount-color-conventions`).
 - **Table**: the shared `TransactionsTable` (`src/components/`), also used by
   the Dashboard, so changes there affect both. `search-table.tsx` adds only URL
-  sorting, dates with the year, the "Apply rules" button and the empty message.
+  sorting, dates with the year, the "Aplicar regras" button and the empty message.
 - **Phone cards** (`TransactionCardList`, shared too): description over date and
   account on the left; amount over category and class icons on the right.
 
@@ -69,9 +69,9 @@ re-filtered in the browser. Sorting and filtering each keep the other's params.
 With several rows selected, Edit opens `BulkEditDialog` →
 `bulkUpdateClassification` (`transactions/actions.ts`).
 
-- Category, Class and Autonomy each start at **"No change", which is different
+- Category, Class and Autonomy each start at **"Sem alteração", which is different
   from clearing**. Only fields present in `updates` are written; clearing
-  ("Uncategorized", "No class", "Class default") sends `null`.
+  ("Sem categoria", "Sem classe", "Padrão da classe") sends `null`.
 - Picking a category limits Class to its classes and drops one that no longer
   fits.
 - Success clears the selection.

@@ -60,7 +60,7 @@ export function TransactionCardList<K extends string>({
         allSelected={allSelected}
         someSelected={someSelected}
         onToggleAll={onToggleAll}
-        selectAllLabel="Select all transactions"
+        selectAllLabel="Selecionar todas as transações"
         sortOptions={sortOptions}
         sortKey={sortKey}
         sortDir={sortDir}
@@ -83,7 +83,7 @@ export function TransactionCardList<K extends string>({
               <Checkbox
                 checked={selected.has(transaction.id)}
                 onCheckedChange={() => onToggleOne(transaction.id)}
-                aria-label={`Select ${transaction.description}`}
+                aria-label={`Selecionar ${transaction.description}`}
               />
               <button
                 type="button"
@@ -105,7 +105,7 @@ export function TransactionCardList<K extends string>({
                     )}
                     {transaction.is_hidden && (
                       <Badge variant="outline" className="shrink-0">
-                        Inactive
+                        Inativa
                       </Badge>
                     )}
                   </span>
@@ -118,7 +118,7 @@ export function TransactionCardList<K extends string>({
                         <CategoryIcon icon={category.icon} className="size-4" />
                       </span>
                     ) : (
-                      <span className="text-xs text-orange-600 dark:text-orange-400">Uncategorized</span>
+                      <span className="text-xs text-orange-600 dark:text-orange-400">Sem categoria</span>
                     )}
                     {transactionClass && (
                       <span title={transactionClass.name} className="inline-flex">

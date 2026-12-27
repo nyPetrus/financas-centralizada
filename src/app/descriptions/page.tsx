@@ -5,9 +5,9 @@ import { DescriptionsTable } from "./descriptions-table";
 import { isSortKey, type SortKey } from "./sort";
 
 const checkTypeLabels: Record<MappedDescription["check_type"], string> = {
-  equal_to: "Equal to",
-  starts_with: "Starts with",
-  contains: "Contains",
+  equal_to: "Igual a",
+  starts_with: "Começa com",
+  contains: "Contém",
 };
 
 export default async function DescriptionsPage({
@@ -67,11 +67,11 @@ export default async function DescriptionsPage({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 sm:p-6">
-      <h1 className="text-2xl font-semibold max-md:text-lg">Descriptions</h1>
+      <h1 className="text-2xl font-semibold max-md:text-lg">Descrições</h1>
 
       {allCategories.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No categories yet. Create one on the Categories page first.
+          Nenhuma categoria ainda. Crie uma na página Grupos primeiro.
         </p>
       ) : (
         <DescriptionsTable

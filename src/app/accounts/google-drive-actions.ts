@@ -26,7 +26,7 @@ async function getValidAccessToken(supabase: SupabaseClient, userId: string): Pr
     .maybeSingle();
 
   if (error) throw new Error(error.message);
-  if (!data) throw new Error("Google Drive isn't connected.");
+  if (!data) throw new Error("O Google Drive não está conectado.");
 
   const expiresAt = data.access_token_expires_at ? new Date(data.access_token_expires_at).getTime() : 0;
   if (data.access_token && expiresAt - Date.now() > EXPIRY_SAFETY_MARGIN_MS) {
@@ -54,10 +54,10 @@ export async function listGoogleDriveFolderFiles(folderInput: string): Promise<D
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const folderId = extractDriveFolderId(folderInput);
-  if (!folderId) throw new Error("Enter a Drive folder link or ID.");
+  if (!folderId) throw new Error("Informe o link ou o ID de uma pasta do Drive.");
 
   const accessToken = await getValidAccessToken(supabase, user.id);
 
@@ -66,8 +66,8 @@ export async function listGoogleDriveFolderFiles(folderInput: string): Promise<D
   } catch (err) {
     throw new Error(
       err instanceof Error
-        ? `Failed to list that folder — check the link/ID and that this Google account can access it.`
-        : "Failed to list that folder.",
+        ? `Não foi possível listar essa pasta. Confira o link ou ID e se esta conta do Google tem acesso a ela.`
+        : "Não foi possível listar essa pasta.",
     );
   }
 }
@@ -93,7 +93,7 @@ async function runDriveImport(accountId: string, folderInput: string): Promise<D
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const { data: account, error: accountError } = await supabase
     .from("accounts")
@@ -101,11 +101,11 @@ async function runDriveImport(accountId: string, folderInput: string): Promise<D
     .eq("id", accountId)
     .maybeSingle();
   if (accountError) throw new Error(accountError.message);
-  if (!account) throw new Error("Account not found.");
-  if (account.type !== "manual") throw new Error("Drive import is only for manual accounts.");
+  if (!account) throw new Error("Conta não encontrada.");
+  if (account.type !== "manual") throw new Error("A importação do Drive é só para contas manuais.");
 
   const folderId = extractDriveFolderId(folderInput) || (account.google_drive_folder_id as string | null);
-  if (!folderId) throw new Error("Enter a Drive folder link or ID.");
+  if (!folderId) throw new Error("Informe o link ou o ID de uma pasta do Drive.");
 
   const accessToken = await getValidAccessToken(supabase, user.id);
 
@@ -113,7 +113,7 @@ async function runDriveImport(accountId: string, folderInput: string): Promise<D
   try {
     driveFiles = await listDriveFilesInFolder(accessToken, folderId);
   } catch {
-    throw new Error("Failed to list that folder — check the link/ID and that this Google account can access it.");
+    throw new Error("Não foi possível listar essa pasta. Confira o link ou ID e se esta conta do Google tem acesso a ela.");
   }
 
   if (folderId !== account.google_drive_folder_id) {
@@ -151,7 +151,7 @@ async function runDriveImport(accountId: string, folderInput: string): Promise<D
         name: file.name,
         rows: 0,
         inserted: 0,
-        error: err instanceof Error ? err.message : "Failed to import this file.",
+        error: err instanceof Error ? err.message : "Não foi possível importar este arquivo.",
       });
     }
   }
@@ -176,7 +176,7 @@ export async function importAccountFolderFromDrive(
   try {
     return await runDriveImport(accountId, folderInput);
   } catch (err) {
-    return { error: err instanceof Error ? err.message : "Failed to import from Drive." };
+    return { error: err instanceof Error ? err.message : "Não foi possível importar do Drive." };
   }
 }
 
@@ -185,7 +185,7 @@ export async function disconnectGoogleDrive() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const { data } = await supabase
     .from("google_drive_tokens")

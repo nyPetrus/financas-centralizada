@@ -17,14 +17,14 @@ request is unclear.
 ## Levels
 
 - Type, Autonomy, Category and Class can each be hidden and reordered in the
-  "Levels" menu, saved per browser (`dashboard-monthly-table-levels-v2`). Type
+  "Níveis" menu, saved per browser (`dashboard-monthly-table-levels-v2`). Type
   gets no special place in the tree code. With every level hidden, only the
   footer shows.
 - Since order varies, style rows by `row.level`, never by depth.
 - Keys chain `level:id` onto the parent's key, so expand state is separate per
   branch.
 - A row exists only if it has at least one transaction.
-- **Type** order: Income, Expenses, Transfers, Uncategorized. Uncategorized
+- **Type** order: Receitas, Despesas, Transferências, Sem categoria. Sem categoria
   holds transactions with no category and never has children.
 - **Autonomy** order: Baixa, Alta. It uses `effectiveAutonomy()`: the
   transaction's own value, else its class's, else Alta. There's no "none".
@@ -46,7 +46,7 @@ request is unclear.
 
 - Whole numbers, no `R$`. Exactly 0 renders empty, footer included.
 - Rows with an icon or symbol show only that, with the name as tooltip (see
-  `symbol-display`). Uncategorized has none, so it keeps its text. The type
+  `symbol-display`). Sem categoria has none, so it keeps its text. The type
   arrow is `text-base`, muted and not bold.
 - **Color comes from the Type row down**: income green, expenses red, the rest
   plain. Rows above Type, or all rows when Type is hidden, have no color. Type

@@ -40,8 +40,8 @@ function EditorHeader({ title, onBack }: { title: string; onBack: () => void }) 
       <button
         type="button"
         onClick={onBack}
-        aria-label="Back to filter list"
-        title="Back to filter list"
+        aria-label="Voltar à lista de filtros"
+        title="Voltar à lista de filtros"
         className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:p-2"
       >
         <ChevronLeftIcon className="size-4" />
@@ -136,8 +136,8 @@ export function CheckboxEditor({
           onKeyDown={(e) => {
             if (e.key === "Enter") apply();
           }}
-          placeholder={`Find ${title.toLowerCase()}…`}
-          aria-label={`Find ${title.toLowerCase()}`}
+          placeholder={`Buscar ${title.toLowerCase()}…`}
+          aria-label={`Buscar ${title.toLowerCase()}`}
         />
       )}
       <div role="listbox" aria-multiselectable aria-label={title} className="max-h-64 overflow-auto max-sm:max-h-[50dvh]">
@@ -176,16 +176,16 @@ export function CheckboxEditor({
             </div>
           );
         })}
-        {visible.length === 0 && <p className="px-1.5 py-1 text-muted-foreground">No matches</p>}
+        {visible.length === 0 && <p className="px-1.5 py-1 text-muted-foreground">Nada encontrado</p>}
       </div>
       <EditorFooter>
         {selected.size > 0 && (
           <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
-            Clear
+            Limpar
           </Button>
         )}
         <Button size="sm" onClick={apply}>
-          Apply
+          Aplicar
         </Button>
       </EditorFooter>
     </div>
@@ -226,7 +226,7 @@ export function OperatorEditor<Op extends string>({
   return (
     <div className="flex flex-col gap-2">
       <EditorHeader title={title} onBack={onBack} />
-      <Segmented label={`${title} comparison`} options={ops} value={op} onChange={setOp} />
+      <Segmented label={`Comparação de ${title}`} options={ops} value={op} onChange={setOp} />
       <Input
         autoFocus
         type="text"
@@ -242,7 +242,7 @@ export function OperatorEditor<Op extends string>({
       />
       <EditorFooter>
         <Button size="sm" onClick={apply} disabled={invalid}>
-          Apply
+          Aplicar
         </Button>
       </EditorFooter>
     </div>
@@ -254,15 +254,15 @@ export function OperatorEditor<Op extends string>({
 type DateFilter = { granularity: DateGranularity; op: DateOp; value: string };
 
 const DATE_OP_OPTIONS: { value: DateOp; label: string }[] = [
-  { value: "on", label: "On" },
-  { value: "before", label: "Before" },
-  { value: "after", label: "After" },
+  { value: "on", label: "Em" },
+  { value: "before", label: "Antes de" },
+  { value: "after", label: "Depois de" },
 ];
 
 const GRANULARITY_OPTIONS: { value: DateGranularity; label: string }[] = [
-  { value: "year", label: "Year" },
-  { value: "month", label: "Month" },
-  { value: "day", label: "Day" },
+  { value: "year", label: "Ano" },
+  { value: "month", label: "Mês" },
+  { value: "day", label: "Dia" },
 ];
 
 function GridButton({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
@@ -284,11 +284,11 @@ function GridButton({ selected, onClick, children }: { selected: boolean; onClic
 function PagerHeader({ label, onPrev, onNext }: { label: string; onPrev: () => void; onNext: () => void }) {
   return (
     <div className="flex items-center justify-between">
-      <button type="button" onClick={onPrev} aria-label="Previous" title="Previous" className="rounded-md p-1 hover:bg-muted pointer-coarse:p-2">
+      <button type="button" onClick={onPrev} aria-label="Anterior" title="Anterior" className="rounded-md p-1 hover:bg-muted pointer-coarse:p-2">
         <ChevronLeftIcon className="size-4" />
       </button>
       <span className="text-sm font-medium">{label}</span>
-      <button type="button" onClick={onNext} aria-label="Next" title="Next" className="rounded-md p-1 hover:bg-muted pointer-coarse:p-2">
+      <button type="button" onClick={onNext} aria-label="Próximo" title="Próximo" className="rounded-md p-1 hover:bg-muted pointer-coarse:p-2">
         <ChevronRightIcon className="size-4" />
       </button>
     </div>
@@ -324,21 +324,21 @@ export function DateEditor({
 
   const lastMonthDate = new Date(thisYear, thisMonth - 2, 1);
   const shortcuts: { label: string; granularity: DateGranularity; value: string }[] = [
-    { label: "This month", granularity: "month", value: `${thisYear}-${pad(thisMonth)}` },
+    { label: "Este mês", granularity: "month", value: `${thisYear}-${pad(thisMonth)}` },
     {
-      label: "Last month",
+      label: "Mês passado",
       granularity: "month",
       value: `${lastMonthDate.getFullYear()}-${pad(lastMonthDate.getMonth() + 1)}`,
     },
-    { label: "This year", granularity: "year", value: String(thisYear) },
+    { label: "Este ano", granularity: "year", value: String(thisYear) },
   ];
 
   const selectedDay = granularity === "day" && value ? new Date(`${value}T00:00:00`) : undefined;
 
   return (
     <div className="flex flex-col gap-2">
-      <EditorHeader title="Date" onBack={onBack} />
-      <Segmented label="Date comparison" options={DATE_OP_OPTIONS} value={op} onChange={setOp} />
+      <EditorHeader title="Data" onBack={onBack} />
+      <Segmented label="Comparação de data" options={DATE_OP_OPTIONS} value={op} onChange={setOp} />
 
       <div className="flex flex-wrap gap-1">
         {shortcuts.map((shortcut) => (
@@ -355,7 +355,7 @@ export function DateEditor({
       </div>
 
       <Segmented
-        label="Date level"
+        label="Nível da data"
         options={GRANULARITY_OPTIONS}
         value={granularity}
         onChange={(next) => {
@@ -419,7 +419,7 @@ export function DateEditor({
       {value !== "" && (
         <EditorFooter>
           <Button size="sm" onClick={() => onApply({ granularity, op, value })}>
-            Apply
+            Aplicar
           </Button>
         </EditorFooter>
       )}

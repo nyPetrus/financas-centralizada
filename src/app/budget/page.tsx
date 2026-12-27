@@ -54,13 +54,13 @@ export default async function BudgetPage({
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold max-md:text-lg">Budget</h1>
+        <h1 className="text-2xl font-semibold max-md:text-lg">Orçamento</h1>
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
-            aria-label={`Previous year (${year - 1})`}
-            title={`Previous year (${year - 1})`}
+            aria-label={`Ano anterior (${year - 1})`}
+            title={`Ano anterior (${year - 1})`}
             render={<Link href={`/budget?year=${year - 1}`} />}
           >
             ← {year - 1}
@@ -69,8 +69,8 @@ export default async function BudgetPage({
           <Button
             variant="outline"
             size="sm"
-            aria-label={`Next year (${year + 1})`}
-            title={`Next year (${year + 1})`}
+            aria-label={`Próximo ano (${year + 1})`}
+            title={`Próximo ano (${year + 1})`}
             render={<Link href={`/budget?year=${year + 1}`} />}
           >
             {year + 1} →
@@ -80,8 +80,8 @@ export default async function BudgetPage({
 
       <Tabs defaultValue="yearly">
         <TabsList>
-          <TabsTrigger value="yearly">Yearly plan</TabsTrigger>
-          <TabsTrigger value="execution">Monthly execution</TabsTrigger>
+          <TabsTrigger value="yearly">Plano anual</TabsTrigger>
+          <TabsTrigger value="execution">Execução mensal</TabsTrigger>
         </TabsList>
         <TabsContent value="yearly" className="pt-4">
           <YearlyGrid year={year} categories={allCategories} plannedByCategory={plannedByCategory} />

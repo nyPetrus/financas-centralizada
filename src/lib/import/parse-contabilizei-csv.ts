@@ -18,7 +18,7 @@ function parseBrl(value: string): number | null {
 
 export function parseContabilizeiCsv(text: string): ParsedStatementRow[] {
   const [header, ...records] = parseCsv(text.replace(/^﻿/, ""));
-  if (!header) throw new Error("The file is empty.");
+  if (!header) throw new Error("O arquivo está vazio.");
 
   const columns = header.map(normalizeHeader);
   const dateIndex = columns.indexOf("data");
@@ -28,17 +28,17 @@ export function parseContabilizeiCsv(text: string): ParsedStatementRow[] {
   const balanceIndex = columns.indexOf("saldo do dia");
 
   if ([dateIndex, descriptionIndex, incomeIndex, expenseIndex, balanceIndex].includes(-1)) {
-    throw new Error("Unrecognized columns — expected Data, Descrição, Entrada, Saída, Saldo do dia.");
+    throw new Error("Colunas não reconhecidas. O arquivo precisa ter Data, Descrição, Entrada, Saída e Saldo do dia.");
   }
 
   return records.map((record, index) => {
     const line = index + 2;
     const dateMatch = record[dateIndex]?.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    if (!dateMatch) throw new Error(`Line ${line}: invalid date "${record[dateIndex] ?? ""}".`);
+    if (!dateMatch) throw new Error(`Linha ${line}: data inválida "${record[dateIndex] ?? ""}".`);
 
     const income = parseBrl(record[incomeIndex] ?? "") ?? 0;
     const expense = parseBrl(record[expenseIndex] ?? "") ?? 0;
-    if (income === 0 && expense === 0) throw new Error(`Line ${line}: no Entrada or Saída amount.`);
+    if (income === 0 && expense === 0) throw new Error(`Linha ${line}: sem valor de Entrada ou Saída.`);
 
     return {
       date: `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`,

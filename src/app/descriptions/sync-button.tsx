@@ -20,11 +20,11 @@ export function SyncButton() {
           setMessage(null);
           startTransition(async () => {
             const count = await syncMappedDescriptions();
-            setMessage(count === 1 ? "1 transaction categorized." : `${count} transactions categorized.`);
+            setMessage(count === 1 ? "1 transação categorizada." : `${count} transações categorizadas.`);
           });
         }}
-        aria-label="Apply rules"
-        title="Apply rules"
+        aria-label="Aplicar regras"
+        title="Aplicar regras"
       >
         <WandSparklesIcon className={pending ? "animate-pulse" : undefined} />
       </Button>

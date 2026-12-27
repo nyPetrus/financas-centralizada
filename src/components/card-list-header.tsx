@@ -37,8 +37,8 @@ export function CardListHeader<K extends string>({
       <Checkbox checked={allSelected} indeterminate={someSelected} onCheckedChange={onToggleAll} aria-label={selectAllLabel} />
       <div className="ml-auto flex items-center gap-1">
         <Select value={sortKey} onValueChange={(value) => value && onSortChange(value as K, sortDir)}>
-          <SelectTrigger size="sm" aria-label="Sort by" title="Sort by">
-            <SelectValue>{(value: K) => `Sort: ${sortLabel(value)}`}</SelectValue>
+          <SelectTrigger size="sm" aria-label="Ordenar por" title="Ordenar por">
+            <SelectValue>{(value: K) => `Ordem: ${sortLabel(value)}`}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {sortOptions.map((option) => (
@@ -52,8 +52,8 @@ export function CardListHeader<K extends string>({
           variant="ghost"
           size="icon-sm"
           onClick={() => onSortChange(sortKey, sortDir === "asc" ? "desc" : "asc")}
-          aria-label={sortDir === "asc" ? "Sort descending" : "Sort ascending"}
-          title={sortDir === "asc" ? "Sort descending" : "Sort ascending"}
+          aria-label={sortDir === "asc" ? "Ordem decrescente" : "Ordem crescente"}
+          title={sortDir === "asc" ? "Ordem decrescente" : "Ordem crescente"}
         >
           {sortDir === "asc" ? <ArrowUpIcon /> : <ArrowDownIcon />}
         </Button>
