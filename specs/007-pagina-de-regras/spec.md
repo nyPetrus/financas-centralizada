@@ -103,7 +103,7 @@ que vem depois", qualquer que seja o número de condições. É a ordem da spec 
 ser o contrário, porque o texto diz mais que a entidade. A entidade ifood, por
 exemplo, poderá ter um grupo, e "farmácia" na descrição ainda levará a Saúde.
 
-O app não deixa salvar duas regras com as mesmas condições. O mesmo texto em períodos
+O app não deixa ter duas regras ativas com as mesmas condições. O mesmo texto em períodos
 diferentes pode: "descrição x até 2025" leva a um grupo e "descrição x a partir de 2026",
 a outro.
 
@@ -117,6 +117,30 @@ a outro.
    e quantas ficam como estão, por já estarem preenchidas ou porque outra regra vence.
 4. "Criar" só guarda a regra. "Criar e classificar pendentes" também a aplica. É como
    funciona hoje.
+
+### Desligar uma regra
+
+1. Uma regra pode ser **desativada** e reativada, no menu "⋮", uma ou várias de uma vez.
+2. Desativada, ela não preenche nada nem conta no desempate. O que já preencheu fica
+   como está.
+3. As desativadas ficam ocultas na lista, com um botão para mostrá-las, como nas outras
+   páginas.
+4. Dá para desativar uma regra e criar outra com as mesmas condições, para testar. Para
+   reativar a primeira, é preciso antes desativar a segunda.
+
+### Qual regra preencheu a transação
+
+1. Ao abrir uma transação para editar, o app mostra qual regra preencheu a entidade, o
+   grupo, o subgrupo e a autonomia, que podem ter vindo de regras diferentes. Clicar na
+   regra a abre para correção.
+2. Se o valor veio de outra transação, como em um estorno, o app diz isso no lugar da
+   regra.
+3. Quando Nayme muda um campo, à mão ou em lote, a indicação daquele campo some.
+4. O app mostra a regra como ela está agora. Se ela foi excluída, diz "regra excluída".
+5. Só vale para o que for preenchido depois desta mudança. Nas outras, não aparece nada.
+6. Corrigir a regra **não corrige** as transações que ela já preencheu, porque regras só
+   preenchem campos vazios. Essas são trocadas na própria transação ou em lote, na
+   Busca.
 
 ### O que continua igual
 
@@ -186,6 +210,9 @@ preenche o grupo de uma transação que estava sem.
 - [ ] Uma regra dá a entidade e outra, a partir dela, o grupo, na mesma aplicação.
 - [ ] Quando duas regras servem, vale a ordem desta spec.
 - [ ] Nenhuma regra muda um campo já preenchido.
+- [ ] Uma regra desativada não preenche nada, e volta a preencher quando reativada.
+- [ ] Uma transação preenchida depois da mudança mostra a regra de cada campo, e o
+      clique abre a regra. Depois de uma troca à mão, a indicação daquele campo some.
 - [ ] A prévia mostra os mesmos números que a aplicação faz.
 - [ ] Com todas as transações sem classificação, em uma simulação, as regras
       convertidas dão o mesmo resultado que os cadastros de hoje. As diferenças, se
