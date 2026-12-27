@@ -20,19 +20,33 @@ liga às transações.
 | --- | --- |
 | `transferência enviada\|fulano de tal` | fulano de tal |
 | `compra no débito\|loja x` | loja x |
-| `ifd*loja x` | loja x |
 
 ## Regras
 
 ### Tipos de regra
 
-1. **O nome vem depois de**: tem um texto, como `ifd*`. Se a descrição começa com
+1. **O nome vem depois de**: tem um texto, como
+   `compra no débito|`. Se a descrição começa com
    ele, o que vem em seguida é o nome da entidade.
 2. **Não gerar entidade**: tem um texto e o modo igual, começa com ou contém.
    Serve para transferências entre contas de Nayme e para intermediários de
    pagamento, que não dizem com quem foi a compra.
 3. Maiúsculas e minúsculas não fazem diferença. Se duas regras de nome servirem,
    vale a de texto mais longo.
+
+### iFood
+
+1. Toda transação do iFood fica com a entidade **ifood**, seja qual for a loja. Vale
+   para descrições com "ifood" ou com `ifd*`, que é como o banco abrevia o nome.
+   Isso **substitui** a regra 4 de Entidade da spec 004, em que a entidade era a
+   loja. O nome da loja continua na descrição, e a Busca o encontra.
+2. A exceção é a assinatura, que continua na entidade **ifood club**.
+3. O iFood vence o texto da loja: um pedido do iFood em uma loja já cadastrada é
+   ifood, e uma compra feita direto nela é da loja.
+4. O estorno de um pedido também é ifood.
+5. A entidade ifood fica **sem grupo padrão**, e quem dá o grupo são as regras de
+   descrição. Assim, um pedido de restaurante continua em Lazer, e o de farmácia,
+   em Saúde.
 
 ### Limpeza do nome
 
@@ -60,7 +74,7 @@ Para cada transação **sem entidade**:
    entidade.
 5. Entidade desativada não é preenchida nem criada de novo.
 
-Uma entidade já preenchida nunca é trocada.
+As regras nunca trocam uma entidade já preenchida.
 
 ### Entidade gerada
 
@@ -88,15 +102,20 @@ transação.
 ### Primeira carga
 
 1. Claude cadastra regras para os formatos que já existem: transferência enviada e
-   recebida, Pix enviado e recebido, compra no débito e iFood.
+   recebida, Pix enviado e recebido e compra no débito.
 2. Claude sugere as regras "Não gerar entidade", inclusive para as contas de
    Nayme. Elas têm dados pessoais e ficam só no banco de dados.
-3. Nayme confere a prévia no app antes de aplicar as regras.
+3. Os pedidos antigos do iFood que hoje estão na entidade da loja passam para ifood.
+   É a única troca em transações que já têm entidade, e é feita uma vez só, com
+   cópia do que havia antes.
+4. As entidades de loja que ficarem sem nenhuma transação são excluídas.
+5. Nayme confere a prévia no app antes de aplicar as regras.
 
 ## Efeito nos números
 
 Nenhum. As regras só preenchem a entidade; grupo, subgrupo, valores e saldos não
-mudam. Só o total por entidade, na Busca, passa a incluir mais transações.
+mudam. Só o total por entidade, na Busca, muda: inclui mais
+transações, e o das lojas perde os pedidos do iFood, que vão para ifood.
 
 ## Fora do escopo
 
@@ -109,8 +128,12 @@ mudam. Só o total por entidade, na Busca, passa a incluir mais transações.
 
 ## Critérios de pronto
 
-- [ ] Com a regra `ifd*`, uma loja nova que aparece 2 vezes vira uma entidade
-      ligada às duas transações.
+- [ ] Com a regra `compra no débito|`, uma loja nova que aparece 2 vezes vira uma
+      entidade ligada às duas transações.
+- [ ] Toda transação do iFood, antiga ou nova, está em ifood, menos a assinatura,
+      que está em ifood club.
+- [ ] Um pedido novo de farmácia pelo iFood chega em Saúde, e o de restaurante, em
+      Lazer.
 - [ ] Um nome que aparece uma vez só continua sem entidade.
 - [ ] O mesmo nome em um Pix e em uma compra no débito gera uma entidade só.
 - [ ] Parcela, CPF ou CNPJ, banco e agência não aparecem no nome gerado.
@@ -118,7 +141,7 @@ mudam. Só o total por entidade, na Busca, passa a incluir mais transações.
 - [ ] Depois de renomear uma entidade gerada, a transação seguinte ainda a
       encontra.
 - [ ] Uma entidade desativada não volta.
-- [ ] Nenhuma transação que já tinha entidade mudou.
+- [ ] Fora os pedidos do iFood, nenhuma transação que já tinha entidade mudou.
 - [ ] Os totais por mês e por grupo são iguais antes e depois.
 - [ ] A prévia mostra os mesmos nomes que a aplicação cria.
 - [ ] Há testes para a limpeza do nome, a ordem das regras e o mínimo de 2
