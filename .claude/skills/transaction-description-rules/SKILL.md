@@ -16,8 +16,8 @@ Two sources fill in a transaction: an **entity** (`entities`, see
 which gives a category and class to descriptions that match its text. The UI
 calls it "regra"; the code also says "mapping".
 
-- **`classifyTransactions()` (`lib/classify-transactions.ts`) is the only
-  automatic classification**, free of the database and covered by `npm test`.
+- **`classifyTransactions()` (`lib/classify-transactions.ts`) decides by
+  text**, free of the database and covered by `npm test`.
   `classifyPendingTransactions()` (`lib/supabase/classify-pending.ts`) reads the
   data in pages and saves the result.
 - **It only fills in what's empty; what is filled in never changes.** The user
@@ -28,6 +28,14 @@ calls it "regra"; the code also says "mapping".
   description rules.
 - **Matching**, for entity texts and rules: `equal_to` beats `starts_with`, which
   beats `contains`. Within one, the longest text wins. Case is ignored.
+- **Credit card IOF follows its purchase** (`classifyIof()`, `lib/match-iof.ts`):
+  the charge, and the credit that cancels it, take the purchase's entity,
+  category, class and autonomy, over what their own text would give. The user
+  wants this always. The purchase is on the same card: by name up to 3 days
+  before, or, when the bank gives no name, by 3.5% of the amount (`IOF_RATE`, 1
+  cent of tolerance) on the same day or the day before. With no purchase, or
+  purchases that disagree, nothing is filled in from it. It runs after the rest, so an IOF
+  whose purchase has no category yet waits for a later run.
 - It runs at the end of bank sync and CSV import (`classifyAfterLoad`, where a
   failure is only logged) and from: "Aplicar regras" (Search, Descriptions and
   Entities), "Criar regra" in "⋮", "Criar e classificar pendentes" (new rule or

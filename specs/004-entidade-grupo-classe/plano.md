@@ -75,7 +75,7 @@ escolha feita enquanto a classificação rodava.
 
 ## Complemento: IOF junto da compra
 
-- **Situação:** aguarda a aprovação de Nayme, com a regra na [spec](spec.md)
+- **Situação:** aprovado em 27/12/2026, com a regra na [spec](spec.md)
 
 | Parte | Mudança |
 | --- | --- |

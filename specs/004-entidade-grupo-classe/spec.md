@@ -1,8 +1,8 @@
 # 004: Entidade, grupo e subgrupo nas transações
 
 - **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado em 27/12/2026; no ar desde
-  27/12/2026. O [complemento do IOF](#complemento-iof-junto-da-compra) aguarda a
-  aprovação de Nayme
+  27/12/2026. [Complemento do IOF](#complemento-iof-junto-da-compra) aprovado em
+  27/12/2026
 - **Pedido por:** Nayme, em 26/12/2026
 
 ## Objetivo
