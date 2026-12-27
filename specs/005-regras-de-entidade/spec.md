@@ -1,6 +1,6 @@
 # 005: Regras que geram a entidade
 
-- **Situação:** aguardando aprovação de Nayme
+- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aguardando aprovação de Nayme
 - **Pedido por:** Nayme, em 27/12/2026
 - **Continua:** [004, entidade, grupo e subgrupo](../004-entidade-grupo-classe/spec.md)
 
