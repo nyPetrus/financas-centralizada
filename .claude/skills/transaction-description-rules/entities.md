@@ -4,6 +4,7 @@ An entity is who the money went to or came from: a shop, a company, a person.
 It's optional on a transaction (`transactions.entity_id`). The bank's
 description is never changed.
 
+- **The name is always stored lowercase**, by the user's choice.
 - **Texts** (`entity_patterns`) are the ways the bank writes the name, stored
   trimmed and lowercase. A text belongs to one entity only: `findTextConflict`
   (`entities/actions.ts`) names the one that has it.
