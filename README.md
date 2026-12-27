@@ -37,4 +37,4 @@ SQL Editor do Supabase.
 
 - [`specs/`](specs): o que foi pedido, decidido e planejado em cada mudança
 - [`CLAUDE.md`](CLAUDE.md): regras do projeto e índice do que o Claude lê
-- [`TODO.md`](TODO.md): pendências
+- [`TODO.md`](TODO.md): pendências do app e melhorias técnicas
