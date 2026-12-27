@@ -73,8 +73,7 @@ Each fact has one home; other files point to it.
 | Mistakes that must not happen again | `PITFALLS.md` |
 | Rules for one screen or subject | a skill in `.claude/skills/` |
 | What will change and why | `specs/` |
-| Nayme's to-do list, synced with Todoist | `TODO.md` |
-| Technical debt | `VIBE-CODING-CHECKLIST.md` |
+| Nayme's to-do list (synced with Todoist) and technical debt | `TODO.md` |
 
 **A change that makes a written rule wrong updates that rule in the same pull
 request.** When a skill and the code disagree, trust the code and fix the skill;
