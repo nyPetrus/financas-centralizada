@@ -1,6 +1,6 @@
 # 004: Entidade, grupo e classe nas transações
 
-- **Situação:** aguardando aprovação de Nayme
+- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aguardando aprovação
 - **Pedido por:** Nayme, em 26/12/2026
 
 ## Objetivo
@@ -45,7 +45,9 @@ continuam como estão.
 7. Quando uma empresa vende outras coisas além da assinatura, a assinatura é uma
    entidade própria. Se dois textos de reconhecimento servirem, vale o mais
    específico, pela mesma ordem das regras de hoje.
-8. A descrição original do banco nunca é alterada.
+8. A entidade também pode ter uma autonomia padrão. Sem isso, uma assinatura na
+   classe Compras seria Alta, como as outras compras, e não Baixa.
+9. A descrição original do banco nunca é alterada.
 
 ### Classificação automática
 
