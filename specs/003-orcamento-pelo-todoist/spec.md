@@ -11,7 +11,7 @@ célula por célula no app e, por isso, não é usado.
 
 ## Situação atual
 
-- O orçamento é um valor por categoria e por mês, digitado na página Budget.
+- O orçamento é um valor por grupo e por mês, digitado na página Budget.
 - O Todoist já tem o projeto **Cashflow**, com as seções **Entrada**, **Saída**
   e **Transfer**. Quase todas as tarefas se repetem todo mês ou todo ano, mas
   quase nenhuma tem valor escrito.
@@ -25,7 +25,7 @@ célula por célula no app e, por isso, não é usado.
 1. O app lê só o projeto Cashflow e nunca altera nada no Todoist.
 2. A seção define o tipo: Entrada é receita e Saída é despesa. Transfer fica
    fora do orçamento, porque é dinheiro entre contas próprias. Isso inclui a
-   fatura do cartão: as compras dela já contam uma a uma, nas suas categorias.
+   fatura do cartão: as compras dela já contam uma a uma, nos seus grupos.
 3. O app atualiza os valores quando Nayme clica em um botão na página de
    orçamento. A página mostra quando foi a última atualização.
 
@@ -37,9 +37,9 @@ célula por célula no app e, por isso, não é usado.
 6. Gasto sem data certa, como mercado, também vira tarefa mensal com o total
    esperado: `Mercado, 800 reais`.
 
-### Categoria
+### Grupo
 
-7. Nayme escolhe a categoria no app, uma vez por tarefa. O app guarda a escolha
+7. Nayme escolhe o grupo no app, uma vez por tarefa. O app guarda a escolha
    e a usa em todas as repetições, mesmo se o nome ou o valor mudar.
 8. As etiquetas Mensal, Anual e Eventual não afetam o cálculo. O que vale é a
    repetição configurada na data da tarefa.
@@ -59,7 +59,7 @@ célula por célula no app e, por isso, não é usado.
 
 ### Pendências
 
-14. Tarefa sem valor, sem categoria, sem data, fora das seções ou com uma
+14. Tarefa sem valor, sem grupo, sem data, fora das seções ou com uma
     repetição que o app não entende não entra na conta. Ela aparece em uma lista
     de pendências, com o motivo. O app nunca adivinha nem ignora em silêncio.
 
@@ -84,15 +84,14 @@ célula por célula no app e, por isso, não é usado.
 
 ## Relação com outros trabalhos
 
-A classificação por entidade e categoria pode mudar as categorias. Renomear uma
-categoria não afeta esta spec; juntar ou dividir exige escolher de novo a
-categoria das tarefas afetadas. Por isso, o código daqui deve vir depois
-daquela decisão. Esta spec e o plano podem ser aprovados antes.
+A spec 004 já definiu os grupos, então nada mais impede o código desta. O app
+guarda a ligação com o grupo, e não o nome dele: renomear um grupo não afeta o
+orçamento.
 
 ## Critérios de pronto
 
 - [ ] Uma tarefa mensal de 120 reais aparece como 120 em cada mês a partir de
-      janeiro de 2027, na categoria escolhida.
+      janeiro de 2027, no grupo escolhido.
 - [ ] Uma tarefa anual aparece só no seu mês, e uma com data final para de
       contar depois dela.
 - [ ] Concluir a tarefa e atualizar não muda o previsto do mês.
