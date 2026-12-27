@@ -65,9 +65,12 @@ Spec-Driven Development, in `specs/NNN-name/`, written in Portuguese:
 2. `plano.md`: screens, data and steps affected. Nayme approves it.
 3. Code and tests, in one pull request. `npm test` runs the tests (vitest,
    `src/**/*.test.ts`).
-4. Check the result against the spec's criteria. Nayme approves the merge.
+4. Check the result against the spec's criteria.
 
 Small changes, such as a color or a text, go straight to a pull request.
+
+Every pull request is merged without asking Nayme once its checks pass. One that
+needs a migration waits until the migration has been run.
 
 ## Where knowledge lives
 
