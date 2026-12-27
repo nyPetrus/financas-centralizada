@@ -1,6 +1,6 @@
 # 002: Organizar o conhecimento do Claude
 
-- **Situação:** executada, aguardando a liberação do merge por Nayme
+- **Situação:** concluída em 26/12/2026
 - **Pedido por:** Nayme, em 26/12/2026
 
 ## Objetivo
@@ -123,4 +123,4 @@ repetir.
 - [x] O `README.md` descreve o app.
 - [x] Toda regra das skills atuais tem destino registrado no plano.
 - [x] O build passa, e nenhum comportamento do app mudou.
-- [ ] A memória do projeto aponta para os lugares novos (depois do merge).
+- [x] A memória do projeto aponta para os lugares novos.
