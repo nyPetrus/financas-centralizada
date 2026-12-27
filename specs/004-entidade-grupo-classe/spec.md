@@ -73,24 +73,25 @@ O grupo diz **por que** o gasto aconteceu, não o que foi comprado.
 | --- | --- | --- |
 | Alimentação | Comida planejada do dia a dia | Nenhuma |
 | Lazer | Prazer saudável, ligado a comida e convívio | Delivery continua aqui. A classe Assinaturas sai, e o que está nela vai para Delivery |
-| Pessoal | Compras, assinaturas e ferramentas de uso próprio | É o "Suporte" com outro nome e uma classe nova, Ferramentas |
+| Pessoal | Compras, streaming e ferramentas de uso próprio | É o "Suporte" com outro nome. As classes Streaming e Ferramentas entram no lugar de Assinaturas |
 
 Classes do grupo Pessoal:
 
 | Classe | O que entra |
 | --- | --- |
 | Compras | Produtos comprados em lojas e sites |
-| Assinaturas | Streaming, aplicativos e outros serviços mensais |
+| Streaming | Serviços de vídeo e música |
 | Ferramentas | O que serve para trabalhar, estudar ou se organizar, como IA e programação, mesmo que seja pago por mês |
-| Outros | O que não couber nas anteriores |
+| Outros | O que não couber nas anteriores, como os demais aplicativos |
 
 1. "Suporte" é **renomeado** para "Pessoal", em vez de apagado. As classes
-   Compras, Assinaturas e Outros, as regras e o orçamento ligados a ele
-   continuam valendo.
-2. As assinaturas de ferramentas passam da classe Assinaturas para a classe
-   Ferramentas, e as regras de descrição delas também. Nayme confere a lista
-   antes da mudança.
-3. Os outros grupos e classes não mudam.
+   Compras e Outros, as regras e o orçamento ligados a ele continuam valendo.
+2. O que está em "Suporte / Assinaturas" é dividido entre as classes de Pessoal,
+   e as regras de descrição também. Nayme confere a lista antes da mudança. A
+   classe Assinaturas continua existindo nos outros grupos que a usam.
+3. Trocar a classe de uma transação antiga não muda a autonomia que ela tem
+   hoje.
+4. Os outros grupos e classes não mudam.
 
 ### Telas
 
@@ -104,7 +105,8 @@ Classes do grupo Pessoal:
 
 - Nenhum total geral muda: receitas, despesas e saldos ficam iguais.
 - "Suporte" passa a se chamar "Pessoal", com o mesmo total, inclusive nos meses
-  passados. Dentro dele, parte de Assinaturas passa para Ferramentas.
+  passados. Dentro dele, o que está em Assinaturas vai para as
+  outras classes.
 - Em Lazer, o que está em Assinaturas passa para Delivery. O total não muda.
 - Transações hoje sem grupo passam a aparecer no grupo que receberem.
 
@@ -128,6 +130,7 @@ Classes do grupo Pessoal:
 - [ ] Os totais de receita, despesa e saldo por mês são iguais antes e depois.
 - [ ] Fora "Suporte" e "Lazer / Assinaturas", nenhuma transação que já tinha
       grupo mudou de grupo ou classe.
+- [ ] A autonomia de cada transação antiga é igual antes e depois.
 - [ ] "Suporte" não aparece mais em nenhuma tela.
 - [ ] Há testes para o reconhecimento da entidade e para a ordem entre entidade
       e regra.
