@@ -54,6 +54,7 @@ Uma regra tem uma ou mais condições, e **todas** precisam valer:
 | Entidade | É uma das escolhidas |
 | Conta | É uma das escolhidas |
 | Valor | Igual a, maior que, menor que ou entre. Compara sem o sinal, e a regra pode valer só para entradas ou só para saídas |
+| Data | Dentro de um período, com data inicial e final. Uma das duas pode ficar em branco: "a partir de" ou "até". Os dois dias das pontas contam |
 | Grupo | É um dos escolhidos |
 | Subgrupo | É um dos escolhidos |
 
@@ -66,7 +67,7 @@ Uma regra tem uma ou mais condições, e **todas** precisam valer:
 
 1. Uma regra preenche um ou mais destes campos: **entidade, grupo, subgrupo e
    autonomia**.
-2. Descrição, conta e valor só aparecem no "Se". Eles vêm do banco, e trocá-los
+2. Descrição, conta, valor e data só aparecem no "Se". Eles vêm do banco, e trocá-los
    mudaria saldos e a identificação de repetidas.
 3. Para a entidade, há três opções:
    - uma entidade da lista, ou uma nova, criada ali mesmo;
@@ -90,7 +91,7 @@ O app decide **campo por campo**, nesta ordem:
 
 1. Vale a regra com **mais condições**. "Descrição x e conta y" vence "descrição x".
 2. Com o mesmo número, vale a condição mais específica: descrição, depois entidade,
-   valor, subgrupo, grupo e, por último, conta.
+   valor, subgrupo, grupo, data e, por último, conta.
 3. Entre descrições, "igual a" vence "começa com", que vence "contém". Depois, vale
    o texto mais longo.
 4. Se ainda empatar, vale a regra mais antiga.
@@ -102,7 +103,9 @@ que vem depois", qualquer que seja o número de condições. É a ordem da spec 
 ser o contrário, porque o texto diz mais que a entidade. A entidade ifood, por
 exemplo, poderá ter um grupo, e "farmácia" na descrição ainda levará a Saúde.
 
-O app não deixa salvar duas regras com as mesmas condições.
+O app não deixa salvar duas regras com as mesmas condições. O mesmo texto em períodos
+diferentes pode: "descrição x até 2025" leva a um grupo e "descrição x a partir de 2026",
+a outro.
 
 ### Criar uma regra
 
@@ -167,15 +170,17 @@ preenche o grupo de uma transação que estava sem.
 
 - Regra que troca campos já preenchidos. Para isso existe a edição em lote da Busca.
 - Condição "ou" entre campos diferentes: são duas regras.
-- Condição por data.
+- Data que se repete, como "todo dia 5" ou "todo mês de dezembro".
 - Ordenar as regras à mão.
-- Regra que muda descrição, conta ou valor.
+- Regra que muda descrição, conta, valor ou data.
 
 ## Critérios de pronto
 
 - [ ] O menu tem Regras no lugar de Entidades e Descrições, e os endereços antigos
       levam para ela.
-- [ ] Dá para criar uma regra com cada um dos seis campos e com vários combinados.
+- [ ] Dá para criar uma regra com cada um dos sete campos e com vários combinados.
+- [ ] Uma regra com período vale só para as transações dentro dele, contando o primeiro e
+      o último dia, e funciona só com a data inicial ou só com a final.
 - [ ] A regra "descrição x e conta y" preenche entidade, grupo e subgrupo nas
       transações dessa conta e não mexe nas de outra.
 - [ ] Uma regra dá a entidade e outra, a partir dela, o grupo, na mesma aplicação.
