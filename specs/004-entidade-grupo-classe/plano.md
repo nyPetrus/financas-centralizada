@@ -1,4 +1,4 @@
-# 004: Plano de entidade, grupo e classe
+# 004: Plano de entidade, grupo e subgrupo
 
 Como a [spec](spec.md) será executada.
 
@@ -19,14 +19,15 @@ Uma migração, que só acrescenta. O app atual continua funcionando depois dela
 
 | Onde | O que entra |
 | --- | --- |
-| `entities` (nova) | Nome, grupo, classe e autonomia padrão (opcionais), ativa ou não |
+| `entities` (nova) | Nome, grupo, subgrupo e autonomia padrão (opcionais), ativa ou não |
 | `entity_patterns` (nova) | Textos de reconhecimento de cada entidade e o modo: igual, começa com ou contém. O mesmo texto não se repete |
 | `transactions.entity_id` (nova coluna) | A entidade da transação, opcional |
 
 - As duas tabelas seguem a regra de acesso das outras: cada usuário só vê o que é
   seu.
 - O banco recusa apagar uma entidade em uso. Ela pode ser desativada.
-- Grupo continua sendo a tabela `categories`. Só o nome na tela muda.
+- Grupo continua sendo a tabela `categories`, e subgrupo, a tabela `classes`. Só os
+  nomes na tela mudam.
 - As regras de descrição (`mapped_descriptions`) continuam como estão.
 
 ## Código
@@ -45,12 +46,12 @@ escolha feita enquanto a classificação rodava.
 
 | Tela | Mudança |
 | --- | --- |
-| **Entidades** (nova, no menu) | Tabela com nome, textos, grupo, classe, autonomia e número de transações. Criar, editar, desativar e excluir a que não está em uso |
+| **Entidades** (nova, no menu) | Tabela com nome, textos, grupo, subgrupo, autonomia e número de transações. Criar, editar, desativar e excluir a que não está em uso |
 | Tabela de transações (Busca e painel do Dashboard) | Coluna Entidade, que pode ser escondida |
-| Editar transação e edição em lote | Campo Entidade. Escolher uma preenche o grupo e a classe se estiverem vazios |
+| Editar transação e edição em lote | Campo Entidade. Escolher uma preenche o grupo e o subgrupo se estiverem vazios |
 | Menu "⋮" da transação | "Criar entidade", já com a descrição preenchida |
 | Busca | Filtro por entidade, inclusive "sem entidade". O total já aparece no resumo |
-| Todas | "Category" passa a ser "Grupo". Combinado com a tarefa de tradução, para as duas não mudarem o mesmo texto |
+| Todas | "Category" passa a ser "Grupo", e "Class", "Subgrupo". Combinado com a tarefa de tradução, para as duas não mudarem o mesmo texto |
 
 ## Etapas
 
@@ -59,14 +60,14 @@ escolha feita enquanto a classificação rodava.
 2. **Migração:** Nayme roda o arquivo no SQL Editor do Supabase, antes do merge.
 3. **Merge:** Nayme libera. Nada muda nos dados ainda.
 4. **Listas para conferir**, fora do repositório:
-   - assinaturas digitais, com o grupo e a classe de antes e de depois;
+   - assinaturas digitais, com o grupo e o subgrupo de antes e de depois;
    - entidades sugeridas, com textos e padrão.
-5. **Cópia de segurança** do grupo, da classe e da autonomia de todas as
-   transações, das regras de descrição e dos grupos e classes, fora do
+5. **Cópia de segurança** do grupo, do subgrupo e da autonomia de todas as
+   transações, das regras de descrição e dos grupos e subgrupos, fora do
    repositório. Serve para desfazer.
 6. **Mudança dos dados**, depois do sim de Nayme às listas, em uma única operação:
-   renomeia "Suporte", cria o grupo Assinaturas e as classes que faltam, move as
-   assinaturas mantendo a autonomia de hoje, atualiza as regras, retira a classe
+   renomeia "Suporte", cria o grupo Assinaturas e os subgrupos que faltam, move as
+   assinaturas mantendo a autonomia de hoje, atualiza as regras, retira o subgrupo
    Assinaturas e grava as entidades.
 7. **Primeira classificação** com "Apply rules".
 8. **Conferência** com os critérios da spec, comparando os totais por mês com os
@@ -80,7 +81,7 @@ O projeto ainda não tem testes. Entra o `vitest`, com o comando `npm test`:
 - texto mais específico vence, como a assinatura de uma empresa que também vende
   outras coisas;
 - ordem entre entidade com padrão, entidade sem padrão e regra de descrição;
-- grupo, classe e entidade já preenchidos não mudam;
+- grupo, subgrupo e entidade já preenchidos não mudam;
 - entidade desativada não é usada.
 
 As telas são conferidas no navegador, em tamanho de computador e de celular.
