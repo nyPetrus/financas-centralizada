@@ -31,5 +31,5 @@
 - **Amount compares the signed value**, as the table shows it: "greater than
   -50" includes income and small expenses. Text that isn't a number means no
   filter.
-- Month names in chips come from a fixed English list, so server and browser
-  render the same text.
+- Month names in chips and in the month picker come from a fixed pt-BR list, so
+  server and browser render the same text.

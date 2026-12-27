@@ -246,9 +246,9 @@ export function SearchFilterBar({
     return "";
   }
 
-  // `Description contains "uber"`, `Amount > -50`, `Date before Sep 2026`
+  // `Description contains "uber"`, `Amount > -50`, `Date before set 2026`
   // read as a phrase; list-style values take a colon: `Account: Nubank`,
-  // `Date: Sep 2026`.
+  // `Date: set 2026`.
   function readsAsSentence(field: Field): boolean {
     return field === "description" || field === "amount" || (field === "date" && filters.date?.op !== "on");
   }
