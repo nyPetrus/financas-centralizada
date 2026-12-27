@@ -41,7 +41,6 @@ request is unclear.
   which can leave transactions out.
 - The last column is labeled with the year and **always sums all 12 months**,
   whichever are visible.
-- Deactivated transactions still count.
 
 ## Cells
 

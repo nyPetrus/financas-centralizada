@@ -21,12 +21,8 @@ A Google Drive integration exists but is parked: no page shows it.
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `PLUGGY_CLIENT_ID`,
   `PLUGGY_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Same
   values are set in Vercel's project env vars for production.
-  `GOOGLE_CLIENT_ID`/`SECRET` come from a Google Cloud OAuth client (Web
-  application type) — its Authorized redirect URIs must include
-  `<origin>/api/google-drive/callback` for every origin the app is actually
-  reached at (`http://localhost:3000` for local dev, the Vercel production
-  URL), since the callback route computes the redirect URI from the
-  incoming request's own origin at runtime rather than a hardcoded value.
+  The Google ones are only for the parked Drive integration (see
+  `google-drive-conventions`).
 - Deployed on Vercel, auto-deploys on push to `main`
   (https://github.com/nyPetrus/financas-centralizada). Live at
   https://financascentralizada.vercel.app.
@@ -44,6 +40,9 @@ A Google Drive integration exists but is parked: no page shows it.
   a page can't override); use `AmountInput`/`DateInput` from
   `src/components/locale-inputs.tsx`, which post canonical values
   (`-1234.56`, `2026-10-05`) so server actions parse them unchanged.
+
+- **Deactivated transactions (`is_hidden`) still count in every total**:
+  Dashboard, Budget, Search and Accounts.
 
 - **Never read, quote or store secret values** (API keys, connection strings,
   passwords, tokens), including when browsing the Supabase, Vercel, Pluggy or

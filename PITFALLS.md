@@ -14,8 +14,8 @@ This has bitten this app twice:
 
 1. **Transactions page** used to fetch with an explicit `.limit(200)`, which
    cut off older history once an account passed 200 transactions. Fixed by
-   removing the limit — safe there because that page always scopes to a
-   single month, which stays well under 1000 rows.
+   removing the limit. That page is now Search, which covers all history and
+   therefore pages through its results.
 2. **Dashboard and Budget page** each ran an unbounded, unordered
    `.select("*")` over a full year of transactions. Once a year's
    transaction count crossed 1000 (this account has 1500+/year from Pluggy
@@ -32,6 +32,7 @@ This has bitten this app twice:
 **Rule going forward**: any query that isn't already scoped narrowly
 enough to *guarantee* it stays well under 1000 rows (a single month, a
 single account's config rows, etc.) must either page through results with
-`.range()` — see `fetchAllTransactionsInRange` for the pattern — or have a
+`.range()` plus an `.order()`, without which pages can repeat or skip rows
+(see `fetchAllTransactionsInRange` for the pattern), or have a
 deliberate, explicit `.limit()` where truncation is actually the intended
 behavior. Never assume a plain `.select("*")` returns everything.

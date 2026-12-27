@@ -82,7 +82,8 @@ column. The one exception is Accounts' Sync button (see `accounts-page`).
 | Deactivate / Activate | some selected row is active / inactive |
 | Delete | last, red, after a separator; confirm with the count first |
 
-- **Transactions and accounts can't be deleted, only deactivated**, for safety.
+- **The user can't delete transactions or accounts, only deactivate them**, for
+  safety. (Bank sync does remove canceled ones, see `pluggy-sync`.)
   Delete exists only for categories, classes and descriptions. Don't add a
   delete path without a new request. Transactions store this as `is_hidden`, but
   the UI says Deactivate/Activate.
@@ -144,5 +145,3 @@ Autonomy.
 - `revalidatePath` every page that shows the changed data, not just the current
   one. Anything that changes a transaction's data or labels affects `/search`,
   and amounts or categories affect `/budget` and `/` too.
-- Don't touch `accounts.updated_at` outside bank sync: it is shown as "Last
-  update".

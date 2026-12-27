@@ -22,8 +22,8 @@
   matches null, so mixing one with real ids uses `.or()`. Several `.or()` calls
   on one query combine with AND.
 - **Autonomy is filtered in code after the query**, because it's the
-  *effective* value: the transaction's own, else its class's, else Alta. This is
-  safe only because all pages were loaded first. There's no "unset" option.
+  *effective* value (`effectiveAutonomy()`, see `dashboard-monthly-table`). This
+  is safe only because all pages were loaded first. There's no "unset" option.
 - **Description** uses `.ilike()`, with `%` and `_` escaped. Its operators match
   those of description rules on purpose.
 - **Date** becomes a half-open `[start, end)` range (`dateRangeFor`): on is

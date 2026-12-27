@@ -13,8 +13,7 @@ panel under it.
   their tooltips. On phones the nav is hidden and the tree's month stepper
   changes the year.
 - **No charts and no summary cards.** The user had both removed, since the tree
-  covers them. Don't add either without a new request. `src/lib/chart-colors.ts`
-  is unused but kept for a future chart.
+  covers them. Don't add either without a new request.
 - **Click-to-filter**: one `selection` state, set only by the tree. The panel
   filters the year's transactions in the browser. With nothing selected, nothing
   renders below the tree, not even a hint.
