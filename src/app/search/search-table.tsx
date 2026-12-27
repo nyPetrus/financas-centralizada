@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { ApplyRulesButton } from "@/components/apply-rules-button";
 import { TransactionsTable } from "@/components/transactions-table";
 import type { SortKey } from "@/lib/transaction-sort";
 import type { Account, Category, Class, Entity, Transaction } from "@/lib/supabase/types";
-import { SyncButton } from "../descriptions/sync-button";
 
 // Search's results: the shared TransactionsTable, sorted by the server via
 // `?sort=&dir=` (the rows arrive already in that order).
@@ -51,7 +51,7 @@ export function SearchTable({
       columnsStorageKey="search-table"
       showYear
       emptyMessage="Nenhuma transação corresponde a esses filtros."
-      toolbarExtra={<SyncButton />}
+      toolbarExtra={<ApplyRulesButton />}
     />
   );
 }

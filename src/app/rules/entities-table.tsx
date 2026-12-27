@@ -1,10 +1,8 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
-import { BoxIcon, ListChecksIcon, LockOpenIcon, MergeIcon, PlusIcon, StoreIcon, TagIcon, type LucideIcon } from "lucide-react";
-import { AutonomyIcon } from "@/components/autonomy-icon";
-import { CategoryIcon } from "@/components/category-icon";
+import { MergeIcon, PlusIcon, StoreIcon, type LucideIcon } from "lucide-react";
 import { ColumnHeaderIcon } from "@/components/column-header-icon";
 import { ColumnsMenu } from "@/components/columns-menu";
 import { RowActionsMenu } from "@/components/row-actions-menu";
@@ -20,63 +18,40 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { SyncButton } from "@/app/descriptions/sync-button";
 import { useColumnPreferences } from "@/hooks/use-column-preferences";
 import { useInactiveFilter } from "@/hooks/use-inactive-filter";
 import { useRowSelection } from "@/hooks/use-row-selection";
-import { CHECK_TYPE_LABELS } from "@/lib/check-types";
-import { AUTONOMY_LABELS } from "@/lib/classification";
 import { errorMessage } from "@/lib/error-message";
-import type { Category, Class, Entity } from "@/lib/supabase/types";
-import { comparisonKey } from "@/lib/text-match";
-import { deleteEntities, setEntitiesActive } from "./actions";
+import type { Category, Class, Entity, Rule } from "@/lib/supabase/types";
+import { DeleteEntitiesDialog } from "./delete-entities-dialog";
+import { setEntitiesActive } from "./entity-actions";
 import { EntityDialog } from "./entity-dialog";
+import { extraNames } from "./extra-names";
 import { MergeDialog } from "./merge-dialog";
-import { type SortKey } from "./sort";
+import type { EntitySortKey, SortDir } from "./sort";
 
 const COLUMNS: {
-  key: SortKey;
+  key: EntitySortKey;
   label: string;
-  align?: "right" | "center";
   cellClassName?: string;
   headerIcon?: LucideIcon;
-  headerIconOnly?: boolean;
 }[] = [
-  { key: "name", label: "Nome", cellClassName: "max-w-56 truncate font-medium", headerIcon: StoreIcon },
-  { key: "patterns", label: "Textos", cellClassName: "max-w-72 truncate text-muted-foreground" },
-  { key: "category", label: "Grupo", align: "center", cellClassName: "text-center", headerIcon: BoxIcon, headerIconOnly: true },
-  { key: "class", label: "Subgrupo", align: "center", cellClassName: "text-center", headerIcon: TagIcon, headerIconOnly: true },
-  {
-    key: "autonomy",
-    label: "Autonomia",
-    align: "center",
-    cellClassName: "text-center",
-    headerIcon: LockOpenIcon,
-    headerIconOnly: true,
-  },
-  { key: "transactions", label: "Transações", align: "right", cellClassName: "text-right" },
+  { key: "name", label: "Nome", cellClassName: "max-w-64 truncate font-medium", headerIcon: StoreIcon },
+  { key: "names", label: "Nomes herdados", cellClassName: "max-w-72 truncate text-muted-foreground" },
+  { key: "transactions", label: "Transações", cellClassName: "text-right" },
 ];
 
 const DEFAULT_COLUMN_ORDER = COLUMNS.map((column) => column.key);
 // Hidden by default on phone-width screens (still toggleable via Columns).
-const MOBILE_HIDDEN_COLUMNS: SortKey[] = ["patterns", "class", "autonomy"];
-
-// Everything the entity is recognized by: `text` for the cell, `hint` for its
-// tooltip. Names only show when they add something to the current one.
-function recognizedBy(entity: Entity): { text: string; hint: string }[] {
-  const names = entity.source_name && entity.patterns.length === 0 ? [entity.source_name] : [];
-  const inherited = entity.inherited_names.filter((name) => name !== comparisonKey(entity.name));
-  return [
-    ...entity.patterns.map(({ text, check_type }) => ({ text, hint: `${CHECK_TYPE_LABELS[check_type]} "${text}"` })),
-    ...names.map((text) => ({ text, hint: `Reconhecida pelas regras, com o nome "${text}"` })),
-    ...inherited.map((text) => ({ text, hint: `Nome herdado: "${text}"` })),
-  ];
-}
+const MOBILE_HIDDEN_COLUMNS: EntitySortKey[] = ["names"];
 
 const EMPTY_CELL = <span className="text-sm text-muted-foreground">—</span>;
 
+type Filter = "all" | "generated" | "unused";
+
 export function EntitiesTable({
   entities,
+  rules,
   categories,
   classes,
   transactionCounts,
@@ -85,28 +60,35 @@ export function EntitiesTable({
   sortDir,
 }: {
   entities: Entity[];
+  rules: Rule[];
   categories: Category[];
   classes: Class[];
   transactionCounts: Record<string, number>;
   uncategorizedCounts: Record<string, number>;
-  sortKey: SortKey;
-  sortDir: "asc" | "desc";
+  sortKey: EntitySortKey;
+  sortDir: SortDir;
 }) {
   const [isBusy, startMutate] = useTransition();
   const [actionError, setActionError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [editingEntity, setEditingEntity] = useState<Entity | null>(null);
   const [mergingEntities, setMergingEntities] = useState<Entity[] | null>(null);
+  const [deletingEntities, setDeletingEntities] = useState<Entity[] | null>(null);
   const { hidden: hiddenColumns, order: columnOrder, toggle: toggleColumn, move: moveColumn } =
-    useColumnPreferences<SortKey>("entities-table", DEFAULT_COLUMN_ORDER, MOBILE_HIDDEN_COLUMNS);
-  const [onlyGenerated, setOnlyGenerated] = useState(false);
+    useColumnPreferences<EntitySortKey>("entities-table", DEFAULT_COLUMN_ORDER, MOBILE_HIDDEN_COLUMNS);
+  const [filter, setFilter] = useState<Filter>("all");
+  const isUnused = (entity: Entity) => !transactionCounts[entity.id];
   const generatedCount = entities.filter((entity) => entity.is_generated).length;
-  // Checking the last automatic one empties the filter, so show all again.
-  const showOnlyGenerated = onlyGenerated && generatedCount > 0;
-  const { showInactive, setShowInactive, inactiveCount, visibleRows } = useInactiveFilter(
-    showOnlyGenerated ? entities.filter((entity) => entity.is_generated) : entities,
+  const unusedCount = entities.filter(isUnused).length;
+  // Emptying a filter (checking or deleting its last one) shows all again.
+  const activeFilter: Filter =
+    (filter === "generated" && generatedCount === 0) || (filter === "unused" && unusedCount === 0) ? "all" : filter;
+  const { showInactive, setShowInactive, inactiveCount, visibleRows: activeRows } = useInactiveFilter(
+    activeFilter === "generated" ? entities.filter((entity) => entity.is_generated) : entities,
     (entity) => entity.is_active,
   );
+  // To be deleted at once, so inactive ones are in it too.
+  const visibleRows = activeFilter === "unused" ? entities.filter(isUnused) : activeRows;
   const {
     selected,
     allSelected,
@@ -118,24 +100,17 @@ export function EntitiesTable({
     selectedRows,
   } = useRowSelection(visibleRows, (entity) => entity.id);
 
-  const categoriesById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
-  const classesById = useMemo(() => new Map(classes.map((c) => [c.id, c])), [classes]);
-
-  function sortHref(column: SortKey) {
-    const nextDir: "asc" | "desc" = sortKey === column && sortDir === "asc" ? "desc" : "asc";
-    return `/entities?${new URLSearchParams({ sort: column, dir: nextDir }).toString()}`;
+  function changeFilter(next: Filter) {
+    setFilter(next);
+    clearSelection();
   }
 
-  function renderIcon(item: { name: string; icon: string } | undefined) {
-    if (!item) return EMPTY_CELL;
-    return (
-      <span title={item.name} className="inline-flex">
-        <CategoryIcon icon={item.icon} className="size-4" />
-      </span>
-    );
+  function sortHref(column: EntitySortKey) {
+    const nextDir: SortDir = sortKey === column && sortDir === "asc" ? "desc" : "asc";
+    return `/rules?${new URLSearchParams({ tab: "entities", sort: column, dir: nextDir })}`;
   }
 
-  function renderCell(entity: Entity, key: SortKey) {
+  function renderCell(entity: Entity, key: EntitySortKey) {
     switch (key) {
       case "name":
         return (
@@ -155,26 +130,10 @@ export function EntitiesTable({
             )}
           </div>
         );
-      case "patterns": {
-        const items = recognizedBy(entity);
-        return items.length > 0 ? (
-          <span title={items.map((item) => item.hint).join("\n")}>{items.map((item) => item.text).join(", ")}</span>
-        ) : (
-          EMPTY_CELL
-        );
+      case "names": {
+        const names = extraNames(entity);
+        return names.length > 0 ? <span title={names.join("\n")}>{names.join(", ")}</span> : EMPTY_CELL;
       }
-      case "category":
-        return renderIcon(entity.category_id ? categoriesById.get(entity.category_id) : undefined);
-      case "class":
-        return renderIcon(entity.class_id ? classesById.get(entity.class_id) : undefined);
-      case "autonomy":
-        return entity.autonomy ? (
-          <span title={AUTONOMY_LABELS[entity.autonomy]} className="inline-flex">
-            <AutonomyIcon autonomy={entity.autonomy} className="size-4" />
-          </span>
-        ) : (
-          EMPTY_CELL
-        );
       case "transactions": {
         const count = transactionCounts[entity.id] ?? 0;
         return count > 0 ? (
@@ -196,25 +155,14 @@ export function EntitiesTable({
     setActionError(null);
     startMutate(async () => {
       try {
-        await setEntitiesActive(Array.from(selected), isActive);
-        clearSelection();
+        const { error } = await setEntitiesActive(
+          selectedRows.map((entity) => entity.id),
+          isActive,
+        );
+        if (error) setActionError(error);
+        else clearSelection();
       } catch (err) {
         setActionError(errorMessage(err, "Não foi possível atualizar."));
-      }
-    });
-  }
-
-  function handleDelete() {
-    const label = selected.size === 1 ? "esta entidade" : `estas ${selected.size} entidades`;
-    if (!window.confirm(`Excluir ${label}? O que ainda estiver em uso não será excluído.`)) return;
-    setActionError(null);
-    startMutate(async () => {
-      try {
-        const result = await deleteEntities(Array.from(selected));
-        clearSelection();
-        setActionError(result.error);
-      } catch (err) {
-        setActionError(errorMessage(err, "Não foi possível excluir."));
       }
     });
   }
@@ -228,9 +176,9 @@ export function EntitiesTable({
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          {selected.size > 0 ? (
+          {selectedRows.length > 0 ? (
             <span className="text-sm text-muted-foreground">
-              {selected.size === 1 ? "1 selecionada" : `${selected.size} selecionadas`}
+              {selectedRows.length === 1 ? "1 selecionada" : `${selectedRows.length} selecionadas`}
             </span>
           ) : (
             <Button
@@ -243,12 +191,7 @@ export function EntitiesTable({
               <PlusIcon />
             </Button>
           )}
-          <SyncButton />
-          <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/entities/rules" />}>
-            <ListChecksIcon />
-            Regras
-          </Button>
-          {selected.size > 0 && (
+          {selectedRows.length > 0 && (
             <RowActionsMenu
               onEdit={soleSelectedRow ? () => setEditingEntity(soleSelectedRow) : undefined}
               extraActions={
@@ -258,19 +201,39 @@ export function EntitiesTable({
               }
               onDeactivate={selectedRows.some((entity) => entity.is_active) ? () => setActive(false) : undefined}
               onActivate={selectedRows.some((entity) => !entity.is_active) ? () => setActive(true) : undefined}
-              onDelete={handleDelete}
+              onDelete={() => setDeletingEntities(selectedRows)}
               disabled={isBusy}
             />
           )}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {generatedCount > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => setOnlyGenerated(!showOnlyGenerated)}>
-              {showOnlyGenerated ? "Mostrar todas" : `Só automáticas (${generatedCount})`}
+          {unusedCount > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => changeFilter(activeFilter === "unused" ? "all" : "unused")}
+            >
+              {activeFilter === "unused" ? "Mostrar todas" : `Sem transações (${unusedCount})`}
             </Button>
           )}
-          {inactiveCount > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => setShowInactive(!showInactive)}>
+          {generatedCount > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => changeFilter(activeFilter === "generated" ? "all" : "generated")}
+            >
+              {activeFilter === "generated" ? "Mostrar todas" : `Só automáticas (${generatedCount})`}
+            </Button>
+          )}
+          {activeFilter !== "unused" && inactiveCount > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setShowInactive(!showInactive);
+                clearSelection();
+              }}
+            >
               {showInactive ? "Ocultar inativas" : `Mostrar inativas (${inactiveCount})`}
             </Button>
           )}
@@ -301,10 +264,9 @@ export function EntitiesTable({
                   href={sortHref(column.key)}
                   active={sortKey === column.key}
                   dir={sortDir}
-                  align={column.align}
                 >
                   {column.headerIcon ? (
-                    <ColumnHeaderIcon icon={column.headerIcon} label={column.label} iconOnly={column.headerIconOnly} />
+                    <ColumnHeaderIcon icon={column.headerIcon} label={column.label} />
                   ) : (
                     column.label
                   )}
@@ -334,13 +296,18 @@ export function EntitiesTable({
         </Table>
       )}
 
-      {adding && <EntityDialog categories={categories} classes={classes} onClose={() => setAdding(false)} />}
-      {editingEntity && (
-        <EntityDialog
-          entity={editingEntity}
-          categories={categories}
-          classes={classes}
-          onClose={() => setEditingEntity(null)}
+      {adding && <EntityDialog onClose={() => setAdding(false)} />}
+      {editingEntity && <EntityDialog entity={editingEntity} onClose={() => setEditingEntity(null)} />}
+      {deletingEntities && (
+        <DeleteEntitiesDialog
+          entities={deletingEntities}
+          rules={rules}
+          transactionCounts={transactionCounts}
+          onClose={() => setDeletingEntities(null)}
+          onDeleted={() => {
+            setDeletingEntities(null);
+            clearSelection();
+          }}
         />
       )}
       {mergingEntities && (

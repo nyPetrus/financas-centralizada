@@ -5,14 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BoxIcon,
-  FileTextIcon,
   LandmarkIcon,
   LayoutDashboardIcon,
+  ListChecksIcon,
   LogOutIcon,
   MenuIcon,
   MoreHorizontalIcon,
   SearchIcon,
-  StoreIcon,
   WalletIcon,
   XIcon,
 } from "lucide-react";
@@ -26,8 +25,7 @@ const links = [
   { href: "/budget", label: "Orçamento", icon: WalletIcon },
   { href: "/search", label: "Busca", icon: SearchIcon },
   { href: "/categories", label: "Grupos", icon: BoxIcon },
-  { href: "/entities", label: "Entidades", icon: StoreIcon },
-  { href: "/descriptions", label: "Descrições", icon: FileTextIcon },
+  { href: "/rules", label: "Regras", icon: ListChecksIcon },
   { href: "/accounts", label: "Contas", icon: LandmarkIcon },
 ];
 

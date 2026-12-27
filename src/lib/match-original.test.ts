@@ -22,7 +22,10 @@ const iof = card("iof", "2026-05-15", "iof de compra internacional", -3.5);
 
 function classifyOne(charge: AccountTransaction, others: AccountTransaction[]) {
   const result = classifyFollowUps([charge], [charge, ...others], new Set(["cartao", "outro"])).get(charge.id);
-  return result && Object.keys(result.patch).length > 0 ? result.patch : undefined;
+  if (!result) return undefined;
+  // The values alone; where they came from is checked apart.
+  const values = Object.fromEntries(Object.entries(result.patch).filter(([field]) => !field.endsWith("_filled_by")));
+  return Object.keys(values).length > 0 ? values : undefined;
 }
 
 describe("IOF sem o nome da compra", () => {
@@ -167,7 +170,7 @@ describe("estorno e devolução", () => {
     const pending = { ...purchase, category_id: null, class_id: null, autonomy: null };
     const target = refund("estorno de app x");
     expect(classifyFollowUps([target], [pending], new Set()).get(target.id)).toEqual({
-      patch: { entity_id: "app" },
+      patch: { entity_id: "app", entity_filled_by: "original" },
       waitsForCategory: true,
     });
   });

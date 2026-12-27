@@ -26,53 +26,62 @@ export type Class = {
   category_ids: string[];
 };
 
-export type MappedDescription = {
-  user_id: string;
-  description: string;
-  category_id: string;
-  class_id: string | null;
-  check_type: "equal_to" | "starts_with" | "contains";
-  created_at: string;
-};
+export type CheckType = "equal_to" | "starts_with" | "contains";
 
-// How the bank writes an entity's name; matched like a description rule.
-export type EntityPattern = {
-  text: string;
-  check_type: MappedDescription["check_type"];
-};
-
-// Who the money went to or came from. The classification is an optional
-// default for its future transactions.
+// Who the money went to or came from.
 export type Entity = {
   id: string;
   user_id: string;
   name: string;
+  // What its "if the entity is" rule fills in, set by fetchEntities. Not the
+  // columns with these names, which are a copy from before the rules.
   category_id: string | null;
   class_id: string | null;
   autonomy: Autonomy | null;
   is_active: boolean;
-  // Created by an entity rule and not edited by the user yet.
+  // Created by a rule and not edited by the user yet.
   is_generated: boolean;
   // The name as the bank writes it, through comparisonKey. Null when the user
   // created the entity.
   source_name: string | null;
   created_at: string;
-  // entity_patterns rows, filled in by fetchEntities — not a real column.
-  patterns: EntityPattern[];
-  // entity_names rows, also from fetchEntities: the names of the entities
+  // entity_names rows, filled in by fetchEntities — not a real column: the names of the entities
   // merged into this one, through comparisonKey.
   inherited_names: string[];
 };
 
-// Creates entities from descriptions: "name_after" says the name comes after
-// `text`, "ignore" that matching descriptions never create one.
-export type EntityRule = {
+// How a rule fills in the entity: "set" picks one, "name_after" creates it from
+// the name after the description's text, "ignore" stops that.
+export type EntityAction = "none" | "set" | "name_after" | "ignore";
+
+export type RuleText = { text: string; check_type: CheckType };
+
+// "If every condition holds, then fill in these fields." An empty list or a
+// null means there's no such condition.
+export type Rule = {
   id: string;
   user_id: string;
-  kind: "name_after" | "ignore";
-  text: string;
-  check_type: MappedDescription["check_type"];
+  is_active: boolean;
   created_at: string;
+  // rule_texts and rule_targets rows, filled in by fetchRules — not real columns.
+  texts: RuleText[];
+  account_ids: string[];
+  entity_ids: string[];
+  category_ids: string[];
+  class_ids: string[];
+  direction: "in" | "out" | null;
+  // Compared without the sign.
+  amount_op: "equal_to" | "greater_than" | "less_than" | "between" | null;
+  amount: number | null;
+  amount_max: number | null;
+  // ISO days, both included.
+  date_from: string | null;
+  date_to: string | null;
+  entity_action: EntityAction;
+  set_entity_id: string | null;
+  set_category_id: string | null;
+  set_class_id: string | null;
+  set_autonomy: Autonomy | null;
 };
 
 export type Account = {
@@ -112,6 +121,11 @@ export type Transaction = {
   // Manual override only; see effectiveAutonomy for the value to display.
   autonomy: Autonomy | null;
   is_hidden: boolean;
+  // The rule that filled in each field, or "original" (see migration 0029).
+  entity_filled_by: string | null;
+  category_filled_by: string | null;
+  class_filled_by: string | null;
+  autonomy_filled_by: string | null;
   created_at: string;
 };
 

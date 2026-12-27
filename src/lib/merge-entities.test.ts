@@ -14,7 +14,6 @@ function entity(name: string, fields: Partial<Entity> = {}): Entity {
     is_generated: false,
     source_name: null,
     created_at: "2026-01-01",
-    patterns: [],
     inherited_names: [],
     ...fields,
   };

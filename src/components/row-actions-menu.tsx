@@ -41,7 +41,7 @@ export function RowActionsMenu({
   // Page-specific items listed right after Edit (e.g. Categories & Classes'
   // "Add class" / "Remove from category").
   extraActions?: { label: string; icon: LucideIcon; onClick: () => void }[];
-  // Transactions only: save this row's category/class as a description rule.
+  // Transactions only: opens a new rule filled in from this row.
   onCreateRule?: () => void;
   onImport?: () => void;
   onDeactivate?: () => void;

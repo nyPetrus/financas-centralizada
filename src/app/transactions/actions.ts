@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { syncMappedDescriptions } from "@/app/descriptions/actions";
 import { isAutonomy } from "@/lib/classification";
+import { entityDefaults } from "@/lib/rules";
+import { fetchRules } from "@/lib/supabase/fetch-rules";
 import type { Autonomy, Transaction } from "@/lib/supabase/types";
 
 function combineDateAndTime(dateInput: string, timeInput: string) {
@@ -95,46 +96,6 @@ export async function updateTransaction(formData: FormData) {
   revalidatePath("/search");
 }
 
-export async function syncDescriptionsFromTransactions(transactionIds: string[]) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
-
-  if (transactionIds.length === 0) return 0;
-
-  const { data: transactions, error: txError } = await supabase
-    .from("transactions")
-    .select("description, category_id, class_id")
-    .in("id", transactionIds)
-    .eq("user_id", user.id);
-
-  if (txError) throw new Error(txError.message);
-
-  const eligible = (transactions ?? []).filter(
-    (transaction): transaction is typeof transaction & { category_id: string } => !!transaction.category_id,
-  );
-  if (eligible.length === 0) {
-    throw new Error("Escolha um grupo para pelo menos uma das transações selecionadas antes de criar a regra.");
-  }
-
-  const { error: upsertError } = await supabase.from("mapped_descriptions").upsert(
-    eligible.map((transaction) => ({
-      user_id: user.id,
-      description: transaction.description,
-      category_id: transaction.category_id,
-      class_id: transaction.class_id,
-      check_type: "equal_to" as const,
-    })),
-    { onConflict: "user_id,description" },
-  );
-
-  if (upsertError) throw new Error(upsertError.message);
-
-  return syncMappedDescriptions();
-}
-
 // Batch-edits entity/category/class/autonomy across many transactions at once — the
 // Search page's selection toolbar ("Edit" button). Each field is applied
 // only when the caller includes its key at all: an omitted key leaves every
@@ -145,8 +106,8 @@ export async function syncDescriptionsFromTransactions(transactionIds: string[])
 // same "did the user actually touch this field" distinction, just across
 // several fields and many rows instead of one.
 //
-// Choosing an entity also gives its default classification to the selected
-// transactions with no category, unless the same edit sets one of those.
+// Choosing an entity also gives what its "if the entity is" rule fills in to
+// the selected transactions with no category, unless the same edit sets one of those.
 export type BulkClassificationUpdate = {
   entity_id?: string | null;
   category_id?: string | null;
@@ -155,16 +116,10 @@ export type BulkClassificationUpdate = {
 };
 
 async function fillEntityDefaults(supabase: SupabaseClient, userId: string, ids: string[], entityId: string) {
-  const { data: entity, error: entityError } = await supabase
-    .from("entities")
-    .select("category_id, class_id, autonomy")
-    .eq("id", entityId)
-    .eq("user_id", userId)
-    .single();
-  if (entityError) throw new Error(entityError.message);
-  if (!entity.category_id) return;
+  const defaults = entityDefaults(await fetchRules(supabase)).get(entityId);
+  if (!defaults?.category_id) return;
 
-  const { category_id, class_id, autonomy } = entity;
+  const { category_id, class_id, autonomy } = defaults;
   const uncategorized = (patch: Partial<Transaction>) =>
     supabase.from("transactions").update(patch).in("id", ids).eq("user_id", userId).is("category_id", null);
 

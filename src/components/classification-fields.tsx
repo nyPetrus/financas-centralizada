@@ -17,7 +17,7 @@ import { CategoryOptionLabel } from "@/components/category-icon";
 const NONE = "__none__";
 
 // The Category + Class (+ optional Autonomy override) pickers shared by every
-// transaction and description-mapping dialog. Posts `category_id`,
+// transaction and rule dialog. Posts `category_id`,
 // `class_id` and — when `autonomy` is passed — `autonomy` ("default" | "high"
 // | "low"; "default" means no override). `clearable` adds an option that
 // empties each picker.
@@ -31,6 +31,8 @@ export function ClassificationFields({
   autonomy,
   onAutonomyChange,
   clearable = false,
+  classCategoryIds = [],
+  emptyLabel,
 }: {
   categories: Category[];
   classes: Class[];
@@ -41,9 +43,22 @@ export function ClassificationFields({
   autonomy?: Autonomy | null;
   onAutonomyChange?: (value: Autonomy | null) => void;
   clearable?: boolean;
+  // With no category picked, offer the classes that belong to all of these.
+  classCategoryIds?: string[];
+  // Names the empty option of all three, for a form where empty means
+  // something other than "Sem grupo" and "Padrão do subgrupo".
+  emptyLabel?: string;
 }) {
   const categoryOptions = pickableCategories(categories, categoryId);
-  const classOptions = pickableClasses(classes, categoryId, classId);
+  const classOptions = categoryId
+    ? pickableClasses(classes, categoryId, classId)
+    : classCategoryIds.length > 0
+      ? pickableClasses(classes, classCategoryIds[0], classId).filter((classItem) =>
+          classCategoryIds.every((id) => classItem.category_ids.includes(id)),
+        )
+      : // Left over from a category that is gone: still there to be cleared.
+        classes.filter((classItem) => classItem.id === classId);
+  const canPickClass = categoryId !== null || classCategoryIds.length > 0;
   const selectedClass = classId ? classes.find((c) => c.id === classId) : undefined;
   const classDefault = selectedClass?.autonomy;
 
@@ -61,10 +76,10 @@ export function ClassificationFields({
             }}
           >
             <SelectTrigger id="category_id" className="max-w-full">
-              <SelectValue placeholder="Sem grupo" />
+              <SelectValue placeholder={emptyLabel ?? "Sem grupo"} />
             </SelectTrigger>
             <SelectContent>
-              {clearable && <SelectItem value={NONE}>Sem grupo</SelectItem>}
+              {clearable && <SelectItem value={NONE}>{emptyLabel ?? "Sem grupo"}</SelectItem>}
               {categoryOptions.map((category) => (
                 <SelectItem key={category.id} value={category.id}>
                   <CategoryOptionLabel icon={category.icon} name={category.name} />
@@ -79,15 +94,15 @@ export function ClassificationFields({
             name="class_id"
             value={classId}
             onValueChange={(value) => onClassChange(value === NONE ? null : value)}
-            disabled={!categoryId || classOptions.length === 0}
+            disabled={classOptions.length === 0}
           >
             <SelectTrigger id="class_id" className="max-w-full">
               <SelectValue
-                placeholder={!categoryId ? "Escolha o grupo antes" : classOptions.length === 0 ? "Sem subgrupos" : "Nenhum"}
+                placeholder={!canPickClass ? "Escolha o grupo antes" : classOptions.length === 0 ? "Sem subgrupos" : (emptyLabel ?? "Nenhum")}
               />
             </SelectTrigger>
             <SelectContent>
-              {clearable && <SelectItem value={NONE}>Sem subgrupo</SelectItem>}
+              {clearable && <SelectItem value={NONE}>{emptyLabel ?? "Sem subgrupo"}</SelectItem>}
               {classOptions.map((classItem) => (
                 <SelectItem key={classItem.id} value={classItem.id}>
                   <CategoryOptionLabel icon={classItem.icon} name={classItem.name} />
@@ -110,7 +125,11 @@ export function ClassificationFields({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="default">
-                Padrão do subgrupo (<AutonomyOptionLabel autonomy={classDefault ?? DEFAULT_AUTONOMY} />)
+                {emptyLabel ?? (
+                  <>
+                    Padrão do subgrupo (<AutonomyOptionLabel autonomy={classDefault ?? DEFAULT_AUTONOMY} />)
+                  </>
+                )}
               </SelectItem>
               <SelectItem value="high"><AutonomyOptionLabel autonomy="high" /></SelectItem>
               <SelectItem value="low"><AutonomyOptionLabel autonomy="low" /></SelectItem>

@@ -1,12 +1,9 @@
 import { comparisonKey } from "@/lib/text-match";
+import { NO_DEFAULTS, type EntityDefaults } from "@/lib/rules";
 import type { Entity } from "@/lib/supabase/types";
 
 // What merging entities into one suggests and keeps. Free of the database so
-// it can be tested; merge_entities (migration 0028) does the merge itself.
-
-export type EntityDefaults = Pick<Entity, "category_id" | "class_id" | "autonomy">;
-
-const NO_DEFAULTS: EntityDefaults = { category_id: null, class_id: null, autonomy: null };
+// it can be tested; merge_entities_and_rules (migration 0029) does the merge itself.
 
 /** The name of the entity with the most transactions. */
 export function suggestedName(entities: Entity[], transactionCounts: Record<string, number>): string {
@@ -34,4 +31,18 @@ export function namesToInherit(entities: Entity[]): string[] {
     ...entity.inherited_names,
   ]);
   return [...new Set(names)];
+}
+
+/**
+ * Why an entity can't have this name, or null. Names that differ only by
+ * accents are the same entity. `ownIds` are the entities being saved, which
+ * can't conflict with themselves.
+ */
+export function findNameConflict(entities: Entity[], name: string, ownIds: string[] = []): string | null {
+  const key = comparisonKey(name);
+  const others = entities.filter((entity) => !ownIds.includes(entity.id));
+  const owner = others.find((entity) => comparisonKey(entity.name) === key);
+  if (owner) return `Já existe a entidade "${owner.name}".`;
+  const heir = others.find((entity) => entity.inherited_names.includes(key));
+  return heir ? `O nome "${name}" foi juntado à entidade "${heir.name}".` : null;
 }

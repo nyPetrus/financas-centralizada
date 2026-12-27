@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { ClassificationFields } from "@/components/classification-fields";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -9,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/lib/error-message";
 import { sharedDefaults, suggestedName } from "@/lib/merge-entities";
 import type { Category, Class, Entity } from "@/lib/supabase/types";
-import { mergeEntities } from "./actions";
+import { mergeEntities } from "./entity-actions";
 
 const transactionsLabel = (count: number) => (count === 1 ? "1 transação" : `${count} transações`);
 
@@ -55,7 +56,16 @@ export function MergeDialog({
           { name, category_id: categoryId, class_id: classId, autonomy },
         );
         if (result.error) setError(result.error);
-        else onMerged();
+        else {
+          if (result.deactivated > 0) {
+            toast.info(
+              result.deactivated === 1
+                ? "1 regra ficou igual a outra e foi desativada."
+                : `${result.deactivated} regras ficaram iguais a outras e foram desativadas.`,
+            );
+          }
+          onMerged();
+        }
       } catch (err) {
         setError(errorMessage(err, "Não foi possível juntar as entidades."));
       }
@@ -101,7 +111,7 @@ export function MergeDialog({
             </ul>
           </section>
 
-          <p className="text-sm text-muted-foreground">Opcional: o que as próximas transações desta entidade recebem.</p>
+          <p className="text-sm text-muted-foreground">Opcional: vira a regra “Se a entidade é” dela, no lugar das que as marcadas têm hoje.</p>
           <ClassificationFields
             categories={categories}
             classes={classes}

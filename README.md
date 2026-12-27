@@ -13,7 +13,7 @@ No ar em https://financascentralizada.vercel.app (acesso com login).
 | Orçamento | Plano do ano por grupo e execução de cada mês |
 | Busca | Transações, com filtros e edição em lote |
 | Grupos | Grupos e subgrupos |
-| Descrições | Regras que classificam transações pela descrição |
+| Regras | Regras "se… então…" que preenchem as transações, e a lista de entidades |
 | Contas | Contas, sincronização com o banco e importação de extratos |
 
 ## Como é feito

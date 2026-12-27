@@ -1,180 +1,234 @@
 import { describe, expect, it } from "vitest";
-import { classifyTransactions, withEntityDefaults, type ClassifiableTransaction } from "./classify-transactions";
-import type { Entity, EntityPattern, MappedDescription } from "@/lib/supabase/types";
+import {
+  classifyTransactions,
+  pairKey,
+  withEntityDefaults,
+  type ClassifiableTransaction,
+  type ClassificationPatch,
+} from "./classify-transactions";
+import { makeEntity, makeRule, makeTransaction, text } from "./test-factories";
+import type { Entity, Rule } from "@/lib/supabase/types";
 
-function entity(
-  id: string,
-  patterns: [EntityPattern["check_type"], string][],
-  fields: Partial<Entity> = {},
-): Entity {
-  return {
-    id,
-    user_id: "user",
-    name: id,
-    category_id: null,
-    class_id: null,
-    autonomy: null,
-    is_active: true,
-    is_generated: false,
-    source_name: null,
-    created_at: "2026-01-01",
-    patterns: patterns.map(([check_type, text]) => ({ check_type, text })),
-    inherited_names: [],
-    ...fields,
-  };
+function classify(
+  pending: ClassifiableTransaction[],
+  rules: Rule[],
+  entities: Entity[] = [],
+  nearby: ClassifiableTransaction[] = pending,
+) {
+  return classifyTransactions({
+    pending,
+    nearby,
+    rules,
+    entities,
+    creditCardIds: new Set(),
+    categoryClasses: new Set([pairKey("mobilidade", "combustivel"), pairKey("lazer", "cinema")]),
+    userId: "user",
+  });
 }
 
-function rule(
-  check_type: MappedDescription["check_type"],
-  description: string,
-  category_id: string,
-  class_id: string | null = null,
-): MappedDescription {
-  return { user_id: "user", description, category_id, class_id, check_type, created_at: "2026-01-01" };
+// Only the values, without which rule gave them.
+function valuesOf(patch: ClassificationPatch | undefined) {
+  if (!patch) return undefined;
+  const { entity_id, category_id, class_id, autonomy } = patch;
+  return Object.fromEntries(
+    Object.entries({ entity_id, category_id, class_id, autonomy }).filter(([, value]) => value !== undefined),
+  );
 }
 
-function transaction(description: string, fields: Partial<ClassifiableTransaction> = {}): ClassifiableTransaction {
-  return { id: description, description, entity_id: null, category_id: null, autonomy: null, ...fields };
-}
+const classifyOne = (transaction: ClassifiableTransaction, rules: Rule[], entities: Entity[] = []) =>
+  classify([transaction], rules, entities).patches.get(transaction.id);
 
-function classifyOne(target: ClassifiableTransaction, entities: Entity[], rules: MappedDescription[] = []) {
-  return classifyTransactions([target], entities, rules).get(target.id);
-}
+const shop = makeEntity("loja");
+const toShop = makeRule({ id: "texto", texts: [text("contains", "loja x")], entity_action: "set", set_entity_id: "loja" });
+const shopDefault = makeRule({
+  id: "padrão",
+  entity_ids: ["loja"],
+  set_category_id: "compras",
+  set_class_id: "outros",
+  set_autonomy: "low",
+});
 
-describe("reconhecimento da entidade", () => {
-  it("junta grafias diferentes na mesma entidade", () => {
-    const shop = entity("loja-x", [
-      ["equal_to", "loja x"],
-      ["starts_with", "dl*lojax"],
-      ["contains", "loja x 2"],
-    ]);
-    const patches = classifyTransactions(
-      [transaction("LOJA X"), transaction("dl*lojax sao paulo"), transaction("compra loja x 2/4"), transaction("loja y")],
-      [shop],
-      [],
-    );
-    expect([...patches.values()].map((patch) => patch.entity_id)).toEqual(["loja-x", "loja-x", "loja-x"]);
-    expect(patches.has("loja y")).toBe(false);
+describe("regras combinadas", () => {
+  it("descrição e conta preenchem entidade, grupo e subgrupo só nessa conta", () => {
+    const rule = makeRule({
+      texts: [text("contains", "x")],
+      account_ids: ["cartao"],
+      entity_action: "set",
+      set_entity_id: "loja",
+      set_category_id: "compras",
+      set_class_id: "outros",
+    });
+    expect(classifyOne(makeTransaction("x", { account_id: "cartao" }), [rule], [shop])).toEqual({
+      entity_id: "loja",
+      entity_filled_by: "regra",
+      category_id: "compras",
+      category_filled_by: "regra",
+      class_id: "outros",
+      class_filled_by: "regra",
+    });
+    expect(classifyOne(makeTransaction("x"), [rule], [shop])).toBeUndefined();
   });
 
-  it("escolhe o texto mais longo no mesmo modo", () => {
-    const store = entity("loja", [["starts_with", "loja"]], { category_id: "compras" });
-    const club = entity("clube", [["starts_with", "loja clube"]], { category_id: "assinaturas" });
-    for (const entities of [[store, club], [club, store]]) {
-      expect(classifyOne(transaction("loja clube mensal"), entities)).toMatchObject({
-        entity_id: "clube",
-        category_id: "assinaturas",
-      });
-      expect(classifyOne(transaction("loja centro"), entities)).toMatchObject({
-        entity_id: "loja",
-        category_id: "compras",
-      });
-    }
+  it("uma regra dá a entidade e outra, a partir dela, o grupo", () => {
+    const patch = classifyOne(makeTransaction("loja x"), [shopDefault, toShop], [shop]);
+    expect(valuesOf(patch)).toEqual({ entity_id: "loja", category_id: "compras", class_id: "outros", autonomy: "low" });
+    expect(patch).toMatchObject({ entity_filled_by: "texto", category_filled_by: "padrão", autonomy_filled_by: "padrão" });
   });
 
-  it("prefere igual a começa com, e começa com a contém, mesmo com texto menor", () => {
-    const equal = entity("igual", [["equal_to", "app corrida"]]);
-    const starts = entity("comeca", [["starts_with", "app"]]);
-    const contains = entity("contem", [["contains", "app corrida"]]);
-    for (const entities of [[equal, starts, contains], [contains, starts, equal]]) {
-      expect(classifyOne(transaction("app corrida"), entities)?.entity_id).toBe("igual");
-      expect(classifyOne(transaction("app corrida sp"), entities)?.entity_id).toBe("comeca");
-      expect(classifyOne(transaction("pg app corrida"), entities)?.entity_id).toBe("contem");
-    }
+  it("uma regra dá o grupo e outra, a partir dele, o subgrupo", () => {
+    const rules = [
+      makeRule({ id: "grupo", texts: [text("contains", "posto")], set_category_id: "mobilidade" }),
+      makeRule({ id: "subgrupo", category_ids: ["mobilidade"], set_class_id: "combustivel" }),
+    ];
+    const patch = classifyOne(makeTransaction("posto b"), rules);
+    expect(valuesOf(patch)).toEqual({ category_id: "mobilidade", class_id: "combustivel" });
+    expect(patch?.class_filled_by).toBe("subgrupo");
   });
 
-  it("não usa entidade desativada", () => {
-    const inactive = entity("antiga", [["contains", "loja"]], { category_id: "compras", is_active: false });
-    expect(classifyOne(transaction("loja x"), [inactive])).toBeUndefined();
-    expect(classifyOne(transaction("loja x", { entity_id: "antiga" }), [inactive])).toBeUndefined();
+  it("uma entidade pode vir do grupo que outra regra deu", () => {
+    const rules = [
+      makeRule({ id: "a", texts: [text("contains", "posto")], set_category_id: "mobilidade" }),
+      makeRule({ id: "b", category_ids: ["mobilidade"], entity_action: "set", set_entity_id: "loja" }),
+    ];
+    expect(classifyOne(makeTransaction("posto b"), rules, [shop])?.entity_id).toBe("loja");
   });
 
-  it("ignora texto vazio", () => {
-    expect(classifyOne(transaction("qualquer"), [entity("vazia", [["contains", "  "]])])).toBeUndefined();
+  it("não dá um subgrupo que não é do grupo da transação", () => {
+    const rule = makeRule({ texts: [text("contains", "x")], set_class_id: "cinema" });
+    expect(classifyOne(makeTransaction("x", { category_id: "mobilidade" }), [rule])).toBeUndefined();
+    expect(classifyOne(makeTransaction("x", { category_id: "lazer" }), [rule])?.class_id).toBe("cinema");
   });
 });
 
-describe("grupo e subgrupo", () => {
-  const rules = [rule("contains", "posto", "mobilidade", "combustivel")];
+describe("quem dá o grupo", () => {
+  const byText = makeRule({ id: "descrição", texts: [text("contains", "farmacia")], set_category_id: "saude" });
 
-  it("usa o padrão da entidade antes da regra de descrição", () => {
-    const station = entity("posto-a", [["contains", "posto a"]], {
-      category_id: "alimentacao",
-      class_id: "conveniencia",
-      autonomy: "low",
-    });
-    expect(classifyOne(transaction("posto a"), [station], rules)).toEqual({
-      entity_id: "posto-a",
-      category_id: "alimentacao",
-      class_id: "conveniencia",
-      autonomy: "low",
-    });
+  it("a descrição vence a entidade, e a autonomia vem da próxima regra que serve", () => {
+    const patch = classifyOne(makeTransaction("loja x farmácia"), [toShop, shopDefault, byText], [shop]);
+    expect(valuesOf(patch)).toEqual({ entity_id: "loja", category_id: "saude", class_id: null, autonomy: "low" });
+    expect(patch).toMatchObject({ category_filled_by: "descrição", class_filled_by: null, autonomy_filled_by: "padrão" });
   });
 
-  it("usa a regra quando a entidade não tem padrão", () => {
-    const station = entity("posto-a", [["contains", "posto a"]]);
-    expect(classifyOne(transaction("posto a"), [station], rules)).toEqual({
-      entity_id: "posto-a",
-      category_id: "mobilidade",
-      class_id: "combustivel",
-    });
+  it("a autonomia da regra que deu o grupo vem antes", () => {
+    const patch = classifyOne(
+      makeTransaction("loja x farmácia"),
+      [toShop, shopDefault, { ...byText, set_autonomy: "high" }],
+      [shop],
+    );
+    expect(patch).toMatchObject({ autonomy: "high", autonomy_filled_by: "descrição" });
   });
 
-  it("deixa sem grupo quando a entidade não tem padrão e nenhuma regra serve", () => {
-    expect(classifyOne(transaction("loja x"), [entity("loja-x", [["contains", "loja x"]])], rules)).toEqual({
-      entity_id: "loja-x",
-    });
-  });
-
-  it("usa a regra quando não há entidade", () => {
-    expect(classifyOne(transaction("posto b"), [], rules)).toEqual({
-      category_id: "mobilidade",
-      class_id: "combustivel",
-    });
-  });
-
-  it("não mistura o subgrupo da regra com o grupo da entidade", () => {
-    const station = entity("posto-a", [["contains", "posto a"]], { category_id: "alimentacao" });
-    expect(classifyOne(transaction("posto a"), [station], rules)).toMatchObject({
-      category_id: "alimentacao",
-      class_id: null,
-    });
+  it("deixa sem grupo quando nenhuma regra serve", () => {
+    expect(valuesOf(classifyOne(makeTransaction("loja x"), [toShop, byText], [shop]))).toEqual({ entity_id: "loja" });
   });
 });
 
 describe("o que já está preenchido", () => {
-  const shop = entity("loja-x", [["contains", "loja x"]], {
-    category_id: "compras",
-    class_id: "outros",
-    autonomy: "low",
-  });
+  const rules = [toShop, shopDefault];
 
   it("não muda grupo, subgrupo nem autonomia de quem já tem grupo", () => {
-    expect(classifyOne(transaction("loja x", { category_id: "lazer" }), [shop])).toEqual({ entity_id: "loja-x" });
-  });
-
-  it("não troca a entidade escolhida e usa o padrão dela", () => {
-    const chosen = entity("escolhida", [], { category_id: "saude" });
-    expect(classifyOne(transaction("loja x", { entity_id: "escolhida" }), [shop, chosen])).toEqual({
-      category_id: "saude",
-      class_id: null,
+    expect(valuesOf(classifyOne(makeTransaction("loja x", { category_id: "lazer" }), rules, [shop]))).toEqual({
+      entity_id: "loja",
     });
   });
 
-  it("não troca a autonomia escolhida", () => {
-    expect(classifyOne(transaction("loja x", { autonomy: "high" }), [shop])).not.toHaveProperty("autonomy");
+  it("não troca a entidade escolhida e usa a regra dela", () => {
+    const chosen = makeEntity("escolhida");
+    const chosenDefault = makeRule({ id: "outra", entity_ids: ["escolhida"], set_category_id: "saude" });
+    expect(
+      valuesOf(
+        classifyOne(makeTransaction("loja x", { entity_id: "escolhida" }), [...rules, chosenDefault], [shop, chosen]),
+      ),
+    ).toEqual({ category_id: "saude", class_id: null });
   });
 
-  it("não devolve nada quando tudo está preenchido", () => {
-    expect(classifyOne(transaction("loja x", { entity_id: "outra", category_id: "lazer" }), [shop])).toBeUndefined();
+  it("não troca a autonomia nem o subgrupo", () => {
+    expect(classifyOne(makeTransaction("loja x", { autonomy: "high" }), rules, [shop])).not.toHaveProperty("autonomy");
+    const onlyClass = makeRule({ texts: [text("contains", "x")], set_class_id: "cinema" });
+    const full = makeTransaction("x", { category_id: "lazer", class_id: "show" });
+    expect(classifyOne(full, [onlyClass])).toBeUndefined();
+  });
+
+  it("uma regra que dá só a autonomia preenche a que está vazia", () => {
+    const rule = makeRule({ texts: [text("contains", "x")], set_autonomy: "low" });
+    expect(valuesOf(classifyOne(makeTransaction("x", { category_id: "lazer" }), [rule]))).toEqual({ autonomy: "low" });
+  });
+
+  it("diz a quem a regra se aplica, mesmo sem preencher", () => {
+    const { matched, patches } = classify([makeTransaction("loja x", { entity_id: "loja", category_id: "lazer" })], [toShop], [shop]);
+    expect([...(matched.get("texto") ?? [])]).toEqual(["loja x"]);
+    expect(patches.size).toBe(0);
+  });
+});
+
+describe("o que está desligado", () => {
+  it("regra inativa não preenche nem conta no desempate", () => {
+    const specific = makeRule({
+      id: "inativa",
+      is_active: false,
+      texts: [text("equal_to", "loja x")],
+      set_category_id: "saude",
+    });
+    const general = makeRule({ id: "ativa", texts: [text("contains", "loja")], set_category_id: "compras" });
+    expect(classifyOne(makeTransaction("loja x"), [specific])).toBeUndefined();
+    expect(classifyOne(makeTransaction("loja x"), [specific, general])?.category_filled_by).toBe("ativa");
+    expect(classifyOne(makeTransaction("loja x"), [{ ...specific, is_active: true }, general])?.category_id).toBe("saude");
+  });
+
+  it("entidade inativa não é preenchida nem dá o grupo", () => {
+    const inactive = makeEntity("loja", { is_active: false });
+    expect(classifyOne(makeTransaction("loja x"), [toShop, shopDefault], [inactive])).toBeUndefined();
+    expect(classifyOne(makeTransaction("loja x", { entity_id: "loja" }), [shopDefault], [inactive])).toBeUndefined();
+  });
+});
+
+describe("estornos e impostos", () => {
+  const purchase = makeTransaction("app x", {
+    id: "compra",
+    amount: -100,
+    entity_id: "app",
+    category_id: "assinaturas",
+    class_id: "ferramentas",
+    autonomy: "low",
+  });
+  const refund = makeTransaction("estorno de app x", { id: "estorno", date: "2026-05-20", amount: 100 });
+  const byText = makeRule({ texts: [text("contains", "estorno")], set_category_id: "outros", set_autonomy: "high" });
+
+  it("seguem a original, acima de qualquer regra", () => {
+    const { patches } = classify([refund], [byText], [], [purchase]);
+    expect(patches.get("estorno")).toEqual({
+      entity_id: "app",
+      entity_filled_by: "original",
+      category_id: "assinaturas",
+      category_filled_by: "original",
+      class_id: "ferramentas",
+      class_filled_by: "original",
+      autonomy: "low",
+      autonomy_filled_by: "original",
+    });
+  });
+
+  it("seguem uma original classificada agora", () => {
+    const fresh = { ...purchase, entity_id: null, category_id: null, class_id: null, autonomy: null };
+    const rule = makeRule({ texts: [text("equal_to", "app x")], set_category_id: "lazer" });
+    expect(classify([fresh, refund], [rule]).patches.get("estorno")).toMatchObject({
+      category_id: "lazer",
+      category_filled_by: "original",
+    });
+  });
+
+  it("esperam a original que ainda não tem grupo, e sem original usam as regras", () => {
+    const pending = { ...purchase, category_id: null, class_id: null, autonomy: null };
+    expect(valuesOf(classify([refund], [byText], [], [pending]).patches.get("estorno"))).toEqual({ entity_id: "app" });
+    expect(valuesOf(classify([refund], [byText]).patches.get("estorno"))).toMatchObject({ category_id: "outros" });
   });
 });
 
 describe("escolher a entidade em um formulário", () => {
-  const shop = entity("loja-x", [], { category_id: "compras", class_id: "outros", autonomy: "low" });
+  const chosen = makeEntity("loja", { category_id: "compras", class_id: "outros", autonomy: "low" });
 
   it("preenche os campos vazios", () => {
-    expect(withEntityDefaults({ category_id: null, class_id: null, autonomy: null }, shop)).toEqual({
+    expect(withEntityDefaults({ category_id: null, class_id: null, autonomy: null }, chosen)).toEqual({
       category_id: "compras",
       class_id: "outros",
       autonomy: "low",
@@ -182,14 +236,14 @@ describe("escolher a entidade em um formulário", () => {
   });
 
   it("completa o subgrupo só quando o grupo é o mesmo", () => {
-    expect(withEntityDefaults({ category_id: "compras", class_id: null, autonomy: null }, shop).class_id).toBe("outros");
+    expect(withEntityDefaults({ category_id: "compras", class_id: null, autonomy: null }, chosen).class_id).toBe("outros");
     const other = { category_id: "lazer", class_id: null, autonomy: null };
-    expect(withEntityDefaults(other, shop)).toEqual(other);
+    expect(withEntityDefaults(other, chosen)).toEqual(other);
   });
 
   it("não muda nada sem entidade ou sem padrão", () => {
     const current = { category_id: null, class_id: null, autonomy: null };
     expect(withEntityDefaults(current, null)).toEqual(current);
-    expect(withEntityDefaults(current, entity("sem-padrao", []))).toEqual(current);
+    expect(withEntityDefaults(current, makeEntity("sem-padrao"))).toEqual(current);
   });
 });

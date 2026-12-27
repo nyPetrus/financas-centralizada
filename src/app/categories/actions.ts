@@ -96,5 +96,5 @@ export async function setCategoriesActive(ids: string[], isActive: boolean) {
 
   revalidatePath("/categories");
   revalidatePath("/search");
-  revalidatePath("/descriptions");
+  revalidatePath("/rules");
 }

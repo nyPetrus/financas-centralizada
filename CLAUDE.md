@@ -44,7 +44,7 @@ A Google Drive integration exists but is parked: no page shows it.
 - **Everything the user sees is in Portuguese**: labels, tooltips,
   `aria-label`s, messages and errors. Code, URLs and stored values stay in
   English, and so do the page names in skills: Dashboard is "Painel", Budget
-  "Orçamento", Search "Busca", Groups "Grupos", Entities "Entidades", Descriptions "Descrições",
+  "Orçamento", Search "Busca", Groups "Grupos", Rules "Regras" (with the tab Entities "Entidades"),
   Accounts "Contas". A category is "Grupo" on screen and a class is "Subgrupo".
 
 - **Deactivated transactions (`is_hidden`) still count in every total**:
@@ -108,7 +108,7 @@ skills, Portuguese for specs.
 | `search-page-conventions` | Search page; `filters.md` for URL params |
 | `budget-conventions` | Budget page and its numbers |
 | `accounts-page` | Accounts page |
-| `transaction-description-rules` | lowercase descriptions and automatic classification; `entities.md` for entities |
+| `transaction-description-rules` | Rules page and automatic classification; lowercase descriptions; `entities.md` for entities |
 | `pluggy-sync` | bank sync |
 | `statement-import` | CSV statement import |
 | `google-drive-conventions` | parked Google Drive integration |

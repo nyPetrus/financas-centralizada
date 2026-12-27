@@ -92,7 +92,7 @@ async function runImport(formData: FormData): Promise<ImportResult> {
 
   revalidatePath("/accounts");
   revalidatePath("/search");
-  revalidatePath("/entities");
+  revalidatePath("/rules");
   revalidatePath("/budget");
   revalidatePath("/");
 
