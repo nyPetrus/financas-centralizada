@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { BoxIcon, LockOpenIcon, PlusIcon, StoreIcon, TagIcon, type LucideIcon } from "lucide-react";
+import { BoxIcon, ListChecksIcon, LockOpenIcon, PlusIcon, StoreIcon, TagIcon, type LucideIcon } from "lucide-react";
 import { AutonomyIcon } from "@/components/autonomy-icon";
 import { CategoryIcon } from "@/components/category-icon";
 import { ColumnHeaderIcon } from "@/components/column-header-icon";
@@ -82,8 +82,12 @@ export function EntitiesTable({
   const [editingEntity, setEditingEntity] = useState<Entity | null>(null);
   const { hidden: hiddenColumns, order: columnOrder, toggle: toggleColumn, move: moveColumn } =
     useColumnPreferences<SortKey>("entities-table", DEFAULT_COLUMN_ORDER, MOBILE_HIDDEN_COLUMNS);
+  const [onlyGenerated, setOnlyGenerated] = useState(false);
+  const generatedCount = entities.filter((entity) => entity.is_generated).length;
+  // Checking the last automatic one empties the filter, so show all again.
+  const showOnlyGenerated = onlyGenerated && generatedCount > 0;
   const { showInactive, setShowInactive, inactiveCount, visibleRows } = useInactiveFilter(
-    entities,
+    showOnlyGenerated ? entities.filter((entity) => entity.is_generated) : entities,
     (entity) => entity.is_active,
   );
   const {
@@ -127,6 +131,11 @@ export function EntitiesTable({
                 Inativa
               </Badge>
             )}
+            {entity.is_generated && (
+              <Badge variant="secondary" className="shrink-0" title="Criada por uma regra. Editar tira esta marca.">
+                Automática
+              </Badge>
+            )}
           </div>
         );
       case "patterns":
@@ -138,6 +147,8 @@ export function EntitiesTable({
           >
             {entity.patterns.map((pattern) => pattern.text).join(", ")}
           </span>
+        ) : entity.source_name ? (
+          <span title={`Reconhecida pelas regras, com o nome "${entity.source_name}"`}>{entity.source_name}</span>
         ) : (
           EMPTY_CELL
         );
@@ -222,6 +233,10 @@ export function EntitiesTable({
             </Button>
           )}
           <SyncButton />
+          <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/entities/rules" />}>
+            <ListChecksIcon />
+            Regras
+          </Button>
           {selected.size > 0 && (
             <RowActionsMenu
               onEdit={soleSelectedRow ? () => setEditingEntity(soleSelectedRow) : undefined}
@@ -232,7 +247,12 @@ export function EntitiesTable({
             />
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {generatedCount > 0 && (
+            <Button variant="ghost" size="sm" onClick={() => setOnlyGenerated(!showOnlyGenerated)}>
+              {showOnlyGenerated ? "Mostrar todas" : `Só automáticas (${generatedCount})`}
+            </Button>
+          )}
           {inactiveCount > 0 && (
             <Button variant="ghost" size="sm" onClick={() => setShowInactive(!showInactive)}>
               {showInactive ? "Ocultar inativas" : `Mostrar inativas (${inactiveCount})`}
