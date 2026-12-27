@@ -73,14 +73,23 @@ O grupo diz **por que** o gasto aconteceu, não o que foi comprado.
 | --- | --- | --- |
 | Alimentação | Comida planejada do dia a dia | Nenhuma |
 | Lazer | Prazer saudável, ligado a comida e convívio | Delivery continua aqui. A classe Assinaturas sai, e o que está nela vai para Delivery |
-| Pessoal | Compras e assinaturas de uso próprio, como streaming e aplicativos | É o "Suporte" com outro nome |
-| Trabalho | Ferramentas de trabalho, como IA e programação | Novo, com a classe Assinaturas |
+| Pessoal | Compras, assinaturas e ferramentas de uso próprio | É o "Suporte" com outro nome e uma classe nova, Ferramentas |
+
+Classes do grupo Pessoal:
+
+| Classe | O que entra |
+| --- | --- |
+| Compras | Produtos comprados em lojas e sites |
+| Assinaturas | Streaming, aplicativos e outros serviços mensais |
+| Ferramentas | O que serve para trabalhar, estudar ou se organizar, como IA e programação, mesmo que seja pago por mês |
+| Outros | O que não couber nas anteriores |
 
 1. "Suporte" é **renomeado** para "Pessoal", em vez de apagado. As classes
    Compras, Assinaturas e Outros, as regras e o orçamento ligados a ele
    continuam valendo.
-2. As assinaturas de ferramentas de trabalho passam para "Trabalho", e as regras
-   de descrição delas também. Nayme confere a lista antes da mudança.
+2. As assinaturas de ferramentas passam da classe Assinaturas para a classe
+   Ferramentas, e as regras de descrição delas também. Nayme confere a lista
+   antes da mudança.
 3. Os outros grupos e classes não mudam.
 
 ### Telas
@@ -94,8 +103,9 @@ O grupo diz **por que** o gasto aconteceu, não o que foi comprado.
 ## Efeito nos números
 
 - Nenhum total geral muda: receitas, despesas e saldos ficam iguais.
-- Muda a divisão entre grupos, inclusive nos meses passados, só pela troca de
-  "Suporte" e das assinaturas descritas acima.
+- "Suporte" passa a se chamar "Pessoal", com o mesmo total, inclusive nos meses
+  passados. Dentro dele, parte de Assinaturas passa para Ferramentas.
+- Em Lazer, o que está em Assinaturas passa para Delivery. O total não muda.
 - Transações hoje sem grupo passam a aparecer no grupo que receberem.
 
 ## Fora do escopo
