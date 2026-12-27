@@ -57,8 +57,8 @@ reports 0 for all). A transaction missing from Pluggy skews every earlier day.
 
 - **Never the account's `name`**: it belongs to the user after the first insert.
   That's why accounts use separate update and insert, not an upsert.
-- It does overwrite the account's source, type and balance, and `updated_at`,
-  which Accounts shows as "Last update".
+- It does overwrite the account's source, type, balance and `updated_at` (see
+  `accounts-page`).
 - Transactions keep `category_id`, `class_id`, `autonomy` and `is_hidden`, but
   their date, description, amount and account are rewritten, so a manual edit to
   those on a synced row is lost at the next sync.

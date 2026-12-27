@@ -57,13 +57,12 @@ re-filtered in the browser. Sorting and filtering each keep the other's params.
 ## Results
 
 - **Summary**: the count and the signed total, green when zero or more (see
-  `amount-color-conventions`). It includes deactivated transactions.
+  `amount-color-conventions`).
 - **Table**: the shared `TransactionsTable` (`src/components/`), also used by
   the Dashboard, so changes there affect both. `search-table.tsx` adds only URL
   sorting, dates with the year, the "Apply rules" button and the empty message.
 - **Phone cards** (`TransactionCardList`, shared too): description over date and
-  account on the left; amount over category and class icons on the right. No
-  category shows "Uncategorized" in orange.
+  account on the left; amount over category and class icons on the right.
 
 ## Batch edit
 
@@ -77,6 +76,4 @@ With several rows selected, Edit opens `BulkEditDialog` →
   fits.
 - Success clears the selection.
 
-There's no `search/actions.ts`: this page uses `transactions/actions.ts`. Any
-action elsewhere that changes what a transaction shows must also
-`revalidatePath("/search")`.
+There's no `search/actions.ts`: this page uses `transactions/actions.ts`.

@@ -20,12 +20,11 @@ months each.
 - **Transfer categories are left out**: moving money between own accounts isn't
   income or expense.
 - **Transactions with no category don't count anywhere on this page.**
-- Deactivated transactions still count.
 - Budgeting is per category; class and autonomy play no part.
 - The year's transactions come from `fetchAllTransactionsInRange` (more than
   1000 rows a year; see `PITFALLS.md`).
 
-**Known problem, not fixed yet:** variance is `planned - actual`, which adds the
+**Known problem, not fixed yet (listed in `TODO.md`):** variance is `planned - actual`, which adds the
 two for expenses: 500 planned and 600 spent gives +1.100 in green instead of
 −100 in red. The Total row has the same flaw and also sums income and expenses
 together. The progress bar is right, since it uses `Math.abs(actual)`. Changing

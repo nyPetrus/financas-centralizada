@@ -31,6 +31,17 @@ editing an item. Ask Claude to "sync TODO" to reconcile both sides.
 Not synced with Todoist. From a review of the repo on 2026-09-15. Remove an
 item when it's done.
 
+**Known problems**
+
+- [ ] Budget's monthly variance is wrong for expenses (see
+      `budget-conventions`). Changes the app's numbers, so it needs a spec.
+- [ ] Search's paged query has no `.order()`, so past 1000 results pages can
+      repeat or skip rows (`runSearch` in `src/app/search/page.tsx`).
+- [ ] "Apply rules" reads at most 1000 uncategorized transactions per run
+      (`syncMappedDescriptions` in `src/app/descriptions/actions.ts`).
+- [ ] Two bank sync errors tell the user to use "Connect bank", a button that
+      doesn't exist; it's "+", then "Connect" (`pluggy-actions.ts`).
+
 **Testing**
 
 - [ ] Add a handful of tests around the Pluggy sync logic in

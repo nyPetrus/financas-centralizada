@@ -151,11 +151,11 @@ export function filtersToSearchParams(filters: ParsedFilters): URLSearchParams {
   return params;
 }
 
-// Fixed English labels rather than Intl/toLocaleString, so server- and
+// Fixed pt-BR labels rather than Intl/toLocaleString, so server- and
 // client-rendered chip text always match (no hydration mismatch).
-export const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const MONTH_LABELS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
-// "2026" / "Sep 2026" / "15 Sep 2026" — the display form of a date filter value.
+// "2026" / "set 2026" / "15 set 2026" — the display form of a date filter value.
 export function formatDateValue(granularity: DateGranularity, value: string): string {
   const [year, month, day] = value.split("-").map(Number);
   if (granularity === "year" || !month) return String(year);

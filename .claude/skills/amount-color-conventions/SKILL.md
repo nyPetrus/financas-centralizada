@@ -5,8 +5,8 @@ description: Use when coloring an income or expense amount anywhere — the tran
 
 # Amount color conventions
 
-- **Transactions table and totals (Search, Dashboard panel): only positive
-  amounts get a color**, `text-emerald-600`. Negative amounts use the default
+- **Transactions table and totals (Search, Dashboard panel): only amounts of
+  zero or more get a color**, `text-emerald-600`. Negative amounts use the default
   text color. Rows in a transfer category are `text-muted-foreground` whatever
   their sign.
 - **The Dashboard's monthly tree is the exception**: income is always

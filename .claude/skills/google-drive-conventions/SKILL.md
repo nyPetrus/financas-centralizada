@@ -35,9 +35,11 @@ folder, and an "Update accounts folders" button for all of them.
   under 60 seconds left. There's one row per user in `google_drive_tokens`.
 - `prompt=consent` makes Google send a refresh token on every connection. The
   callback treats a missing one as an error.
-- **The redirect address comes from the request's own origin**, so every origin
-  must be registered in the Google Cloud OAuth client (see `CLAUDE.md`). On
-  `redirect_uri_mismatch`, check that first.
+- **The redirect address comes from the request's own origin**, so the Google
+  Cloud OAuth client (Web application type) must list
+  `<origin>/api/google-drive/callback` for every origin in use:
+  `http://localhost:3000` and the production URL. On `redirect_uri_mismatch`,
+  check that first.
 - Disconnecting tries to revoke access at Google, ignores a failure, then
   deletes the row.
 - `extractDriveFolderId()` takes a folder id or link. `listDriveFilesInFolder()`
