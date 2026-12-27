@@ -57,12 +57,12 @@ export function AddTransactionDialog({
         }
       }}
     >
-      <DialogTrigger render={<Button variant="ghost" size="icon" aria-label="Add transaction" title="Add transaction" />}>
+      <DialogTrigger render={<Button variant="ghost" size="icon" aria-label="Adicionar transação" title="Adicionar transação" />}>
         <PlusIcon />
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New transaction</DialogTitle>
+          <DialogTitle>Nova transação</DialogTitle>
         </DialogHeader>
         <form
           id="add-transaction-form"
@@ -73,24 +73,24 @@ export function AddTransactionDialog({
           className="flex flex-col gap-4"
         >
           <div className="flex flex-col gap-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">Descrição</Label>
             <Input id="description" name="description" required autoFocus />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="date">Date</Label>
+              <Label htmlFor="date">Data</Label>
               <DateInput id="date" name="date" defaultValue={todayISO()} required />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="amount">Amount</Label>
+              <Label htmlFor="amount">Valor</Label>
               <AmountInput id="amount" name="amount" placeholder="-50,00" required />
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="account_id">Account</Label>
+            <Label htmlFor="account_id">Conta</Label>
             <Select name="account_id" required>
               <SelectTrigger id="account_id">
-                <SelectValue placeholder="Select an account" />
+                <SelectValue placeholder="Selecione uma conta" />
               </SelectTrigger>
               <SelectContent>
                 {accounts.map((account) => (
@@ -113,7 +113,7 @@ export function AddTransactionDialog({
           />
           <DialogFooter>
             <Button type="submit" form="add-transaction-form">
-              Create
+              Criar
             </Button>
           </DialogFooter>
         </form>

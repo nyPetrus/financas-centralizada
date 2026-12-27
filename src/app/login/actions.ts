@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { authErrorMessage } from "@/lib/auth-error-message";
 
 export async function login(formData: FormData) {
   const supabase = await createClient();
@@ -12,7 +13,7 @@ export async function login(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    redirect(`/login?error=${encodeURIComponent(error.message)}`);
+    redirect(`/login?error=${encodeURIComponent(authErrorMessage(error.code, "Não foi possível entrar. Tente de novo."))}`);
   }
 
   redirect("/");
@@ -27,14 +28,14 @@ export async function signup(formData: FormData) {
   const { data, error } = await supabase.auth.signUp({ email, password });
 
   if (error) {
-    redirect(`/login?error=${encodeURIComponent(error.message)}`);
+    redirect(`/login?error=${encodeURIComponent(authErrorMessage(error.code, "Não foi possível criar a conta. Tente de novo."))}`);
   }
 
   if (data.session) {
     redirect("/");
   }
 
-  redirect(`/login?message=${encodeURIComponent("Check your email to confirm your account.")}`);
+  redirect(`/login?message=${encodeURIComponent("Confira seu e-mail para confirmar a conta.")}`);
 }
 
 export async function signOut() {

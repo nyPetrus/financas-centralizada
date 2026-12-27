@@ -5,8 +5,8 @@ description: Use when touching the Budget page (src/app/budget/) or planned vs. 
 
 # Budget conventions
 
-`/budget?year=` has two tabs: **Yearly plan** (`yearly-grid.tsx`, a form) and
-**Monthly execution** (`monthly-execution.tsx`, planned vs. actual for one
+`/budget?year=` has two tabs: **Plano anual** (`yearly-grid.tsx`, a form) and
+**Execução mensal** (`monthly-execution.tsx`, planned vs. actual for one
 month). `page.tsx` computes both maps on the server, keyed by category, with 12
 months each.
 
@@ -42,7 +42,7 @@ this needs its own approved spec.
 
 ## Yearly grid form
 
-- One "Save budget" button posts every cell as `amount__<categoryId>__<month>`;
+- One "Salvar orçamento" button posts every cell as `amount__<categoryId>__<month>`;
   `saveBudgetYear` upserts them all. An empty cell saves as 0.
 - Cells are `AmountInput` with `fixed={false}` (no forced decimals). Totals
   refresh only after saving.

@@ -12,6 +12,7 @@ import {
   listGoogleDriveFolderFiles,
   type DriveImportResult,
 } from "./google-drive-actions";
+import { errorMessage } from "@/lib/error-message";
 
 function formatDateTime(value: string) {
   return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(value));
@@ -47,7 +48,7 @@ export function GoogleDrivePanel({
         setFiles(result);
       } catch (err) {
         setFiles(null);
-        setError(err instanceof Error ? err.message : "Failed to list that folder.");
+        setError(errorMessage(err, "Não foi possível listar essa pasta."));
       }
     });
   }
@@ -65,7 +66,7 @@ export function GoogleDrivePanel({
         setImportResult(result);
         setImportFolderInput("");
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to import from Drive.");
+        setError(errorMessage(err, "Não foi possível importar do Drive."));
       }
     });
   }
@@ -76,7 +77,7 @@ export function GoogleDrivePanel({
       try {
         await disconnectGoogleDrive();
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to disconnect.");
+        setError(errorMessage(err, "Não foi possível desconectar."));
       }
     });
   }
@@ -87,15 +88,15 @@ export function GoogleDrivePanel({
         <div className="flex items-center gap-2">
           {connected ? <CloudCheckIcon className="size-4 text-emerald-600" /> : <CloudIcon className="size-4 text-muted-foreground" />}
           <span className="font-medium">Google Drive</span>
-          {connected && email && <span className="text-sm text-muted-foreground">Connected as {email}</span>}
+          {connected && email && <span className="text-sm text-muted-foreground">Conectado como {email}</span>}
         </div>
         {connected ? (
           <Button variant="outline" size="sm" onClick={handleDisconnect} disabled={isPending}>
-            Disconnect
+            Desconectar
           </Button>
         ) : (
           <Button size="sm" render={<Link href="/api/google-drive/authorize" />}>
-            Connect Google Drive
+            Conectar o Google Drive
           </Button>
         )}
       </div>
@@ -104,20 +105,20 @@ export function GoogleDrivePanel({
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <Input
-              placeholder="Paste a Google Drive folder link or ID"
+              placeholder="Cole o link ou o ID de uma pasta do Google Drive"
               value={folderInput}
               onChange={(e) => setFolderInput(e.target.value)}
               className="flex-1"
             />
             <Button onClick={handleListFiles} disabled={isPending || !folderInput.trim()}>
-              {isPending ? "Listing…" : "List files"}
+              {isPending ? "Listando…" : "Listar arquivos"}
             </Button>
           </div>
 
           <div className="flex flex-col gap-2 border-t pt-3">
-            <span className="text-sm font-medium">Import statements into an account</span>
+            <span className="text-sm font-medium">Importar extratos para uma conta</span>
             {manualAccounts.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Add a manual account to import into.</p>
+              <p className="text-sm text-muted-foreground">Adicione uma conta manual para receber a importação.</p>
             ) : (
               <div className="flex items-center gap-2">
                 <select
@@ -138,8 +139,8 @@ export function GoogleDrivePanel({
                 <Input
                   placeholder={
                     importAccount?.google_drive_folder_id
-                      ? "Folder linked — paste a new link to change it"
-                      : "Paste this account's Drive folder link or ID"
+                      ? "Pasta vinculada. Cole um novo link para trocar"
+                      : "Cole o link ou o ID da pasta do Drive desta conta"
                   }
                   value={importFolderInput}
                   onChange={(e) => setImportFolderInput(e.target.value)}
@@ -149,7 +150,7 @@ export function GoogleDrivePanel({
                   onClick={handleImport}
                   disabled={isPending || !importAccountId || (!importFolderInput.trim() && !importAccount?.google_drive_folder_id)}
                 >
-                  {isPending ? "Importing…" : "Import from Drive"}
+                  {isPending ? "Importando…" : "Importar do Drive"}
                 </Button>
               </div>
             )}
@@ -157,11 +158,13 @@ export function GoogleDrivePanel({
             {importResult && (
               <div className="flex flex-col gap-1 text-sm">
                 <p>
-                  {importResult.inserted} new transaction{importResult.inserted === 1 ? "" : "s"} imported,{" "}
-                  {importResult.skipped} already present.
+                  {importResult.inserted === 1
+                    ? "1 transação nova importada"
+                    : `${importResult.inserted} transações novas importadas`}
+                  , {importResult.skipped} já {importResult.skipped === 1 ? "existia" : "existiam"}.
                 </p>
                 {importResult.files.length === 0 && (
-                  <p className="text-muted-foreground">No .csv files found in that folder.</p>
+                  <p className="text-muted-foreground">Nenhum arquivo .csv encontrado nessa pasta.</p>
                 )}
                 <ul className="flex flex-col gap-1">
                   {importResult.files.map((file) => (
@@ -171,7 +174,7 @@ export function GoogleDrivePanel({
                         <span className="shrink-0 text-destructive">{file.error}</span>
                       ) : (
                         <span className="shrink-0 text-muted-foreground">
-                          {file.inserted} of {file.rows} new
+                          {file.inserted} de {file.rows} novas
                         </span>
                       )}
                     </li>
@@ -185,7 +188,7 @@ export function GoogleDrivePanel({
 
           {files &&
             (files.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No files found in that folder.</p>
+              <p className="text-sm text-muted-foreground">Nenhum arquivo encontrado nessa pasta.</p>
             ) : (
               <ul className="flex flex-col gap-1 text-sm">
                 {files.map((file) => (

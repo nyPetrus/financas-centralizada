@@ -3,9 +3,9 @@ import { TRANSACTION_TYPE_SYMBOL_ROTATION, TRANSACTION_TYPE_SYMBOLS } from "@/li
 import { cn } from "@/lib/utils";
 
 const TRANSACTION_TYPE_LABELS: Record<Category["kind"], string> = {
-  expense: "Expense",
-  income: "Income",
-  transfer: "Transfer",
+  expense: "Despesa",
+  income: "Receita",
+  transfer: "Transferência",
 };
 
 // Pickers show the type's arrow + name, like AutonomyOptionLabel.

@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Finanças Centralizada",
     short_name: "Finanças",
-    description: "Personal finance and budget tracker",
+    description: "Controle de finanças pessoais e orçamento",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

@@ -10,7 +10,7 @@ is in `pluggy-sync`; CSV import is in `statement-import`.
 
 ## Columns
 
-- **Account** (key `name`): type icon, name, then an Inactive badge. `max-w-56`
+- **Account** (key `name`): type icon, name, then an "Inativa" badge. `max-w-56`
   on the cell and `min-w-0 truncate` on the name, so only the name shrinks and
   the table never scrolls sideways. There's no separate Type column.
 - **Last update** (key `lastSync`, kept so saved preferences survive): a source
@@ -31,7 +31,7 @@ alias field.
 
 ## Toolbar
 
-- **"+" is a menu** (`AddAccountMenu`): "Manually" opens the form; "Connect"
+- **"+" is a menu** (`AddAccountMenu`): "Manualmente" opens the form; "Conectar"
   gets a Pluggy token and opens the bank connection, then syncs. There's no
   separate "Connect bank" button; don't add one. `PluggyConnect` must load with
   `ssr: false`, since it touches `window` on import.

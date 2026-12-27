@@ -40,13 +40,13 @@ export default async function Home({
       {/* Phones: this row collapses away — the title is screen-reader-only
           and the year moves into the explorer's combined month/year stepper. */}
       <div className="flex items-center justify-between max-sm:contents">
-        <h1 className="text-2xl font-semibold max-md:sr-only">Dashboard</h1>
+        <h1 className="text-2xl font-semibold max-md:sr-only">Painel</h1>
         <div className="flex items-center gap-2 max-sm:hidden">
           <Button
             variant="outline"
             size="sm"
-            aria-label={`Previous year (${year - 1})`}
-            title={`Previous year (${year - 1})`}
+            aria-label={`Ano anterior (${year - 1})`}
+            title={`Ano anterior (${year - 1})`}
             render={<Link href={`/?year=${year - 1}`} />}
           >
             &lt;
@@ -55,8 +55,8 @@ export default async function Home({
           <Button
             variant="outline"
             size="sm"
-            aria-label={`Next year (${year + 1})`}
-            title={`Next year (${year + 1})`}
+            aria-label={`Próximo ano (${year + 1})`}
+            title={`Próximo ano (${year + 1})`}
             render={<Link href={`/?year=${year + 1}`} />}
           >
             &gt;

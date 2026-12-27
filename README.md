@@ -1,7 +1,7 @@
 # Finanças Centralizada
 
 App pessoal de finanças e orçamento. Junta as transações dos bancos em um só
-lugar, organiza por categoria e classe e compara o planejado com o realizado.
+lugar, organiza por grupo e subgrupo e compara o planejado com o realizado.
 
 No ar em https://financascentralizada.vercel.app (acesso com login).
 
@@ -9,12 +9,12 @@ No ar em https://financascentralizada.vercel.app (acesso com login).
 
 | Página | Para que serve |
 | --- | --- |
-| Dashboard | Totais de cada mês do ano, por tipo, autonomia, categoria e classe |
-| Budget | Plano do ano por categoria e execução de cada mês |
-| Search | Transações, com filtros e edição em lote |
-| Groups | Categorias e classes |
-| Descriptions | Regras que categorizam transações pela descrição |
-| Accounts | Contas, sincronização com o banco e importação de extratos |
+| Painel | Totais de cada mês do ano, por tipo, autonomia, grupo e subgrupo |
+| Orçamento | Plano do ano por grupo e execução de cada mês |
+| Busca | Transações, com filtros e edição em lote |
+| Grupos | Grupos e subgrupos |
+| Descrições | Regras que classificam transações pela descrição |
+| Contas | Contas, sincronização com o banco e importação de extratos |
 
 ## Como é feito
 

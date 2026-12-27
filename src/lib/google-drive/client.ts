@@ -64,7 +64,7 @@ export async function exchangeGoogleAuthCode(code: string, redirectUri: string):
   });
 
   if (!response.ok) {
-    throw new Error(`Google token exchange failed: ${await response.text()}`);
+    throw new Error(`Falha ao obter o acesso do Google: ${await response.text()}`);
   }
 
   return response.json();
@@ -83,7 +83,7 @@ export async function refreshGoogleAccessToken(refreshToken: string): Promise<To
   });
 
   if (!response.ok) {
-    throw new Error(`Google token refresh failed: ${await response.text()}`);
+    throw new Error(`Falha ao renovar o acesso do Google: ${await response.text()}`);
   }
 
   return response.json();
@@ -139,7 +139,7 @@ export async function listDriveFilesInFolder(accessToken: string, folderId: stri
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to list Drive folder: ${await response.text()}`);
+      throw new Error(`Falha ao listar a pasta do Drive: ${await response.text()}`);
     }
 
     const data = (await response.json()) as { files?: DriveFile[]; nextPageToken?: string };
@@ -157,7 +157,7 @@ export async function downloadDriveFileText(accessToken: string, fileId: string)
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to download Drive file: ${await response.text()}`);
+    throw new Error(`Falha ao baixar o arquivo do Drive: ${await response.text()}`);
   }
 
   return response.text();

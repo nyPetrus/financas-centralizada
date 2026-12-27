@@ -8,7 +8,7 @@ export async function saveBudgetYear(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const year = Number(formData.get("year"));
   if (!Number.isFinite(year)) return;

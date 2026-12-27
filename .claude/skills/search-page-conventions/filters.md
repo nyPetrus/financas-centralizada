@@ -18,7 +18,7 @@
 - **Checkbox filters** (the first four) match any checked value. An empty list
   means no filter. They have no is/is-not operator; the checkboxes replaced it
   at the user's request.
-- **"Uncategorized" and "Unclassed"** mean the column is null. `.in()` never
+- **"Sem grupo" and "Sem subgrupo"** mean the column is null. `.in()` never
   matches null, so mixing one with real ids uses `.or()`. Several `.or()` calls
   on one query combine with AND.
 - **Autonomy is filtered in code after the query**, because it's the

@@ -17,10 +17,10 @@ const AUTONOMY_ORDER: Autonomy[] = ["low", "high"];
 export type ClassificationLevel = "type" | "autonomy" | "category" | "class";
 
 export const CLASSIFICATION_LEVEL_LABELS: Record<ClassificationLevel, string> = {
-  type: "Type",
-  autonomy: "Autonomy",
-  category: "Category",
-  class: "Class",
+  type: "Tipo",
+  autonomy: "Autonomia",
+  category: "Grupo",
+  class: "Subgrupo",
 };
 
 export const DEFAULT_CLASSIFICATION_LEVELS: ClassificationLevel[] = ["type", "autonomy", "category", "class"];
@@ -63,9 +63,9 @@ export type MonthlySelection = {
 };
 
 export const TYPE_LABELS: Record<Category["kind"], string> = {
-  income: "Income",
-  expense: "Expenses",
-  transfer: "Transfers",
+  income: "Receitas",
+  expense: "Despesas",
+  transfer: "Transferências",
 };
 
 const TYPE_ORDER: (Category["kind"] | "uncategorized")[] = ["income", "expense", "transfer", "uncategorized"];
@@ -117,7 +117,7 @@ function bucketBy(level: ClassificationLevel, transactions: Transaction[], categ
         selection = { kind: category.kind };
       } else {
         id = "uncategorized";
-        label = "Uncategorized";
+        label = "Sem grupo";
         selection = { kind: "uncategorized" };
       }
     } else if (level === "autonomy") {

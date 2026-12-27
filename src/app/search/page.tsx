@@ -184,7 +184,7 @@ export default async function SearchPage({
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
-      <h1 className="text-2xl font-semibold max-md:sr-only">Search</h1>
+      <h1 className="text-2xl font-semibold max-md:sr-only">Busca</h1>
 
       <SearchFilterBar accounts={allAccounts} categories={allCategories} classes={allClasses} filters={filters} />
 
@@ -192,7 +192,7 @@ export default async function SearchPage({
         <>
           <div className="flex items-center gap-2 rounded-md border px-4 py-3 text-sm">
             <span className="font-medium">
-              {sortedResults.length === 1 ? "1 transaction" : `${sortedResults.length} transactions`}
+              {sortedResults.length === 1 ? "1 transação" : `${sortedResults.length} transações`}
             </span>
             <span className="text-muted-foreground">·</span>
             <span className="text-muted-foreground">Total:</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { CATEGORY_ICON_MAP, CATEGORY_ICONS } from "@/lib/category-icons";
+import { CATEGORY_ICON_LABELS, CATEGORY_ICON_MAP, CATEGORY_ICONS } from "@/lib/category-icons";
 import { cn } from "@/lib/utils";
 
 export function IconSwatchPicker({
@@ -24,8 +24,8 @@ export function IconSwatchPicker({
             key={icon}
             type="button"
             onClick={() => onChange(icon)}
-            aria-label={icon.replaceAll("-", " ")}
-            title={icon.replaceAll("-", " ")}
+            aria-label={CATEGORY_ICON_LABELS[icon] ?? icon}
+            title={CATEGORY_ICON_LABELS[icon] ?? icon}
             aria-pressed={value === icon}
             className={cn(
               "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors",

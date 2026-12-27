@@ -22,6 +22,7 @@ import { IconSwatchPicker } from "@/components/icon-swatch-picker";
 import { CATEGORY_ICONS } from "@/lib/category-icons";
 import { addCategory } from "./actions";
 import { TransactionTypeOptionLabel } from "@/components/transaction-type-option-label";
+import { errorMessage } from "@/lib/error-message";
 
 // Opened from the Categories & Classes page's "+" menu, which owns `open`.
 export function AddCategoryDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -41,7 +42,7 @@ export function AddCategoryDialog({ open, onOpenChange }: { open: boolean; onOpe
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New category</DialogTitle>
+          <DialogTitle>Novo grupo</DialogTitle>
         </DialogHeader>
         <form
           id="add-category-form"
@@ -50,17 +51,17 @@ export function AddCategoryDialog({ open, onOpenChange }: { open: boolean; onOpe
               await addCategory(formData);
               onOpenChange(false);
             } catch (err) {
-              setError(err instanceof Error ? err.message : "Failed to create category.");
+              setError(errorMessage(err, "Não foi possível criar o grupo."));
             }
           }}
           className="flex flex-col gap-4"
         >
           <div className="flex flex-col gap-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">Nome</Label>
             <Input id="name" name="name" required autoFocus />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="kind">Type</Label>
+            <Label htmlFor="kind">Tipo</Label>
             <Select name="kind" defaultValue="expense">
               <SelectTrigger id="kind">
                 <SelectValue />
@@ -73,13 +74,13 @@ export function AddCategoryDialog({ open, onOpenChange }: { open: boolean; onOpe
             </Select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label>Icon</Label>
+            <Label>Ícone</Label>
             <IconSwatchPicker name="icon" value={icon} onChange={setIcon} />
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="submit" form="add-category-form">
-              Create
+              Criar
             </Button>
           </DialogFooter>
         </form>

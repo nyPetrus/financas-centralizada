@@ -47,7 +47,7 @@ export function SearchTable({
       onSortChange={(key, dir) => router.push(sortHref(key, dir))}
       columnsStorageKey="search-table"
       showYear
-      emptyMessage="No transactions match these filters."
+      emptyMessage="Nenhuma transação corresponde a esses filtros."
       toolbarExtra={<SyncButton />}
     />
   );
