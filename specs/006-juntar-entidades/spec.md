@@ -1,6 +1,6 @@
 # 006: Juntar entidades
 
-- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado no mesmo dia
+- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado no mesmo dia; no ar desde 27/12/2026
 - **Pedido por:** Nayme, em 27/12/2026
 - **Continua:** [005, regras que geram a entidade](../005-regras-de-entidade/spec.md)
 
@@ -73,20 +73,20 @@ transação.
 
 ## Critérios de pronto
 
-- [ ] Juntar três entidades deixa uma só, com a soma das transações das três.
-- [ ] Uma transação nova com o nome de qualquer uma das três entra na que ficou, e
+- [x] Juntar três entidades deixa uma só, com a soma das transações das três.
+- [x] Uma transação nova com o nome de qualquer uma das três entra na que ficou, e
       "Aplicar regras" não cria nenhuma delas de novo.
-- [ ] Uma transação nova com um texto de qualquer uma das três também entra nela.
-- [ ] Isso vale também para uma entidade que tinha sido renomeada.
-- [ ] Depois de remover um nome herdado, uma transação nova com ele não entra mais na
+- [x] Uma transação nova com um texto de qualquer uma das três também entra nela.
+- [x] Isso vale também para uma entidade que tinha sido renomeada.
+- [x] Depois de remover um nome herdado, uma transação nova com ele não entra mais na
       entidade.
-- [ ] Juntar entidades que já foram juntadas antes mantém todos os nomes e textos.
-- [ ] O grupo, o subgrupo e a autonomia de todas as transações são iguais antes e
+- [x] Juntar entidades que já foram juntadas antes mantém todos os nomes e textos.
+- [x] O grupo, o subgrupo e a autonomia de todas as transações são iguais antes e
       depois de juntar, e os totais por mês e por grupo também.
-- [ ] A janela mostra quantas transações estão sem grupo quando há um grupo padrão.
-- [ ] Um nome que já é de outra entidade é recusado com um aviso.
-- [ ] Uma falha no meio não deixa nada pela metade.
-- [ ] A janela funciona no computador e no celular.
-- [ ] Há testes para os nomes e textos herdados.
-- [ ] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no
+- [x] A janela mostra quantas transações estão sem grupo quando há um grupo padrão.
+- [x] Um nome que já é de outra entidade é recusado com um aviso.
+- [x] Uma falha no meio não deixa nada pela metade.
+- [x] A janela funciona no computador e no celular.
+- [x] Há testes para os nomes e textos herdados.
+- [x] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no
       repositório.
