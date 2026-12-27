@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllTransactionsInRange } from "@/lib/supabase/fetch-all-transactions";
 import { fetchClasses } from "@/lib/supabase/fetch-classes";
+import { fetchEntities } from "@/lib/supabase/fetch-entities";
 import type { Account, Category } from "@/lib/supabase/types";
 import { Button } from "@/components/ui/button";
 import { DashboardExplorer } from "./dashboard-explorer";
@@ -21,11 +22,13 @@ export default async function Home({
     { data: accounts, error: accError },
     { data: categories, error: catError },
     allClasses,
+    entities,
     yearTransactions,
   ] = await Promise.all([
     supabase.from("accounts").select("*"),
     supabase.from("categories").select("*"),
     fetchClasses(supabase),
+    fetchEntities(supabase),
     fetchAllTransactionsInRange(supabase, `${year}-01-01`, `${year + 1}-01-01`),
   ]);
 
@@ -70,6 +73,7 @@ export default async function Home({
         accounts={allAccounts}
         categories={allCategories}
         classes={allClasses}
+        entities={entities}
       />
     </div>
   );

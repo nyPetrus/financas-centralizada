@@ -1,6 +1,6 @@
 ---
 name: transaction-description-rules
-description: Use when code inserts or edits a transaction's description, or when touching description rules and automatic categorization (src/app/descriptions/, mapped_descriptions) — the lowercase rule, how rules match, "Aplicar regras", "Criar regra", "Salvar e criar regra" and "Classificar pendentes".
+description: Use when code inserts or edits a transaction's description, or when touching entities (src/app/entities/), description rules (src/app/descriptions/) or automatic classification — how texts match, what is filled in and when, "Aplicar regras", "Criar regra", "Criar entidade". For entities, also read entities.md.
 ---
 
 # Transaction description rules
@@ -9,27 +9,34 @@ description: Use when code inserts or edits a transaction's description, or when
   edit, Pluggy sync and the CSV parsers all do it; any new path that writes a
   description must too.
 
-## Automatic categorization
+## Automatic classification
 
-A rule (`mapped_descriptions`) gives a category and class to descriptions that
-match its text. The UI calls it "regra"; the code also says "mapping".
+Two sources fill in a transaction: an **entity** (`entities`, see
+[entities.md](entities.md)) and a **description rule** (`mapped_descriptions`),
+which gives a category and class to descriptions that match its text. The UI
+calls it "regra"; the code also says "mapping".
 
-- **`syncMappedDescriptions()` (`descriptions/actions.ts`) is the only bulk
-  categorization, and it touches only transactions with no category.** The user
+- **`classifyTransactions()` (`lib/classify-transactions.ts`) is the only
+  automatic classification**, free of the database and covered by `npm test`.
+  `classifyPendingTransactions()` (`lib/supabase/classify-pending.ts`) reads the
+  data in pages and saves the result.
+- **It only fills in what's empty; what is filled in never changes.** The user
   had the version that overrode existing categories removed; don't bring it back
-  without a new request.
-- **Matching** (`applyMappingSet`): `equal_to` beats `starts_with`, which beats
-  `contains`. Within one, the longest text wins. Case is ignored. Each
-  transaction gets at most one rule.
-- The query isn't paged, which holds only while there are fewer than 1000
-  uncategorized transactions. A version that reads all transactions must use
-  `.range()` (see `PITFALLS.md`).
-- It runs from: "Aplicar regras" (Search and Descriptions), "Criar regra" in "⋮",
-  "Criar e classificar pendentes" (new rule) and "Classificar pendentes" (edited rule).
+  without a new request. An emptied field counts as empty, so it can be filled
+  in again.
+- **Order**: the entity's default category and class; without one, the
+  description rules.
+- **Matching**, for entity texts and rules: `equal_to` beats `starts_with`, which
+  beats `contains`. Within one, the longest text wins. Case is ignored.
+- It runs at the end of bank sync and CSV import (`classifyAfterLoad`, where a
+  failure is only logged) and from: "Aplicar regras" (Search, Descriptions and
+  Entities), "Criar regra" in "⋮", "Criar e classificar pendentes" (new rule or
+  entity), "Classificar pendentes" (edited rule) and "Salvar e classificar
+  pendentes" (edited entity).
 - "Criar" and "Salvar" alone only store the rule and change no transaction.
 - **"Criar regra"** (`syncDescriptionsFromTransactions`) saves the row's exact
   description as an `equal_to` rule, replacing any rule for the same
-  description, then runs the categorization.
+  description, then runs the classification.
 
 ## Rule dialogs
 

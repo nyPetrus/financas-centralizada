@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2Icon, SearchIcon, XIcon } from "lucide-react";
-import type { Account, Category, Class } from "@/lib/supabase/types";
+import type { Account, Category, Class, Entity } from "@/lib/supabase/types";
 import { AccountTypeIcon } from "@/components/account-type-icon";
 import { CategoryIcon } from "@/components/category-icon";
 import { AUTONOMY_ICONS, AUTONOMY_LABELS } from "@/lib/classification";
@@ -16,6 +16,7 @@ import {
   AUTONOMY_VALUES,
   hasAnyFilter,
   isAutonomyValue,
+  NO_ENTITY_VALUE,
   UNCATEGORIZED_VALUE,
   UNCLASSED_VALUE,
   type AmountOp,
@@ -24,12 +25,13 @@ import {
 } from "./filters";
 import { CheckboxEditor, DateEditor, OperatorEditor, type Option } from "./filter-editors";
 
-type Field = "account" | "category" | "class" | "autonomy" | "description" | "date" | "amount";
-type CheckboxField = "account" | "category" | "class" | "autonomy";
+type Field = "account" | "entity" | "category" | "class" | "autonomy" | "description" | "date" | "amount";
+type CheckboxField = "account" | "entity" | "category" | "class" | "autonomy";
 
 // Also the chip order in the bar.
 const FIELDS: { field: Field; label: string }[] = [
   { field: "account", label: "Conta" },
+  { field: "entity", label: "Entidade" },
   { field: "category", label: "Grupo" },
   { field: "class", label: "Subgrupo" },
   { field: "autonomy", label: "Autonomia" },
@@ -38,7 +40,7 @@ const FIELDS: { field: Field; label: string }[] = [
   { field: "amount", label: "Valor" },
 ];
 const FIELD_LABELS = Object.fromEntries(FIELDS.map((f) => [f.field, f.label])) as Record<Field, string>;
-const CHECKBOX_FIELDS: CheckboxField[] = ["account", "category", "class", "autonomy"];
+const CHECKBOX_FIELDS: CheckboxField[] = ["account", "entity", "category", "class", "autonomy"];
 
 const DESCRIPTION_OPS: { value: DescriptionOp; label: string; chip: string }[] = [
   { value: "contains", label: "Contém", chip: "contém" },
@@ -69,6 +71,7 @@ type Suggestion =
 
 function checkboxValues(filters: ParsedFilters, field: CheckboxField): string[] {
   if (field === "account") return filters.accounts;
+  if (field === "entity") return filters.entities;
   if (field === "category") return filters.categories;
   if (field === "class") return filters.classes;
   return filters.autonomies;
@@ -76,6 +79,7 @@ function checkboxValues(filters: ParsedFilters, field: CheckboxField): string[] 
 
 function withCheckboxValues(filters: ParsedFilters, field: CheckboxField, values: string[]): ParsedFilters {
   if (field === "account") return { ...filters, accounts: values };
+  if (field === "entity") return { ...filters, entities: values };
   if (field === "category") return { ...filters, categories: values };
   if (field === "class") return { ...filters, classes: values };
   return { ...filters, autonomies: values.filter(isAutonomyValue) };
@@ -99,7 +103,7 @@ function isActive(filters: ParsedFilters, field: Field): boolean {
  * Supabase-style single-line filter bar: each applied filter is a chip
  * inside one box, and a text input at the end adds more. Typing either
  * narrows the field list or offers ready-made filters (Description contains
- * "…", Amount = …, or a matching account/category/class name); Enter picks
+ * "…", Amount = …, or a matching account/entity/category/class name); Enter picks
  * the highlighted one. Every finished edit applies immediately by pushing
  * the URL — there's no separate Apply/Clear for the whole bar.
  */
@@ -107,11 +111,13 @@ export function SearchFilterBar({
   accounts,
   categories,
   classes,
+  entities,
   filters: urlFilters,
 }: {
   accounts: Account[];
   categories: Category[];
   classes: Class[];
+  entities: Entity[];
   filters: ParsedFilters;
 }) {
   const router = useRouter();
@@ -137,6 +143,10 @@ export function SearchFilterBar({
   const optionsByField = useMemo<Record<CheckboxField, Option[]>>(
     () => ({
       account: accounts.map((account) => ({ value: account.id, label: account.name, accountType: account.type })),
+      entity: [
+        { value: NO_ENTITY_VALUE, label: "Sem entidade" },
+        ...entities.map((entity) => ({ value: entity.id, label: entity.name })),
+      ],
       category: [
         { value: UNCATEGORIZED_VALUE, label: "Sem grupo" },
         ...categories.map((category) => ({ value: category.id, label: category.name, icon: category.icon })),
@@ -151,7 +161,7 @@ export function SearchFilterBar({
         symbol: AUTONOMY_ICONS[value],
       })),
     }),
-    [accounts, categories, classes],
+    [accounts, categories, classes, entities],
   );
 
   // Close on any press outside the bar + panel. The panel renders inline
@@ -485,7 +495,7 @@ export function SearchFilterBar({
             setEditing(null);
           }}
           onKeyDown={onInputKeyDown}
-          placeholder={activeFields.length > 0 ? undefined : "Filtre por conta, grupo, descrição… ou só digite"}
+          placeholder={activeFields.length > 0 ? undefined : "Filtre por conta, entidade, grupo, descrição… ou só digite"}
           aria-label="Adicionar filtro"
           aria-expanded={open}
           role="combobox"

@@ -59,7 +59,9 @@ reports 0 for all). A transaction missing from Pluggy skews every earlier day.
   That's why accounts use separate update and insert, not an upsert.
 - It does overwrite the account's source, type, balance and `updated_at` (see
   `accounts-page`).
-- Transactions keep `category_id`, `class_id`, `autonomy` and `is_hidden`, but
+- Transactions keep `entity_id`, `category_id`, `class_id`, `autonomy` and `is_hidden`, but
   their date, description, amount and account are rewritten, so a manual edit to
   those on a synced row is lost at the next sync.
+- At the end, `classifyAfterLoad` fills in empty entities and categories (see
+  `transaction-description-rules`).
 - Descriptions are stored lowercase (see `transaction-description-rules`).

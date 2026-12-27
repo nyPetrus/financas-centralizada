@@ -35,10 +35,6 @@ item when it's done.
 
 - [ ] Budget's monthly variance is wrong for expenses (see
       `budget-conventions`). Changes the app's numbers, so it needs a spec.
-- [ ] Search's paged query has no `.order()`, so past 1000 results pages can
-      repeat or skip rows (`runSearch` in `src/app/search/page.tsx`).
-- [ ] "Apply rules" reads at most 1000 uncategorized transactions per run
-      (`syncMappedDescriptions` in `src/app/descriptions/actions.ts`).
 - [ ] Most server actions throw their error text, which production hides, so the
       user sees only a general message such as "Não foi possível sincronizar."
       Return `{ error }` instead, as CSV import does.

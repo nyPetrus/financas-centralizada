@@ -6,13 +6,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { CardListHeader } from "@/components/card-list-header";
 import { AccountTypeIcon } from "@/components/account-type-icon";
 import { CategoryIcon } from "@/components/category-icon";
-import type { Account, Category, Class, Transaction } from "@/lib/supabase/types";
+import type { Account, Category, Class, Entity, Transaction } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
 
 /**
  * Phone layout for the transaction tables (Search and the Dashboard's
  * embedded table): one two-line card per transaction — left, description
- * over date · account (type icon + name); right, amount over category
+ * over date · entity · account (type icon + name); right, amount over category
  * icon (or an orange "Uncategorized") · class icon. Tapping a card
  * opens it (the caller's edit dialog); the checkbox selects it for the
  * toolbar's "⋮". Sorting goes through CardListHeader.
@@ -22,6 +22,7 @@ export function TransactionCardList<K extends string>({
   accountsById,
   categoriesById,
   classesById,
+  entitiesById,
   formatDate,
   renderAmount,
   selected,
@@ -40,6 +41,7 @@ export function TransactionCardList<K extends string>({
   accountsById: Map<string, Account>;
   categoriesById: Map<string, Category>;
   classesById: Map<string, Class>;
+  entitiesById: Map<string, Entity>;
   formatDate: (iso: string) => string;
   renderAmount: (transaction: Transaction) => ReactNode;
   selected: Set<string>;
@@ -71,6 +73,7 @@ export function TransactionCardList<K extends string>({
           const account = accountsById.get(transaction.account_id);
           const category = transaction.category_id ? categoriesById.get(transaction.category_id) : undefined;
           const transactionClass = transaction.class_id ? classesById.get(transaction.class_id) : undefined;
+          const entity = transaction.entity_id ? entitiesById.get(transaction.entity_id) : undefined;
           return (
             <li
               key={transaction.id}
@@ -97,6 +100,7 @@ export function TransactionCardList<K extends string>({
                   <span className="truncate font-medium">{transaction.description}</span>
                   <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
                     <span className="shrink-0">{formatDate(transaction.date)}</span>
+                    {entity && <span className="min-w-0 truncate">{entity.name}</span>}
                     {account && (
                       <span className="flex min-w-0 items-center gap-1">
                         <AccountTypeIcon type={account.type} className="size-3 shrink-0" />

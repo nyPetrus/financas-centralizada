@@ -1,14 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { fetchClasses } from "@/lib/supabase/fetch-classes";
+import { CHECK_TYPE_LABELS } from "@/lib/check-types";
 import type { Category, MappedDescription } from "@/lib/supabase/types";
 import { DescriptionsTable } from "./descriptions-table";
 import { isSortKey, type SortKey } from "./sort";
-
-const checkTypeLabels: Record<MappedDescription["check_type"], string> = {
-  equal_to: "Igual a",
-  starts_with: "Começa com",
-  contains: "Contém",
-};
 
 export default async function DescriptionsPage({
   searchParams,
@@ -47,7 +42,7 @@ export default async function DescriptionsPage({
         cmp = a.description.localeCompare(b.description);
         break;
       case "check_type":
-        cmp = checkTypeLabels[a.check_type].localeCompare(checkTypeLabels[b.check_type]);
+        cmp = CHECK_TYPE_LABELS[a.check_type].localeCompare(CHECK_TYPE_LABELS[b.check_type]);
         break;
       case "category": {
         const aName = categoriesById.get(a.category_id)?.name ?? "";

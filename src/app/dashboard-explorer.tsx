@@ -33,7 +33,7 @@ import { useColumnPreferences } from "@/hooks/use-column-preferences";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { AUTONOMY_LABELS } from "@/lib/classification";
 import { TRANSACTION_TYPE_SYMBOL_ROTATION, TRANSACTION_TYPE_SYMBOLS } from "@/lib/transaction-type";
-import type { Account, Category, Class, Transaction } from "@/lib/supabase/types";
+import type { Account, Category, Class, Entity, Transaction } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
 
 const LEVEL_COLUMNS = DEFAULT_CLASSIFICATION_LEVELS.map((key) => ({ key, label: CLASSIFICATION_LEVEL_LABELS[key] }));
@@ -120,12 +120,14 @@ export function DashboardExplorer({
   accounts,
   categories,
   classes,
+  entities,
 }: {
   year: number;
   transactions: Transaction[];
   accounts: Account[];
   categories: Category[];
   classes: Class[];
+  entities: Entity[];
 }) {
   const [selection, setSelection] = useState<MonthlySelection | undefined>(undefined);
   const isMobile = useIsMobile();
@@ -229,6 +231,7 @@ export function DashboardExplorer({
       accounts={accounts}
       categories={categories}
       classes={classes}
+      entities={entities}
     />
   );
 

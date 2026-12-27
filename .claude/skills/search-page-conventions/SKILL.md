@@ -5,8 +5,8 @@ description: Use when touching the Search page (src/app/search/) — the filter 
 
 # Search page conventions
 
-`/search` is the app's transactions page: seven optional filters (Account,
-Category, Class, Autonomy, Description, Date, Amount), combined with AND, over
+`/search` is the app's transactions page: eight optional filters (Account,
+Entity, Category, Class, Autonomy, Description, Date, Amount), combined with AND, over
 all history. `/transactions` only redirects here, turning `?month=` into a date
 filter.
 
@@ -21,8 +21,8 @@ filter.
   the hint text for this state removed.
 - **Results page through `.range()`** (see `PITFALLS.md`). `buildQuery()` runs
   again for each page, because a Supabase query builder can be executed only
-  once. The query has no `.order()` today, so page boundaries aren't guaranteed
-  past 1000 results.
+  once. Pages are ordered by `id`; the displayed order comes from
+  `sortTransactions`.
 
 ## State
 
@@ -61,17 +61,17 @@ re-filtered in the browser. Sorting and filtering each keep the other's params.
 - **Table**: the shared `TransactionsTable` (`src/components/`), also used by
   the Dashboard, so changes there affect both. `search-table.tsx` adds only URL
   sorting, dates with the year, the "Aplicar regras" button and the empty message.
-- **Phone cards** (`TransactionCardList`, shared too): description over date and
-  account on the left; amount over category and class icons on the right.
+- **Phone cards** (`TransactionCardList`, shared too): description over date,
+  entity and account on the left; amount over category and class icons on the right.
 
 ## Batch edit
 
 With several rows selected, Edit opens `BulkEditDialog` →
 `bulkUpdateClassification` (`transactions/actions.ts`).
 
-- Category, Class and Autonomy each start at **"Sem alteração", which is different
+- Entity, Category, Class and Autonomy each start at **"Sem alteração", which is different
   from clearing**. Only fields present in `updates` are written; clearing
-  ("Sem grupo", "Sem subgrupo", "Padrão do subgrupo") sends `null`.
+  ("Sem entidade", "Sem grupo", "Sem subgrupo", "Padrão do subgrupo") sends `null`.
 - Picking a category limits Class to its classes and drops one that no longer
   fits.
 - Success clears the selection.
