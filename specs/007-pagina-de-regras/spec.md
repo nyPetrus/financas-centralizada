@@ -1,0 +1,182 @@
+# 007: Página única de regras
+
+- **Situação:** aguardando aprovação de Nayme
+- **Pedido por:** Nayme, em 27/12/2026
+- **Continua:** [004](../004-entidade-grupo-classe/spec.md), [005](../005-regras-de-entidade/spec.md) e
+  [006](../006-juntar-entidades/spec.md)
+
+## Objetivo
+
+Ter **um lugar só** para dizer ao app como preencher as transações. Cada regra
+tem a forma "**se** isto, **então** aquilo", com um campo ou vários combinados:
+
+> **Se** a descrição contém "x" **e** a conta é y,
+> **então** a entidade é z, o grupo é a e o subgrupo é b.
+
+## Situação atual
+
+Hoje três lugares mudam as transações, e por isso é difícil saber onde cadastrar:
+
+| Lugar | O que faz |
+| --- | --- |
+| Entidades | Textos que levam à entidade, e grupo, subgrupo e autonomia padrão dela |
+| Entidades, botão Regras | "O nome vem depois de" e "Não gerar entidade" |
+| Descrições | Textos que levam ao grupo e ao subgrupo |
+
+A maioria das regras de Descrições repete o mesmo texto e o mesmo grupo de uma
+entidade já cadastrada. Nenhum dos três combina campos.
+
+## Regras
+
+### A página
+
+1. O menu passa a ter **Regras** no lugar de Entidades e Descrições. Os endereços
+   antigos levam para ela.
+2. Ela tem duas abas:
+   - **Regras**: a única que diz como preencher transações;
+   - **Entidades**: só a lista de nomes, para renomear, juntar, desativar e excluir.
+     Os textos e o grupo padrão saem daqui e viram regras.
+3. A aba Regras mostra cada regra em uma linha, com as colunas **Se** e **Então**.
+   Tem uma busca e um filtro por campo, porque são centenas.
+
+### A parte "Se"
+
+Uma regra tem uma ou mais condições, e **todas** precisam valer:
+
+| Campo | Como compara |
+| --- | --- |
+| Descrição | Igual a, começa com ou contém. Aceita vários textos, e basta um deles servir |
+| Entidade | É uma das escolhidas |
+| Conta | É uma das escolhidas |
+| Valor | Igual a, maior que, menor que ou entre. Compara sem o sinal, e a regra pode valer só para entradas ou só para saídas |
+| Grupo | É um dos escolhidos |
+| Subgrupo | É um dos escolhidos |
+
+1. Maiúsculas, minúsculas e acentos não fazem diferença nos textos.
+2. Uma condição de entidade, grupo ou subgrupo vale também para o que outra regra
+   acabou de preencher. Assim, uma regra pode dar a entidade e outra, a partir
+   dela, o grupo.
+
+### A parte "Então"
+
+1. Uma regra preenche um ou mais destes campos: **entidade, grupo, subgrupo e
+   autonomia**.
+2. Descrição, conta e valor só aparecem no "Se". Eles vêm do banco, e trocá-los
+   mudaria saldos e a identificação de repetidas.
+3. Para a entidade, há três opções:
+   - uma entidade da lista, ou uma nova, criada ali mesmo;
+   - **o nome que vem depois do texto**, que é a regra que cria entidades (spec 005).
+     Exige a condição "descrição começa com";
+   - **não gerar entidade**, que impede a opção anterior (spec 005).
+4. O subgrupo precisa pertencer ao grupo dado pela regra ou, se ela não der um, ao
+   grupo que está no "Se".
+
+### Campos já preenchidos
+
+1. Uma regra **só preenche campos vazios**. O que já está preenchido, à mão ou por
+   outra regra, não muda. É como funciona hoje.
+2. Quando a regra dá grupo, o grupo, o subgrupo e a autonomia dela entram juntos, e só
+   se o grupo estiver vazio. A autonomia já preenchida continua como está.
+3. Uma regra que dá só o subgrupo ou só a autonomia preenche esse campo, se vazio.
+
+### Quando duas regras servem
+
+O app decide **campo por campo**, nesta ordem:
+
+1. Vale a regra com **mais condições**. "Descrição x e conta y" vence "descrição x".
+2. Com o mesmo número, vale a condição mais específica: descrição, depois entidade,
+   valor, subgrupo, grupo e, por último, conta.
+3. Entre descrições, "igual a" vence "começa com", que vence "contém". Depois, vale
+   o texto mais longo.
+4. Se ainda empatar, vale a regra mais antiga.
+
+Para a entidade, uma escolhida na lista vence "não gerar entidade", que vence "o nome
+que vem depois", qualquer que seja o número de condições. É a ordem da spec 005.
+
+**Uma coisa muda:** hoje o grupo padrão da entidade vence a regra de descrição. Passa a
+ser o contrário, porque o texto diz mais que a entidade. A entidade ifood, por
+exemplo, poderá ter um grupo, e "farmácia" na descrição ainda levará a Saúde.
+
+O app não deixa salvar duas regras com as mesmas condições.
+
+### Criar uma regra
+
+1. A janela é a mesma em todo lugar: na página, e em "Criar regra" no menu "⋮" de uma
+   transação. "Criar entidade" sai desse menu, porque agora é uma regra.
+2. A partir de uma transação, ela já vem com a descrição, a entidade, o grupo, o
+   subgrupo e a autonomia dela. Nayme ajusta antes de salvar.
+3. Uma **prévia** mostra quantas transações a regra encontra, quantas ela vai preencher
+   e quantas ficam como estão, por já estarem preenchidas ou porque outra regra vence.
+4. "Criar" só guarda a regra. "Criar e classificar pendentes" também a aplica. É como
+   funciona hoje.
+
+### O que continua igual
+
+- Estornos, devoluções, créditos e impostos seguem a transação original, acima de
+  qualquer regra (specs 004 e 005).
+- As regras rodam no fim da sincronização e da importação e em "Aplicar regras".
+- Escolher uma entidade em um formulário preenche o grupo vazio, agora pela regra
+  "Se a entidade é".
+- Uma entidade renomeada ou juntada continua sendo reconhecida pelos nomes antigos.
+- Entidade inativa não é preenchida nem criada de novo.
+
+### Entidades, grupos e contas usados em regras
+
+1. Juntar entidades passa as regras de todas para a que fica. O grupo escolhido na
+   janela vira a regra "Se a entidade é" dela, no lugar das anteriores.
+2. Excluir uma entidade sem transações exclui também as regras dela. O app avisa quantas
+   são.
+3. Grupo ou subgrupo usado em regra não pode ser excluído, só desativado.
+
+### Mudança do que já existe
+
+1. Tudo o que está cadastrado vira regra, sem Nayme precisar digitar nada:
+
+| Hoje | Vira |
+| --- | --- |
+| Textos de uma entidade | Se a descrição é um desses textos, então a entidade |
+| Grupo, subgrupo e autonomia padrão | Se a entidade é essa, então grupo, subgrupo e autonomia |
+| Regra de Descrições | Se a descrição é o texto, então grupo e subgrupo |
+| "O nome vem depois de" e "Não gerar entidade" | A mesma regra, com a opção correspondente |
+
+2. Uma regra de Descrições que repete o que a entidade já faz não é copiada.
+3. Poucas regras de Descrições dão um grupo diferente do padrão da entidade e hoje
+   perdem para ele. Nayme recebe a lista e decide quais ficam. Sem resposta, vale o
+   resultado de hoje.
+4. **Nenhuma transação muda** com a troca.
+5. Os cadastros antigos ficam guardados até Nayme conferir.
+
+## Efeito nos números
+
+Nenhum total muda com a troca. Depois dela, os totais só mudam quando uma regra
+preenche o grupo de uma transação que estava sem.
+
+## Fora do escopo
+
+- Regra que troca campos já preenchidos. Para isso existe a edição em lote da Busca.
+- Condição "ou" entre campos diferentes: são duas regras.
+- Condição por data.
+- Ordenar as regras à mão.
+- Regra que muda descrição, conta ou valor.
+
+## Critérios de pronto
+
+- [ ] O menu tem Regras no lugar de Entidades e Descrições, e os endereços antigos
+      levam para ela.
+- [ ] Dá para criar uma regra com cada um dos seis campos e com vários combinados.
+- [ ] A regra "descrição x e conta y" preenche entidade, grupo e subgrupo nas
+      transações dessa conta e não mexe nas de outra.
+- [ ] Uma regra dá a entidade e outra, a partir dela, o grupo, na mesma aplicação.
+- [ ] Quando duas regras servem, vale a ordem desta spec.
+- [ ] Nenhuma regra muda um campo já preenchido.
+- [ ] A prévia mostra os mesmos números que a aplicação faz.
+- [ ] Com todas as transações sem classificação, em uma simulação, as regras
+      convertidas dão o mesmo resultado que os cadastros de hoje. As diferenças, se
+      houver, estão na lista que Nayme conferiu.
+- [ ] Os totais por mês e por grupo são iguais antes e depois da troca.
+- [ ] Criar entidades pelo nome, juntar, renomear e desativar continuam funcionando.
+- [ ] Estornos e impostos continuam seguindo a original.
+- [ ] A página e a janela funcionam no computador e no celular.
+- [ ] Há testes para as condições, a ordem entre regras e a conversão.
+- [ ] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no
+      repositório.
