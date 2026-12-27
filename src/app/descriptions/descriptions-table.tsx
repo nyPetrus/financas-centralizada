@@ -47,13 +47,8 @@ import {
 import { AddMappingDialog } from "./add-mapping-dialog";
 import { SyncButton } from "./sync-button";
 import { type SortKey } from "./sort";
+import { CHECK_TYPE_LABELS } from "@/lib/check-types";
 import { errorMessage } from "@/lib/error-message";
-
-const checkTypeLabels: Record<MappedDescription["check_type"], string> = {
-  equal_to: "Igual a",
-  starts_with: "Começa com",
-  contains: "Contém",
-};
 
 const COLUMNS: {
   key: SortKey;
@@ -126,7 +121,7 @@ export function DescriptionsTable({
       case "description":
         return <span title={mapping.description}>{mapping.description}</span>;
       case "check_type":
-        return <Badge variant="secondary">{checkTypeLabels[mapping.check_type]}</Badge>;
+        return <Badge variant="secondary">{CHECK_TYPE_LABELS[mapping.check_type]}</Badge>;
       case "category": {
         const category = categoriesById.get(mapping.category_id);
         return category ? (

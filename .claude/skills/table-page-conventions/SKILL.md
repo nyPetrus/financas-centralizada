@@ -1,6 +1,6 @@
 ---
 name: table-page-conventions
-description: Use when adding a list page or changing the structure of an existing table (Search's results, Groups, Descriptions, Accounts) — table markup, truncation, row selection, toolbar layout, the "⋮" actions menu, column show/hide and order, sorting, add/edit dialogs, phone behavior, or bulk server actions. For the Groups category/class tree, also read groups.md in this folder.
+description: Use when adding a list page or changing the structure of an existing table (Search's results, Groups, Entities, Descriptions, Accounts) — table markup, truncation, row selection, toolbar layout, the "⋮" actions menu, column show/hide and order, sorting, add/edit dialogs, phone behavior, or bulk server actions. For the Groups category/class tree, also read groups.md in this folder.
 ---
 
 # Table page conventions
@@ -13,6 +13,7 @@ instead of inventing a layout.
 |---|---|---|
 | Search (and the Dashboard's panel) | `components/transactions-table.tsx`, shared | `max-w-6xl` |
 | Groups (`/categories`; `/classes` redirects there) | `categories/categories-table.tsx`, see [groups.md](groups.md) | `max-w-3xl` |
+| Entities | `entities/entities-table.tsx`, rules in `transaction-description-rules` | `max-w-5xl` |
 | Descriptions | `descriptions/descriptions-table.tsx` | `max-w-4xl` |
 | Accounts | `accounts/accounts-table.tsx`, see `accounts-page` | `max-w-5xl` |
 
@@ -42,7 +43,7 @@ How values look (icons vs. names) is in `symbol-display`.
 - A column that refers to another entity has an icon-only header, using that
   entity's icon from `sidebar-nav.tsx` or below, through `ColumnHeaderIcon`
   (it adds the tooltip and screen-reader text): Category `BoxIcon`, Class
-  `TagIcon`, Account `LandmarkIcon`, Autonomy `LockOpenIcon`, Amount
+  `TagIcon`, Entity `StoreIcon`, Account `LandmarkIcon`, Autonomy `LockOpenIcon`, Amount
   `BanknoteIcon`, Date `CalendarIcon`.
 - An entity's own Name column shows icon and text.
 
@@ -76,7 +77,7 @@ column. The one exception is Accounts' Sync button (see `accounts-page`).
 | Item | When |
 |---|---|
 | Editar | one row; the transactions table also takes several (batch editor) |
-| page-specific `extraActions` | Groups only |
+| page-specific `extraActions` | Groups; "Criar entidade" for one transaction with no entity |
 | Criar regra | one transaction that has a category |
 | Importar | one account |
 | Desativar / Ativar | some selected row is active / inactive |
@@ -84,12 +85,12 @@ column. The one exception is Accounts' Sync button (see `accounts-page`).
 
 - **The user can't delete transactions or accounts, only deactivate them**, for
   safety. (Bank sync does remove canceled ones, see `pluggy-sync`.)
-  Delete exists only for categories, classes and descriptions. Don't add a
+  Delete exists only for categories, classes, entities and descriptions. Don't add a
   delete path without a new request. Transactions store this as `is_hidden`, but
   the UI says Desativar/Ativar.
 - **"Aplicar regras" and "Criar regra" are different.** Apply rules (`SyncButton`,
-  on Search and Descriptions) runs existing rules on every uncategorized
-  transaction. Create rule turns one row's category and class into a rule, then
+  on Search, Descriptions and Entities) runs the automatic classification on
+  every transaction missing an entity or a category. Create rule turns one row's category and class into a rule, then
   applies the rules.
 
 ## Columns menu
@@ -98,7 +99,8 @@ column. The one exception is Accounts' Sync button (see `accounts-page`).
 and order per browser. Use a unique `storageKey` per table. Phones (below `sm`)
 keep their own hidden set, starting from `mobileHidden`; order is shared. Use
 this, not `hidden sm:table-cell`, which the menu can't override. Hidden on
-phones by default: Descriptions' Operator and Class; Groups' Classes and
+phones by default: Descriptions' Operator and Class; Entities' Texts, Class and
+Autonomy; Groups' Classes and
 Autonomy.
 
 ## Sorting
@@ -106,7 +108,7 @@ Autonomy.
 - In the URL (`?sort=&dir=`). `sort.ts` exports `SORT_KEYS`, `SortKey` and
   `isSortKey`; the transactions table's is `lib/transaction-sort.ts`. Rows are
   sorted in code, not by the query's `.order()`: on the server for Search,
-  Groups and Descriptions, in the client table for Accounts.
+  Groups, Entities and Descriptions, in the client table for Accounts.
 - `sortHref` is built in the client component (functions can't cross the server
   boundary) and must keep the other URL params.
 - `SortableTableHead` takes `href` or `onSort`. Only the Dashboard's panel uses
@@ -137,8 +139,8 @@ Autonomy.
 - Touch sizes live in `components/ui/` under `pointer-coarse:`. Don't add
   padding per page.
 - Page padding is `p-4 sm:p-6`. Pages with their own bottom-bar tab hide the
-  `<h1>` on phones (`max-md:sr-only`); Budget and Descriptions, under "Mais",
-  keep it (`max-md:text-lg`).
+  `<h1>` on phones (`max-md:sr-only`); Budget, Entities and Descriptions, under
+  "Mais", keep it (`max-md:text-lg`).
 - `useIsMobile()` is false on the server; use `sm:` classes for anything that
   must be right before hydration.
 

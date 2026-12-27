@@ -6,6 +6,7 @@
 | Filter | Params | Values |
 |---|---|---|
 | Account | `account`, repeated | ids |
+| Entity | `entity`, repeated | ids or `none` |
 | Category | `category`, repeated | ids or `uncategorized` |
 | Class | `class`, repeated | ids or `unclassed` |
 | Autonomy | `autonomy`, repeated | `low`, `high` |
@@ -15,10 +16,10 @@
 
 `sort` and `dir` share the URL.
 
-- **Checkbox filters** (the first four) match any checked value. An empty list
+- **Checkbox filters** (the first five) match any checked value. An empty list
   means no filter. They have no is/is-not operator; the checkboxes replaced it
   at the user's request.
-- **"Sem grupo" and "Sem subgrupo"** mean the column is null. `.in()` never
+- **"Sem entidade", "Sem grupo" and "Sem subgrupo"** mean the column is null. `.in()` never
   matches null, so mixing one with real ids uses `.or()`. Several `.or()` calls
   on one query combine with AND.
 - **Autonomy is filtered in code after the query**, because it's the

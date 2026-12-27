@@ -22,7 +22,9 @@ import {
 } from "@/components/ui/select";
 import { ClassificationFields } from "@/components/classification-fields";
 import { AmountInput, DateInput } from "@/components/locale-inputs";
-import type { Account, Category, Class, Autonomy } from "@/lib/supabase/types";
+import { EntityPicker } from "@/components/entity-picker";
+import { withEntityDefaults } from "@/lib/classify-transactions";
+import type { Account, Category, Class, Autonomy, Entity } from "@/lib/supabase/types";
 import { addTransaction } from "./actions";
 import { AccountOptionLabel } from "@/components/account-type-icon";
 
@@ -35,15 +37,27 @@ export function AddTransactionDialog({
   accounts,
   categories,
   classes,
+  entities,
 }: {
   accounts: Account[];
   categories: Category[];
   classes: Class[];
+  entities: Entity[];
 }) {
   const [open, setOpen] = useState(false);
+  const [entityId, setEntityId] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [classId, setClassId] = useState<string | null>(null);
   const [autonomy, setAutonomy] = useState<Autonomy | null>(null);
+
+  function handleEntityChange(id: string) {
+    const entity = entities.find((e) => e.id === id) ?? null;
+    const next = withEntityDefaults({ category_id: categoryId, class_id: classId, autonomy }, entity);
+    setEntityId(id);
+    setCategoryId(next.category_id);
+    setClassId(next.class_id);
+    setAutonomy(next.autonomy);
+  }
 
   return (
     <Dialog
@@ -51,6 +65,7 @@ export function AddTransactionDialog({
       onOpenChange={(next) => {
         setOpen(next);
         if (next) {
+          setEntityId("");
           setCategoryId(null);
           setClassId(null);
           setAutonomy(null);
@@ -101,6 +116,7 @@ export function AddTransactionDialog({
               </SelectContent>
             </Select>
           </div>
+          <EntityPicker name="entity_id" entities={entities} value={entityId} onValueChange={handleEntityChange} />
           <ClassificationFields
             categories={categories}
             classes={classes}

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { classifyAfterLoad } from "@/lib/supabase/classify-pending";
 import { pluggyClient } from "@/lib/pluggy/client";
 import type { Item, Transaction } from "pluggy-sdk";
 
@@ -277,7 +278,11 @@ export async function syncPluggyItem(itemId: string) {
     }
   }
 
+  await classifyAfterLoad(supabase, user.id);
+
   revalidatePath("/accounts");
   revalidatePath("/search");
+  revalidatePath("/entities");
   revalidatePath("/budget");
+  revalidatePath("/");
 }

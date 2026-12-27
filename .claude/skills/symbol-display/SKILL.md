@@ -22,7 +22,7 @@ table cell and "Sem subgrupo" in Search's filters.
 Alta's padlock is custom-drawn, opening to the left, at the user's request; the
 Autonomy column header keeps lucide's `LockOpenIcon`.
 
-Accounts themselves have no icon: show the account's type icon, then its name.
+Entities have no icon: show the name. Accounts themselves have no icon: show the account's type icon, then its name.
 Icons always sit left of names. The stored account type `manual` is labeled
 "Outra".
 

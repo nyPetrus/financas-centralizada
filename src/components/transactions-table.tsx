@@ -8,6 +8,7 @@ import {
   BoxIcon,
   CalendarIcon,
   LandmarkIcon,
+  StoreIcon,
   TagIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -50,7 +51,9 @@ import { useColumnPreferences } from "@/hooks/use-column-preferences";
 import { useInactiveFilter } from "@/hooks/use-inactive-filter";
 import { TransactionCardList } from "@/components/transaction-card-list";
 import { ClassificationFields } from "@/components/classification-fields";
-import type { Account, Category, Class, Autonomy, Transaction } from "@/lib/supabase/types";
+import { EntityPicker } from "@/components/entity-picker";
+import { withEntityDefaults } from "@/lib/classify-transactions";
+import type { Account, Category, Class, Autonomy, Entity, Transaction } from "@/lib/supabase/types";
 import { type SortKey } from "@/lib/transaction-sort";
 import {
   setTransactionsActive,
@@ -59,6 +62,7 @@ import {
 } from "@/app/transactions/actions";
 import { AddTransactionDialog } from "@/app/transactions/add-transaction-dialog";
 import { AddMappingDialog } from "@/app/descriptions/add-mapping-dialog";
+import { EntityDialog } from "@/app/entities/entity-dialog";
 import { BulkEditDialog } from "@/components/bulk-edit-dialog";
 import { errorMessage } from "@/lib/error-message";
 
@@ -96,6 +100,14 @@ const COLUMNS: {
 }[] = [
   { key: "date", label: "Data", cellClassName: "whitespace-nowrap", headerIcon: CalendarIcon, headerIconOnly: true },
   { key: "description", label: "Descrição", cellClassName: "max-w-64 truncate font-medium" },
+  {
+    key: "entity",
+    label: "Entidade",
+    align: "center",
+    cellClassName: "max-w-40 truncate text-center",
+    headerIcon: StoreIcon,
+    headerIconOnly: true,
+  },
   {
     key: "account",
     label: "Conta",
@@ -145,6 +157,7 @@ export function TransactionsTable({
   accounts,
   categories,
   classes,
+  entities,
   sortKey,
   sortDir,
   onSortChange,
@@ -159,6 +172,7 @@ export function TransactionsTable({
   accounts: Account[];
   categories: Category[];
   classes: Class[];
+  entities: Entity[];
   sortKey: SortKey;
   sortDir: "asc" | "desc";
   onSortChange: (key: SortKey, dir: "asc" | "desc") => void;
@@ -180,10 +194,12 @@ export function TransactionsTable({
   const [isSavingEdit, startSaveEdit] = useTransition();
   const [actionError, setActionError] = useState<string | null>(null);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  const [editEntityId, setEditEntityId] = useState("");
   const [editCategoryId, setEditCategoryId] = useState<string | null>(null);
   const [editClassId, setEditClassId] = useState<string | null>(null);
   const [editAutonomy, setEditAutonomy] = useState<Autonomy | null>(null);
   const [mappingPrefill, setMappingPrefill] = useState<string | null>(null);
+  const [entitySource, setEntitySource] = useState<Transaction | null>(null);
   const [bulkEditOpen, setBulkEditOpen] = useState(false);
   const editFormRef = useRef<HTMLFormElement>(null);
   const { hidden: hiddenColumns, order: columnOrder, toggle: toggleColumn, move: moveColumn } =
@@ -198,6 +214,7 @@ export function TransactionsTable({
   const accountsById = useMemo(() => new Map(accounts.map((a) => [a.id, a])), [accounts]);
   const categoriesById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const classesById = useMemo(() => new Map(classes.map((c) => [c.id, c])), [classes]);
+  const entitiesById = useMemo(() => new Map(entities.map((e) => [e.id, e])), [entities]);
 
   function formatRowDate(value: string) {
     return formatDate(value, showYear);
@@ -221,6 +238,14 @@ export function TransactionsTable({
             {transaction.is_hidden && <Badge variant="outline" className="shrink-0">Inativa</Badge>}
           </div>
         );
+      case "entity": {
+        const entity = transaction.entity_id ? entitiesById.get(transaction.entity_id) : null;
+        return entity ? (
+          <span title={entity.name}>{entity.name}</span>
+        ) : (
+          <span className="text-sm text-muted-foreground">—</span>
+        );
+      }
       case "account": {
         const account = accountsById.get(transaction.account_id);
         return account ? (
@@ -282,10 +307,22 @@ export function TransactionsTable({
 
   function openEditDialog(transaction: Transaction) {
     setActionError(null);
+    setEditEntityId(transaction.entity_id ?? "");
     setEditCategoryId(transaction.category_id);
     setEditClassId(transaction.class_id);
     setEditAutonomy(transaction.autonomy);
     setEditingTransaction(transaction);
+  }
+
+  function handleEditEntityChange(id: string) {
+    const next = withEntityDefaults(
+      { category_id: editCategoryId, class_id: editClassId, autonomy: editAutonomy },
+      entitiesById.get(id) ?? null,
+    );
+    setEditEntityId(id);
+    setEditCategoryId(next.category_id);
+    setEditClassId(next.class_id);
+    setEditAutonomy(next.autonomy);
   }
 
   function handleSaveAndSyncDescription() {
@@ -344,7 +381,7 @@ export function TransactionsTable({
           {selected.size > 0 ? (
             <span className="text-sm text-muted-foreground">{selected.size === 1 ? "1 selecionada" : `${selected.size} selecionadas`}</span>
           ) : accounts.length > 0 ? (
-            <AddTransactionDialog accounts={accounts} categories={categories} classes={classes} />
+            <AddTransactionDialog accounts={accounts} categories={categories} classes={classes} entities={entities} />
           ) : (
             <Button size="sm" render={<Link href="/accounts" />}>
               Crie uma conta primeiro
@@ -354,8 +391,13 @@ export function TransactionsTable({
           {selected.size > 0 && (
             <RowActionsMenu
               // One row opens the full edit dialog; several open the batch
-              // Category/Class/Autonomy editor — one Edit either way.
+              // Entity/Category/Class/Autonomy editor — one Edit either way.
               onEdit={soleSelectedRow ? () => openEditDialog(soleSelectedRow) : () => setBulkEditOpen(true)}
+              extraActions={
+                soleSelectedRow && !soleSelectedRow.entity_id
+                  ? [{ label: "Criar entidade", icon: StoreIcon, onClick: () => setEntitySource(soleSelectedRow) }]
+                  : []
+              }
               onCreateRule={soleSelectedRow?.category_id ? () => handleSyncRow(soleSelectedRow) : undefined}
               onDeactivate={
                 selectedTransactions.some((transaction) => !transaction.is_hidden)
@@ -396,6 +438,7 @@ export function TransactionsTable({
             accountsById={accountsById}
             categoriesById={categoriesById}
             classesById={classesById}
+            entitiesById={entitiesById}
             formatDate={formatRowDate}
             renderAmount={(transaction) => renderCell(transaction, "amount")}
             selected={selected}
@@ -522,6 +565,7 @@ export function TransactionsTable({
                   </SelectContent>
                 </Select>
               </div>
+              <EntityPicker name="entity_id" entities={entities} value={editEntityId} onValueChange={handleEditEntityChange} />
               <ClassificationFields
                 categories={categories}
                 classes={classes}
@@ -565,12 +609,28 @@ export function TransactionsTable({
         />
       )}
 
+      {entitySource && (
+        <EntityDialog
+          defaults={{
+            name: entitySource.description,
+            patterns: [{ text: entitySource.description, check_type: "equal_to" }],
+            category_id: entitySource.category_id,
+            class_id: entitySource.class_id,
+            autonomy: entitySource.autonomy,
+          }}
+          categories={categories}
+          classes={classes}
+          onClose={() => setEntitySource(null)}
+        />
+      )}
+
       <BulkEditDialog
         open={bulkEditOpen}
         onOpenChange={setBulkEditOpen}
         transactionIds={Array.from(selected)}
         categories={categories}
         classes={classes}
+        entities={entities}
         onSaved={clearSelection}
       />
     </div>

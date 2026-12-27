@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { TransactionsTable } from "@/components/transactions-table";
 import type { SortKey } from "@/lib/transaction-sort";
-import type { Account, Category, Class, Transaction } from "@/lib/supabase/types";
+import type { Account, Category, Class, Entity, Transaction } from "@/lib/supabase/types";
 import { SyncButton } from "../descriptions/sync-button";
 
 // Search's results: the shared TransactionsTable, sorted by the server via
@@ -13,6 +13,7 @@ export function SearchTable({
   accounts,
   categories,
   classes,
+  entities,
   sortKey,
   sortDir,
 }: {
@@ -20,6 +21,7 @@ export function SearchTable({
   accounts: Account[];
   categories: Category[];
   classes: Class[];
+  entities: Entity[];
   sortKey: SortKey;
   sortDir: "asc" | "desc";
 }) {
@@ -41,6 +43,7 @@ export function SearchTable({
       accounts={accounts}
       categories={categories}
       classes={classes}
+      entities={entities}
       sortKey={sortKey}
       sortDir={sortDir}
       sortHref={sortHref}

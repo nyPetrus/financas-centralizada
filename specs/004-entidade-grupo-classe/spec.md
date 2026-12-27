@@ -1,6 +1,6 @@
 # 004: Entidade, grupo e subgrupo nas transações
 
-- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aguardando aprovação
+- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado em 27/12/2026
 - **Pedido por:** Nayme, em 26/12/2026
 
 ## Objetivo

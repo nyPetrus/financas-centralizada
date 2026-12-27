@@ -12,6 +12,7 @@ import {
   MenuIcon,
   MoreHorizontalIcon,
   SearchIcon,
+  StoreIcon,
   WalletIcon,
   XIcon,
 } from "lucide-react";
@@ -25,6 +26,7 @@ const links = [
   { href: "/budget", label: "Orçamento", icon: WalletIcon },
   { href: "/search", label: "Busca", icon: SearchIcon },
   { href: "/categories", label: "Grupos", icon: BoxIcon },
+  { href: "/entities", label: "Entidades", icon: StoreIcon },
   { href: "/descriptions", label: "Descrições", icon: FileTextIcon },
   { href: "/accounts", label: "Contas", icon: LandmarkIcon },
 ];

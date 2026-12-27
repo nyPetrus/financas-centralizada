@@ -42,3 +42,5 @@ shares the insert code (see `google-drive-conventions`).
   message of a thrown server-action error.
 - `markAccountImported` stamps `accounts.last_imported_at` when at least one
   file was read, even if every row was already known.
+- After a run that inserted rows, `classifyAfterLoad` classifies them (see
+  `transaction-description-rules`).

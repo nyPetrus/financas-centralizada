@@ -44,7 +44,7 @@ A Google Drive integration exists but is parked: no page shows it.
 - **Everything the user sees is in Portuguese**: labels, tooltips,
   `aria-label`s, messages and errors. Code, URLs and stored values stay in
   English, and so do the page names in skills: Dashboard is "Painel", Budget
-  "Orçamento", Search "Busca", Groups "Grupos", Descriptions "Descrições",
+  "Orçamento", Search "Busca", Groups "Grupos", Entities "Entidades", Descriptions "Descrições",
   Accounts "Contas". A category is "Grupo" on screen and a class is "Subgrupo".
 
 - **Deactivated transactions (`is_hidden`) still count in every total**:
@@ -63,7 +63,8 @@ Spec-Driven Development, in `specs/NNN-name/`, written in Portuguese:
 
 1. `spec.md`: goal, rules and done criteria. Nayme approves it.
 2. `plano.md`: screens, data and steps affected. Nayme approves it.
-3. Code and tests, in one pull request.
+3. Code and tests, in one pull request. `npm test` runs the tests (vitest,
+   `src/**/*.test.ts`).
 4. Check the result against the spec's criteria. Nayme approves the merge.
 
 Small changes, such as a color or a text, go straight to a pull request.
@@ -104,7 +105,7 @@ skills, Portuguese for specs.
 | `search-page-conventions` | Search page; `filters.md` for URL params |
 | `budget-conventions` | Budget page and its numbers |
 | `accounts-page` | Accounts page |
-| `transaction-description-rules` | lowercase descriptions and automatic categorization |
+| `transaction-description-rules` | lowercase descriptions and automatic classification; `entities.md` for entities |
 | `pluggy-sync` | bank sync |
 | `statement-import` | CSV statement import |
 | `google-drive-conventions` | parked Google Drive integration |

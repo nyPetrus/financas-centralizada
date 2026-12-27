@@ -21,6 +21,7 @@ function revalidateClassPages() {
   revalidatePath("/categories");
   revalidatePath("/search");
   revalidatePath("/descriptions");
+  revalidatePath("/entities");
   revalidatePath("/");
 }
 
@@ -139,7 +140,7 @@ export async function updateClass(formData: FormData): Promise<ClassActionResult
   if (addError) messages.push(addError);
 
   // Unlink one at a time: the database refuses to remove a pair that
-  // transactions or description rules still use, and that shouldn't block
+  // transactions, description rules or entities still use, and that shouldn't block
   // the other removals.
   for (const link of links ?? []) {
     if (wantedIds.has(link.category_id)) continue;
@@ -152,7 +153,7 @@ export async function updateClass(formData: FormData): Promise<ClassActionResult
     const categoryName = (link.categories as unknown as { name: string } | null)?.name ?? "um grupo";
     messages.push(
       unlinkError.code === "23503"
-        ? `Não foi possível desvincular "${categoryName}": ainda há transações ou regras de descrição que usam esse grupo com este subgrupo.`
+        ? `Não foi possível desvincular "${categoryName}": ainda há transações, regras de descrição ou entidades que usam esse grupo com este subgrupo.`
         : unlinkError.message,
     );
   }
@@ -181,7 +182,7 @@ export async function linkClassToCategory(classId: string, categoryId: string): 
 
 // Removes (category, class) links without touching the classes themselves.
 // One at a time, like updateClass: the database refuses to remove a pair that
-// transactions or description rules still use, and that shouldn't block the
+// transactions, description rules or entities still use, and that shouldn't block the
 // other removals.
 export async function unlinkClassesFromCategories(
   links: { categoryId: string; classId: string }[],
@@ -208,8 +209,8 @@ export async function unlinkClassesFromCategories(
   if (blocked > 0) {
     messages.unshift(
       blocked === 1
-        ? "Não foi possível remover 1 subgrupo do grupo: ainda há transações ou regras de descrição que usam os dois juntos."
-        : `Não foi possível remover ${blocked} subgrupos dos grupos: ainda há transações ou regras de descrição que usam essas combinações.`,
+        ? "Não foi possível remover 1 subgrupo do grupo: ainda há transações, regras de descrição ou entidades que usam os dois juntos."
+        : `Não foi possível remover ${blocked} subgrupos dos grupos: ainda há transações, regras de descrição ou entidades que usam essas combinações.`,
     );
   }
 
