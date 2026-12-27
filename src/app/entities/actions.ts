@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isCheckType } from "@/lib/check-types";
 import { isAutonomy } from "@/lib/classification";
-import { normalizeText } from "@/lib/classify-transactions";
+import { comparisonKey, normalizeText } from "@/lib/text-match";
 import { deleteIfUnused, type DeleteResult } from "@/lib/supabase/delete-if-unused";
+import { fetchEntities } from "@/lib/supabase/fetch-entities";
 import { createClient } from "@/lib/supabase/server";
 import type { Entity, EntityPattern } from "@/lib/supabase/types";
 
@@ -75,6 +76,15 @@ async function findTextConflict(supabase: SupabaseClient, userId: string, patter
   return `O texto "${data[0].text}" já é de "${owner}".`;
 }
 
+// Names that differ only by accents are the same entity.
+async function findNameConflict(supabase: SupabaseClient, name: string, entityId?: string) {
+  const key = comparisonKey(name);
+  const owner = (await fetchEntities(supabase)).find(
+    (entity) => entity.id !== entityId && comparisonKey(entity.name) === key,
+  );
+  return owner ? `Já existe a entidade "${owner.name}".` : null;
+}
+
 function savePatterns(supabase: SupabaseClient, userId: string, entityId: string, patterns: EntityPattern[]) {
   return supabase
     .from("entity_patterns")
@@ -89,7 +99,8 @@ export async function addEntity(input: EntityInput): Promise<EntityActionResult>
   const { fields, patterns } = parseInput(input);
   if (!fields.name) return { error: "Informe um nome." };
 
-  const conflict = await findTextConflict(supabase, userId, patterns);
+  const conflict =
+    (await findNameConflict(supabase, fields.name)) ?? (await findTextConflict(supabase, userId, patterns));
   if (conflict) return { error: conflict };
 
   const { data, error } = await supabase
@@ -119,10 +130,16 @@ export async function updateEntity(id: string, input: EntityInput): Promise<Enti
   const { fields, patterns } = parseInput(input);
   if (!fields.name) return { error: "Informe um nome." };
 
-  const conflict = await findTextConflict(supabase, userId, patterns, id);
+  const conflict =
+    (await findNameConflict(supabase, fields.name, id)) ?? (await findTextConflict(supabase, userId, patterns, id));
   if (conflict) return { error: conflict };
 
-  const { error } = await supabase.from("entities").update(fields).eq("id", id).eq("user_id", userId);
+  const { error } = await supabase
+    .from("entities")
+    // Edited by the user, so no longer an automatic one to check.
+    .update({ ...fields, is_generated: false })
+    .eq("id", id)
+    .eq("user_id", userId);
   if (error) return { error: friendlyError(error) };
 
   const { data: current, error: currentError } = await supabase

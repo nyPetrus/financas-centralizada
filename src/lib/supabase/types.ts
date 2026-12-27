@@ -51,9 +51,25 @@ export type Entity = {
   class_id: string | null;
   autonomy: Autonomy | null;
   is_active: boolean;
+  // Created by an entity rule and not edited by the user yet.
+  is_generated: boolean;
+  // The name as the bank writes it, through comparisonKey. Null when the user
+  // created the entity.
+  source_name: string | null;
   created_at: string;
   // entity_patterns rows, filled in by fetchEntities — not a real column.
   patterns: EntityPattern[];
+};
+
+// Creates entities from descriptions: "name_after" says the name comes after
+// `text`, "ignore" that matching descriptions never create one.
+export type EntityRule = {
+  id: string;
+  user_id: string;
+  kind: "name_after" | "ignore";
+  text: string;
+  check_type: MappedDescription["check_type"];
+  created_at: string;
 };
 
 export type Account = {

@@ -155,6 +155,11 @@ export function EntityDialog({
               <PlusIcon />
               Adicionar texto
             </Button>
+            {entity?.source_name && (
+              <p className="text-sm text-muted-foreground">
+                As regras também a reconhecem pelo nome &quot;{entity.source_name}&quot;, mesmo se você a renomear.
+              </p>
+            )}
           </fieldset>
 
           <p className="text-sm text-muted-foreground">

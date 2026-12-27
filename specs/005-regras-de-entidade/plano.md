@@ -2,7 +2,7 @@
 
 Como a [spec](spec.md) será executada.
 
-- **Situação:** aguardando aprovação de Nayme
+- **Situação:** aprovado em 27/12/2026
 
 ## Banco de dados
 

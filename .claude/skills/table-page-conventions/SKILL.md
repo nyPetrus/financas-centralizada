@@ -14,6 +14,7 @@ instead of inventing a layout.
 | Search (and the Dashboard's panel) | `components/transactions-table.tsx`, shared | `max-w-6xl` |
 | Groups (`/categories`; `/classes` redirects there) | `categories/categories-table.tsx`, see [groups.md](groups.md) | `max-w-3xl` |
 | Entities | `entities/entities-table.tsx`, rules in `transaction-description-rules` | `max-w-5xl` |
+| Entity rules (`/entities/rules`) | `entities/rules/rules-table.tsx` | `max-w-4xl` |
 | Descriptions | `descriptions/descriptions-table.tsx` | `max-w-4xl` |
 | Accounts | `accounts/accounts-table.tsx`, see `accounts-page` | `max-w-5xl` |
 

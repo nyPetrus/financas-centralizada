@@ -15,6 +15,8 @@ function entity(
     class_id: null,
     autonomy: null,
     is_active: true,
+    is_generated: false,
+    source_name: null,
     created_at: "2026-01-01",
     patterns: patterns.map(([check_type, text]) => ({ check_type, text })),
     ...fields,
