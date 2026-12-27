@@ -12,6 +12,7 @@ import {
   MenuIcon,
   MoreHorizontalIcon,
   SearchIcon,
+  StoreIcon,
   WalletIcon,
   XIcon,
 } from "lucide-react";
@@ -21,12 +22,13 @@ import { cn } from "@/lib/utils";
 import { signOut } from "@/app/login/actions";
 
 const links = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboardIcon },
-  { href: "/budget", label: "Budget", icon: WalletIcon },
-  { href: "/search", label: "Search", icon: SearchIcon },
-  { href: "/categories", label: "Groups", icon: BoxIcon },
-  { href: "/descriptions", label: "Descriptions", icon: FileTextIcon },
-  { href: "/accounts", label: "Accounts", icon: LandmarkIcon },
+  { href: "/", label: "Painel", icon: LayoutDashboardIcon },
+  { href: "/budget", label: "Orçamento", icon: WalletIcon },
+  { href: "/search", label: "Busca", icon: SearchIcon },
+  { href: "/categories", label: "Grupos", icon: BoxIcon },
+  { href: "/entities", label: "Entidades", icon: StoreIcon },
+  { href: "/descriptions", label: "Descrições", icon: FileTextIcon },
+  { href: "/accounts", label: "Contas", icon: LandmarkIcon },
 ];
 
 // Phone bottom bar: the day-to-day pages (Accounts included — it's where
@@ -62,8 +64,8 @@ export function SidebarNav() {
             variant="ghost"
             size="icon-sm"
             onClick={toggleCollapsed}
-            aria-label={collapsed ? "Expand menu" : "Collapse menu"}
-            title={collapsed ? "Expand menu" : "Collapse menu"}
+            aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+            title={collapsed ? "Expandir menu" : "Recolher menu"}
           >
             <MenuIcon />
           </Button>
@@ -107,10 +109,10 @@ function NavContent({ pathname, collapsed }: { pathname: string; collapsed: bool
           variant="ghost"
           size="sm"
           className={cn("w-full", collapsed ? "justify-center px-0" : "justify-start")}
-          title={collapsed ? "Sign out" : undefined}
+          title={collapsed ? "Sair" : undefined}
         >
           <LogOutIcon className="size-4" />
-          {!collapsed && "Sign out"}
+          {!collapsed && "Sair"}
         </Button>
       </form>
     </>
@@ -162,7 +164,7 @@ function BottomNav({ pathname }: { pathname: string }) {
       {/* z-35: above the Dashboard table's sticky cells (z-30), below the
           Search filter sheet (z-40) and dialogs (z-50). */}
       <nav
-        aria-label="Main"
+        aria-label="Principal"
         className={cn(
           "fixed inset-x-0 bottom-0 z-35 flex h-[calc(3.5rem+env(safe-area-inset-bottom))] border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden",
           typing && "hidden",
@@ -194,22 +196,22 @@ function BottomNav({ pathname }: { pathname: string }) {
           <span className={iconClass(moreActive)}>
             <MoreHorizontalIcon className="size-5" />
           </span>
-          <span>More</span>
+          <span>Mais</span>
         </button>
       </nav>
 
       {moreOpen && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal aria-label="More pages">
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal aria-label="Mais páginas">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMoreOpen(false)} aria-hidden />
           <div className="absolute inset-x-0 bottom-0 flex flex-col rounded-t-xl border-t bg-background pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg">
             <div className="flex items-center justify-between px-4 pb-1">
-              <span className="font-semibold">More</span>
+              <span className="font-semibold">Mais</span>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setMoreOpen(false)}
-                aria-label="Close"
-                title="Close"
+                aria-label="Fechar"
+                title="Fechar"
               >
                 <XIcon />
               </Button>
@@ -234,7 +236,7 @@ function BottomNav({ pathname }: { pathname: string }) {
             <form action={signOut} className="mt-1 border-t px-2 pt-1">
               <Button type="submit" variant="ghost" className="h-auto w-full justify-start gap-3 px-3 py-3 text-base text-muted-foreground">
                 <LogOutIcon className="size-5" />
-                Sign out
+                Sair
               </Button>
             </form>
           </div>

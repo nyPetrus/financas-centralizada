@@ -33,10 +33,11 @@ function isDateOp(value: string | undefined): value is DateOp {
   return !!value && (DATE_OPS as readonly string[]).includes(value);
 }
 
-// "uncategorized"/"unclassed" are pseudo-ids representing "no category" /
-// "no class" — never real row ids, so they can't collide with one.
+// "uncategorized"/"unclassed"/"none" are pseudo-ids representing "no
+// category" / "no class" / "no entity" — never real row ids, so they can't collide with one.
 export const UNCATEGORIZED_VALUE = "uncategorized";
 export const UNCLASSED_VALUE = "unclassed";
+export const NO_ENTITY_VALUE = "none";
 
 // A transaction's effective autonomy is always a concrete value now (its own
 // override, else its class's default, else DEFAULT_AUTONOMY — see
@@ -57,8 +58,8 @@ function one(searchParams: SearchParams, key: string): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-// Every occurrence of `key` — checkbox filters (account/category/class/
-// autonomy) can appear more than once in the URL, one per checked value.
+// Every occurrence of `key` — checkbox filters (account/entity/category/
+// class/autonomy) can appear more than once in the URL, one per checked value.
 function many(searchParams: SearchParams, key: string): string[] {
   const value = searchParams[key];
   if (Array.isArray(value)) return value;
@@ -66,9 +67,10 @@ function many(searchParams: SearchParams, key: string): string[] {
 }
 
 export type ParsedFilters = {
-  // Empty array means "no filter" for all four of these — a checkbox filter
+  // Empty array means "no filter" for all of these — a checkbox filter
   // with nothing checked doesn't narrow the search.
   accounts: string[];
+  entities: string[];
   categories: string[];
   classes: string[];
   autonomies: Autonomy[];
@@ -89,6 +91,7 @@ export function parseFilters(searchParams: SearchParams): ParsedFilters {
 
   return {
     accounts: many(searchParams, "account"),
+    entities: many(searchParams, "entity"),
     categories: many(searchParams, "category"),
     classes: many(searchParams, "class"),
     autonomies: many(searchParams, "autonomy").filter(isAutonomyValue),
@@ -109,6 +112,7 @@ export function parseFilters(searchParams: SearchParams): ParsedFilters {
 export function hasAnyFilter(filters: ParsedFilters): boolean {
   return !!(
     filters.accounts.length > 0 ||
+    filters.entities.length > 0 ||
     filters.categories.length > 0 ||
     filters.classes.length > 0 ||
     filters.autonomies.length > 0 ||
@@ -120,6 +124,7 @@ export function hasAnyFilter(filters: ParsedFilters): boolean {
 
 export const EMPTY_FILTERS: ParsedFilters = {
   accounts: [],
+  entities: [],
   categories: [],
   classes: [],
   autonomies: [],
@@ -132,6 +137,7 @@ export const EMPTY_FILTERS: ParsedFilters = {
 export function filtersToSearchParams(filters: ParsedFilters): URLSearchParams {
   const params = new URLSearchParams();
   for (const value of filters.accounts) params.append("account", value);
+  for (const value of filters.entities) params.append("entity", value);
   for (const value of filters.categories) params.append("category", value);
   for (const value of filters.classes) params.append("class", value);
   for (const value of filters.autonomies) params.append("autonomy", value);
@@ -151,11 +157,11 @@ export function filtersToSearchParams(filters: ParsedFilters): URLSearchParams {
   return params;
 }
 
-// Fixed English labels rather than Intl/toLocaleString, so server- and
+// Fixed pt-BR labels rather than Intl/toLocaleString, so server- and
 // client-rendered chip text always match (no hydration mismatch).
-export const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const MONTH_LABELS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
-// "2026" / "Sep 2026" / "15 Sep 2026" — the display form of a date filter value.
+// "2026" / "set 2026" / "15 set 2026" — the display form of a date filter value.
 export function formatDateValue(granularity: DateGranularity, value: string): string {
   const [year, month, day] = value.split("-").map(Number);
   if (granularity === "year" || !month) return String(year);

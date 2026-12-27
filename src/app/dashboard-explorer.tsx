@@ -33,7 +33,7 @@ import { useColumnPreferences } from "@/hooks/use-column-preferences";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { AUTONOMY_LABELS } from "@/lib/classification";
 import { TRANSACTION_TYPE_SYMBOL_ROTATION, TRANSACTION_TYPE_SYMBOLS } from "@/lib/transaction-type";
-import type { Account, Category, Class, Transaction } from "@/lib/supabase/types";
+import type { Account, Category, Class, Entity, Transaction } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
 
 const LEVEL_COLUMNS = DEFAULT_CLASSIFICATION_LEVELS.map((key) => ({ key, label: CLASSIFICATION_LEVEL_LABELS[key] }));
@@ -72,7 +72,7 @@ function SelectionLabel({
   const selectedClass = selection.classId ? classesById.get(selection.classId) : undefined;
   return (
     <span className="flex items-center gap-2">
-      {selection.kind === "uncategorized" && <span>Uncategorized</span>}
+      {selection.kind === "uncategorized" && <span>Sem grupo</span>}
       {selection.kind && selection.kind !== "uncategorized" && (
         <span
           title={TYPE_LABELS[selection.kind]}
@@ -120,12 +120,14 @@ export function DashboardExplorer({
   accounts,
   categories,
   classes,
+  entities,
 }: {
   year: number;
   transactions: Transaction[];
   accounts: Account[];
   categories: Category[];
   classes: Class[];
+  entities: Entity[];
 }) {
   const [selection, setSelection] = useState<MonthlySelection | undefined>(undefined);
   const isMobile = useIsMobile();
@@ -229,6 +231,7 @@ export function DashboardExplorer({
       accounts={accounts}
       categories={categories}
       classes={classes}
+      entities={entities}
     />
   );
 
@@ -242,8 +245,8 @@ export function DashboardExplorer({
               size="icon-sm"
               onClick={() => stepPhoneMonth(-1)}
               disabled={pendingStep !== null}
-              aria-label="Previous month"
-              title="Previous month"
+              aria-label="Mês anterior"
+              title="Mês anterior"
             >
               <ChevronLeftIcon />
             </Button>
@@ -261,8 +264,8 @@ export function DashboardExplorer({
               size="icon-sm"
               onClick={() => stepPhoneMonth(1)}
               disabled={pendingStep !== null}
-              aria-label="Next month"
-              title="Next month"
+              aria-label="Próximo mês"
+              title="Próximo mês"
             >
               <ChevronRightIcon />
             </Button>
@@ -273,8 +276,8 @@ export function DashboardExplorer({
           size="icon-sm"
           disabled={allKeys.length === 0}
           onClick={() => setExpanded(allExpanded ? new Set() : new Set(allKeys))}
-          aria-label={allExpanded ? "Collapse all levels" : "Expand all levels"}
-          title={allExpanded ? "Collapse all levels" : "Expand all levels"}
+          aria-label={allExpanded ? "Recolher todos os níveis" : "Expandir todos os níveis"}
+          title={allExpanded ? "Recolher todos os níveis" : "Expandir todos os níveis"}
         >
           {allExpanded ? <ChevronsDownUpIcon /> : <ChevronsUpDownIcon />}
         </Button>
@@ -287,7 +290,7 @@ export function DashboardExplorer({
           hidden={hiddenLevels}
           onToggle={toggleLevel}
           onMove={moveLevel}
-          label="Levels"
+          label="Níveis"
           icon={<ListTreeIcon />}
         />
       </div>
@@ -316,7 +319,7 @@ export function DashboardExplorer({
                 <SelectionLabel year={year} selection={selection} categoriesById={categoriesById} classesById={classesById} />
               </DialogTitle>
               <p className="text-sm text-muted-foreground">
-                {filteredTransactions.length === 1 ? "1 transaction" : `${filteredTransactions.length} transactions`}
+                {filteredTransactions.length === 1 ? "1 transação" : `${filteredTransactions.length} transações`}
                 {" · "}
                 <span className={cn("font-medium", filteredTotal >= 0 ? "text-emerald-600" : "text-foreground")}>
                   {formatCurrency(filteredTotal)}

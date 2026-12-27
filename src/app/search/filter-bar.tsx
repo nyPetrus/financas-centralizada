@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2Icon, SearchIcon, XIcon } from "lucide-react";
-import type { Account, Category, Class } from "@/lib/supabase/types";
+import type { Account, Category, Class, Entity } from "@/lib/supabase/types";
 import { AccountTypeIcon } from "@/components/account-type-icon";
 import { CategoryIcon } from "@/components/category-icon";
 import { AUTONOMY_ICONS, AUTONOMY_LABELS } from "@/lib/classification";
@@ -16,6 +16,7 @@ import {
   AUTONOMY_VALUES,
   hasAnyFilter,
   isAutonomyValue,
+  NO_ENTITY_VALUE,
   UNCATEGORIZED_VALUE,
   UNCLASSED_VALUE,
   type AmountOp,
@@ -24,35 +25,43 @@ import {
 } from "./filters";
 import { CheckboxEditor, DateEditor, OperatorEditor, type Option } from "./filter-editors";
 
-type Field = "account" | "category" | "class" | "autonomy" | "description" | "date" | "amount";
-type CheckboxField = "account" | "category" | "class" | "autonomy";
+type Field = "account" | "entity" | "category" | "class" | "autonomy" | "description" | "date" | "amount";
+type CheckboxField = "account" | "entity" | "category" | "class" | "autonomy";
 
 // Also the chip order in the bar.
 const FIELDS: { field: Field; label: string }[] = [
-  { field: "account", label: "Account" },
-  { field: "category", label: "Category" },
-  { field: "class", label: "Class" },
-  { field: "autonomy", label: "Autonomy" },
-  { field: "description", label: "Description" },
-  { field: "date", label: "Date" },
-  { field: "amount", label: "Amount" },
+  { field: "account", label: "Conta" },
+  { field: "entity", label: "Entidade" },
+  { field: "category", label: "Grupo" },
+  { field: "class", label: "Subgrupo" },
+  { field: "autonomy", label: "Autonomia" },
+  { field: "description", label: "Descrição" },
+  { field: "date", label: "Data" },
+  { field: "amount", label: "Valor" },
 ];
 const FIELD_LABELS = Object.fromEntries(FIELDS.map((f) => [f.field, f.label])) as Record<Field, string>;
-const CHECKBOX_FIELDS: CheckboxField[] = ["account", "category", "class", "autonomy"];
+const CHECKBOX_FIELDS: CheckboxField[] = ["account", "entity", "category", "class", "autonomy"];
 
 const DESCRIPTION_OPS: { value: DescriptionOp; label: string; chip: string }[] = [
-  { value: "contains", label: "Contains", chip: "contains" },
-  { value: "starts_with", label: "Starts with", chip: "starts with" },
-  { value: "equal_to", label: "Equal to", chip: "equals" },
+  { value: "contains", label: "Contém", chip: "contém" },
+  { value: "starts_with", label: "Começa com", chip: "começa com" },
+  { value: "equal_to", label: "Igual a", chip: "igual a" },
 ];
 
 const AMOUNT_OPS: { value: AmountOp; label: string; chip: string }[] = [
-  { value: "equal_to", label: "Equal to", chip: "=" },
-  { value: "greater_than", label: "Greater than", chip: ">" },
-  { value: "less_than", label: "Less than", chip: "<" },
+  { value: "equal_to", label: "Igual a", chip: "=" },
+  { value: "greater_than", label: "Maior que", chip: ">" },
+  { value: "less_than", label: "Menor que", chip: "<" },
 ];
 
+const DATE_OP_CHIPS = { before: "antes de", after: "depois de" };
+
 const MAX_VALUE_SUGGESTIONS = 6;
+
+// "descricao" typed without accents still finds "Descrição".
+function fold(value: string) {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
 
 type Suggestion =
   | { kind: "field"; field: Field }
@@ -62,6 +71,7 @@ type Suggestion =
 
 function checkboxValues(filters: ParsedFilters, field: CheckboxField): string[] {
   if (field === "account") return filters.accounts;
+  if (field === "entity") return filters.entities;
   if (field === "category") return filters.categories;
   if (field === "class") return filters.classes;
   return filters.autonomies;
@@ -69,6 +79,7 @@ function checkboxValues(filters: ParsedFilters, field: CheckboxField): string[] 
 
 function withCheckboxValues(filters: ParsedFilters, field: CheckboxField, values: string[]): ParsedFilters {
   if (field === "account") return { ...filters, accounts: values };
+  if (field === "entity") return { ...filters, entities: values };
   if (field === "category") return { ...filters, categories: values };
   if (field === "class") return { ...filters, classes: values };
   return { ...filters, autonomies: values.filter(isAutonomyValue) };
@@ -92,7 +103,7 @@ function isActive(filters: ParsedFilters, field: Field): boolean {
  * Supabase-style single-line filter bar: each applied filter is a chip
  * inside one box, and a text input at the end adds more. Typing either
  * narrows the field list or offers ready-made filters (Description contains
- * "…", Amount = …, or a matching account/category/class name); Enter picks
+ * "…", Amount = …, or a matching account/entity/category/class name); Enter picks
  * the highlighted one. Every finished edit applies immediately by pushing
  * the URL — there's no separate Apply/Clear for the whole bar.
  */
@@ -100,11 +111,13 @@ export function SearchFilterBar({
   accounts,
   categories,
   classes,
+  entities,
   filters: urlFilters,
 }: {
   accounts: Account[];
   categories: Category[];
   classes: Class[];
+  entities: Entity[];
   filters: ParsedFilters;
 }) {
   const router = useRouter();
@@ -130,12 +143,16 @@ export function SearchFilterBar({
   const optionsByField = useMemo<Record<CheckboxField, Option[]>>(
     () => ({
       account: accounts.map((account) => ({ value: account.id, label: account.name, accountType: account.type })),
+      entity: [
+        { value: NO_ENTITY_VALUE, label: "Sem entidade" },
+        ...entities.map((entity) => ({ value: entity.id, label: entity.name })),
+      ],
       category: [
-        { value: UNCATEGORIZED_VALUE, label: "Uncategorized" },
+        { value: UNCATEGORIZED_VALUE, label: "Sem grupo" },
         ...categories.map((category) => ({ value: category.id, label: category.name, icon: category.icon })),
       ],
       class: [
-        { value: UNCLASSED_VALUE, label: "Unclassed" },
+        { value: UNCLASSED_VALUE, label: "Sem subgrupo" },
         ...classes.map((classItem) => ({ value: classItem.id, label: classItem.name, icon: classItem.icon })),
       ],
       autonomy: AUTONOMY_VALUES.map((value) => ({
@@ -144,7 +161,7 @@ export function SearchFilterBar({
         symbol: AUTONOMY_ICONS[value],
       })),
     }),
-    [accounts, categories, classes],
+    [accounts, categories, classes, entities],
   );
 
   // Close on any press outside the bar + panel. The panel renders inline
@@ -238,7 +255,7 @@ export function SearchFilterBar({
     }
     if (field === "date" && filters.date) {
       const formatted = formatDateValue(filters.date.granularity, filters.date.value);
-      return filters.date.op === "on" ? formatted : `${filters.date.op} ${formatted}`;
+      return filters.date.op === "on" ? formatted : `${DATE_OP_CHIPS[filters.date.op]} ${formatted}`;
     }
     if (field !== "description" && field !== "amount" && field !== "date") {
       return labelsFor(field, checkboxValues(filters, field));
@@ -246,9 +263,9 @@ export function SearchFilterBar({
     return "";
   }
 
-  // `Description contains "uber"`, `Amount > -50`, `Date before Sep 2026`
+  // `Description contains "uber"`, `Amount > -50`, `Date before set 2026`
   // read as a phrase; list-style values take a colon: `Account: Nubank`,
-  // `Date: Sep 2026`.
+  // `Date: set 2026`.
   function readsAsSentence(field: Field): boolean {
     return field === "description" || field === "amount" || (field === "date" && filters.date?.op !== "on");
   }
@@ -257,8 +274,8 @@ export function SearchFilterBar({
 
   const suggestions = useMemo<Suggestion[]>(() => {
     const raw = text.trim();
-    const query = raw.toLowerCase();
-    const fieldMatches: Suggestion[] = FIELDS.filter((f) => !query || f.label.toLowerCase().includes(query)).map(
+    const query = fold(raw);
+    const fieldMatches: Suggestion[] = FIELDS.filter((f) => !query || fold(f.label).includes(query)).map(
       (f) => ({ kind: "field", field: f.field }),
     );
     if (!query) return fieldMatches;
@@ -273,16 +290,16 @@ export function SearchFilterBar({
       const current = checkboxValues(filters, field);
       for (const option of optionsByField[field]) {
         if (valueMatches.length >= MAX_VALUE_SUGGESTIONS) break;
-        if (!current.includes(option.value) && option.label.toLowerCase().includes(query)) {
+        if (!current.includes(option.value) && fold(option.label).includes(query)) {
           valueMatches.push({ kind: "value", field, option });
         }
       }
     }
 
-    // Typing the start of a field name ("cat", "amo") most likely means
+    // Typing the start of a field name ("cat", "val") most likely means
     // "that field", so it goes first; otherwise the ready-made filters lead,
-    // with Description contains "…" as the plain-typing default.
-    const fieldFirst = FIELDS.some((f) => f.label.toLowerCase().startsWith(query));
+    // with Descrição contém "…" as the plain-typing default.
+    const fieldFirst = FIELDS.some((f) => fold(f.label).startsWith(query));
     return fieldFirst ? [...fieldMatches, ...quick, ...valueMatches] : [...quick, ...valueMatches, ...fieldMatches];
   }, [text, filters, optionsByField]);
 
@@ -326,7 +343,7 @@ export function SearchFilterBar({
           title={title}
           ops={DESCRIPTION_OPS}
           initial={filters.description ?? { op: "contains", value: "" }}
-          placeholder="e.g. uber"
+          placeholder="ex.: uber"
           onApply={(description) => apply({ ...filters, description })}
           onBack={backToList}
         />
@@ -372,7 +389,7 @@ export function SearchFilterBar({
     if (suggestion.kind === "description") {
       return (
         <span className="truncate">
-          <span className="text-muted-foreground">Description contains </span>
+          <span className="text-muted-foreground">Descrição contém </span>
           <span className="font-medium">&quot;{suggestion.value}&quot;</span>
         </span>
       );
@@ -380,7 +397,7 @@ export function SearchFilterBar({
     if (suggestion.kind === "amount") {
       return (
         <span className="truncate">
-          <span className="text-muted-foreground">Amount = </span>
+          <span className="text-muted-foreground">Valor = </span>
           <span className="font-medium">{suggestion.value.replace(".", ",")}</span>
         </span>
       );
@@ -421,7 +438,7 @@ export function SearchFilterBar({
         )}
       >
         {isPending ? (
-          <Loader2Icon className="size-4 shrink-0 animate-spin text-muted-foreground" aria-label="Searching" />
+          <Loader2Icon className="size-4 shrink-0 animate-spin text-muted-foreground" aria-label="Buscando" />
         ) : (
           <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         )}
@@ -441,7 +458,7 @@ export function SearchFilterBar({
                 openEditor(field);
               }}
               className="truncate py-1 pl-2 pointer-coarse:py-2"
-              title={`Edit ${FIELD_LABELS[field]} filter`}
+              title={`Editar filtro ${FIELD_LABELS[field]}`}
             >
               <span className="text-muted-foreground">
                 {FIELD_LABELS[field]}
@@ -455,8 +472,8 @@ export function SearchFilterBar({
                 event.stopPropagation();
                 apply(withoutField(filters, field));
               }}
-              aria-label={`Remove ${FIELD_LABELS[field]} filter`}
-              title={`Remove ${FIELD_LABELS[field]} filter`}
+              aria-label={`Remover filtro ${FIELD_LABELS[field]}`}
+              title={`Remover filtro ${FIELD_LABELS[field]}`}
               className="rounded-md px-1.5 py-1 text-muted-foreground hover:text-foreground pointer-coarse:px-2.5 pointer-coarse:py-2"
             >
               <XIcon className="size-3" />
@@ -478,8 +495,8 @@ export function SearchFilterBar({
             setEditing(null);
           }}
           onKeyDown={onInputKeyDown}
-          placeholder={activeFields.length > 0 ? undefined : "Filter by account, category, description… or just type"}
-          aria-label="Add filter"
+          placeholder={activeFields.length > 0 ? undefined : "Filtre por conta, entidade, grupo, descrição… ou só digite"}
+          aria-label="Adicionar filtro"
           aria-expanded={open}
           role="combobox"
           aria-controls="search-filter-panel"
@@ -493,8 +510,8 @@ export function SearchFilterBar({
               event.stopPropagation();
               apply(EMPTY_FILTERS);
             }}
-            aria-label="Clear all filters"
-            title="Clear all filters"
+            aria-label="Limpar todos os filtros"
+            title="Limpar todos os filtros"
             className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:p-2.5"
           >
             <XIcon className="size-4" />
@@ -522,7 +539,7 @@ export function SearchFilterBar({
           {editing ? (
             renderEditor(editing)
           ) : (
-            <div role="listbox" aria-label="Filters" className="flex max-h-72 flex-col overflow-auto">
+            <div role="listbox" aria-label="Filtros" className="flex max-h-72 flex-col overflow-auto">
               {suggestions.map((suggestion, index) => (
                 <button
                   key={

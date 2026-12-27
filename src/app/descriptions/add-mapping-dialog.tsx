@@ -25,6 +25,7 @@ import { pickableCategories, pickableClasses } from "@/lib/classification";
 import type { Category, Class } from "@/lib/supabase/types";
 import { addMappedDescription, syncMappedDescriptions } from "./actions";
 import { CategoryOptionLabel } from "@/components/category-icon";
+import { errorMessage } from "@/lib/error-message";
 
 export function AddMappingDialog({
   categories,
@@ -77,10 +78,10 @@ export function AddMappingDialog({
         const count = await syncMappedDescriptions();
         setOpen(false);
         toast.success(
-          count === 1 ? "Mapping created — 1 transaction categorized." : `Mapping created — ${count} transactions categorized.`,
+          count === 1 ? "Regra criada: 1 transação classificada." : `Regra criada: ${count} transações classificadas.`,
         );
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to create mapping.");
+        setError(errorMessage(err, "Não foi possível criar a regra."));
       }
     });
   }
@@ -88,13 +89,13 @@ export function AddMappingDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {showTrigger && (
-        <DialogTrigger render={<Button variant="ghost" size="icon" aria-label="Add mapping" title="Add mapping" />}>
+        <DialogTrigger render={<Button variant="ghost" size="icon" aria-label="Adicionar regra" title="Adicionar regra" />}>
           <PlusIcon />
         </DialogTrigger>
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New description mapping</DialogTitle>
+          <DialogTitle>Nova regra de descrição</DialogTitle>
         </DialogHeader>
         <form
           id="add-mapping-form"
@@ -104,37 +105,37 @@ export function AddMappingDialog({
               await addMappedDescription(formData);
               setOpen(false);
             } catch (err) {
-              setError(err instanceof Error ? err.message : "Failed to create mapping.");
+              setError(errorMessage(err, "Não foi possível criar a regra."));
             }
           }}
           className="flex flex-col gap-4"
         >
           <div className="flex flex-col gap-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">Descrição</Label>
             <Input
               id="description"
               name="description"
               required
               autoFocus
-              placeholder="e.g. mercado"
+              placeholder="ex.: mercado"
               defaultValue={defaultDescription}
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="check_type">Operator</Label>
+            <Label htmlFor="check_type">Operador</Label>
             <Select name="check_type" defaultValue="equal_to">
               <SelectTrigger id="check_type">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="equal_to">Equal to</SelectItem>
-                <SelectItem value="starts_with">Starts with</SelectItem>
-                <SelectItem value="contains">Contains</SelectItem>
+                <SelectItem value="equal_to">Igual a</SelectItem>
+                <SelectItem value="starts_with">Começa com</SelectItem>
+                <SelectItem value="contains">Contém</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="category_id">Category</Label>
+            <Label htmlFor="category_id">Grupo</Label>
             <Select
               name="category_id"
               value={categoryId}
@@ -145,7 +146,7 @@ export function AddMappingDialog({
               required
             >
               <SelectTrigger id="category_id">
-                <SelectValue placeholder="Select a category" />
+                <SelectValue placeholder="Selecione um grupo" />
               </SelectTrigger>
               <SelectContent>
                 {pickableCategories(categories, categoryId).map((category) => (
@@ -157,7 +158,7 @@ export function AddMappingDialog({
             </Select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="class_id">Class</Label>
+            <Label htmlFor="class_id">Subgrupo</Label>
             <Select
               name="class_id"
               value={classId}
@@ -168,10 +169,10 @@ export function AddMappingDialog({
                 <SelectValue
                   placeholder={
                     !categoryId
-                      ? "Pick a category first"
+                      ? "Escolha o grupo antes"
                       : classesForCategory.length === 0
-                        ? "No classes"
-                        : "None"
+                        ? "Sem subgrupos"
+                        : "Nenhum"
                   }
                 />
               </SelectTrigger>
@@ -187,10 +188,10 @@ export function AddMappingDialog({
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={handleCreateAndSortUnmapped} disabled={isSyncingUnmapped}>
-              {isSyncingUnmapped ? "Sorting…" : "Create and sort unmapped"}
+              {isSyncingUnmapped ? "Classificando…" : "Criar e classificar pendentes"}
             </Button>
             <Button type="submit" form="add-mapping-form" disabled={isSyncingUnmapped}>
-              Create
+              Criar
             </Button>
           </DialogFooter>
         </form>

@@ -1,6 +1,6 @@
-import type { Account, Category, Class, Transaction } from "@/lib/supabase/types";
+import type { Account, Category, Class, Entity, Transaction } from "@/lib/supabase/types";
 
-export const SORT_KEYS = ["date", "description", "account", "category", "class", "amount", "balance"] as const;
+export const SORT_KEYS = ["date", "description", "entity", "account", "category", "class", "amount", "balance"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 
 export function isSortKey(value: string | undefined): value is SortKey {
@@ -9,16 +9,22 @@ export function isSortKey(value: string | undefined): value is SortKey {
 
 // The one ordering rule for transaction tables — Search sorts its results
 // with it on the server, the Dashboard's panel in the browser. Names sort
-// by the account/category/class name; a missing balance sorts lowest.
+// by the entity/account/category/class name; a missing balance sorts lowest.
 export function sortTransactions(
   transactions: Transaction[],
   sortKey: SortKey,
   sortDir: "asc" | "desc",
-  { accounts, categories, classes }: { accounts: Account[]; categories: Category[]; classes: Class[] },
+  {
+    accounts,
+    categories,
+    classes,
+    entities,
+  }: { accounts: Account[]; categories: Category[]; classes: Class[]; entities: Entity[] },
 ): Transaction[] {
   const accountNames = new Map(accounts.map((a) => [a.id, a.name]));
   const categoryNames = new Map(categories.map((c) => [c.id, c.name]));
   const classNames = new Map(classes.map((c) => [c.id, c.name]));
+  const entityNames = new Map(entities.map((e) => [e.id, e.name]));
   const nameOf = (names: Map<string, string>, id: string | null) => (id && names.get(id)) || "";
 
   return [...transactions].sort((a, b) => {
@@ -29,6 +35,9 @@ export function sortTransactions(
         break;
       case "description":
         cmp = a.description.localeCompare(b.description);
+        break;
+      case "entity":
+        cmp = nameOf(entityNames, a.entity_id).localeCompare(nameOf(entityNames, b.entity_id));
         break;
       case "account":
         cmp = nameOf(accountNames, a.account_id).localeCompare(nameOf(accountNames, b.account_id));

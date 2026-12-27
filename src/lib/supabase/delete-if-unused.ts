@@ -16,38 +16,43 @@ function plural(count: number, singular: string, pluralForm: string) {
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
 
+const REFERENCE_COLUMNS = { categories: "category_id", classes: "class_id", entities: "entity_id" } as const;
+type ReferenceColumn = (typeof REFERENCE_COLUMNS)[keyof typeof REFERENCE_COLUMNS];
+
 async function countReferences(supabase: SupabaseClient, table: string, column: string, id: string) {
   const { count } = await supabase.from(table).select("*", { count: "exact", head: true }).eq(column, id);
   return count ?? 0;
 }
 
-async function describeUsage(supabase: SupabaseClient, column: "category_id" | "class_id", id: string) {
-  const [transactions, mappings, budgetItems] = await Promise.all([
+async function describeUsage(supabase: SupabaseClient, column: ReferenceColumn, id: string) {
+  const [transactions, mappings, entities, budgetItems] = await Promise.all([
     countReferences(supabase, "transactions", column, id),
-    countReferences(supabase, "mapped_descriptions", column, id),
+    column === "entity_id" ? 0 : countReferences(supabase, "mapped_descriptions", column, id),
+    column === "entity_id" ? 0 : countReferences(supabase, "entities", column, id),
     column === "category_id" ? countReferences(supabase, "budget_items", column, id) : 0,
   ]);
   const parts = [
-    transactions > 0 && plural(transactions, "transaction", "transactions"),
-    mappings > 0 && plural(mappings, "description rule", "description rules"),
-    budgetItems > 0 && "the budget",
+    transactions > 0 && plural(transactions, "transação", "transações"),
+    mappings > 0 && plural(mappings, "regra de descrição", "regras de descrição"),
+    entities > 0 && plural(entities, "entidade", "entidades"),
+    budgetItems > 0 && "o orçamento",
   ].filter(Boolean);
-  return parts.length > 0 ? parts.join(", ") : "other records";
+  return parts.length > 0 ? parts.join(", ") : "outros registros";
 }
 
 /**
- * Deletes categories or classes one at a time, so a row the database refuses
+ * Deletes categories, classes or entities one at a time, so a row the database refuses
  * to delete because it's still in use doesn't block the rest. Returned as a
  * value rather than thrown, since Next.js hides thrown server-action error
  * messages in production.
  */
 export async function deleteIfUnused(
   supabase: SupabaseClient,
-  table: "categories" | "classes",
+  table: keyof typeof REFERENCE_COLUMNS,
   userId: string,
   ids: string[],
 ): Promise<DeleteResult> {
-  const column = table === "categories" ? "category_id" : "class_id";
+  const column = REFERENCE_COLUMNS[table];
   const messages: string[] = [];
   const inUseIds: string[] = [];
 
@@ -63,8 +68,8 @@ export async function deleteIfUnused(
 
     inUseIds.push(id);
     const { data: row } = await supabase.from(table).select("name").eq("id", id).single();
-    const name = (row?.name as string | undefined) ?? "This item";
-    messages.push(`"${name}" is in use (${await describeUsage(supabase, column, id)}) — deactivate it instead.`);
+    const name = (row?.name as string | undefined) ?? "Este item";
+    messages.push(`"${name}" está em uso (${await describeUsage(supabase, column, id)}). Desative em vez de excluir.`);
   }
 
   return { error: messages.length > 0 ? messages.join(" ") : null, inUseIds };

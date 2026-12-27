@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { deleteIfUnused, type DeleteResult } from "@/lib/supabase/delete-if-unused";
 
 function throwFriendlyError(message: string, code?: string): never {
-  if (code === "23505") throw new Error("A category with this name already exists.");
+  if (code === "23505") throw new Error("Já existe um grupo com esse nome.");
   throw new Error(message);
 }
 
@@ -14,7 +14,7 @@ export async function addCategory(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const name = (formData.get("name") as string).trim();
   const kind = formData.get("kind") as string;
@@ -37,7 +37,7 @@ export async function updateCategory(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const id = formData.get("id") as string;
   const name = (formData.get("name") as string).trim();
@@ -63,7 +63,7 @@ export async function deleteCategories(ids: string[]): Promise<DeleteResult> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   if (ids.length === 0) return { error: null, inUseIds: [] };
 
@@ -82,7 +82,7 @@ export async function setCategoriesActive(ids: string[], isActive: boolean) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   if (ids.length === 0) return;
 

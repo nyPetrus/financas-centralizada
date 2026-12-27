@@ -16,10 +16,10 @@ type AccountType = Account["type"];
 export const ACCOUNT_TYPES: AccountType[] = ["checking", "investment", "credit_card", "manual"];
 
 export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
-  checking: "Checking",
-  investment: "Investment",
-  credit_card: "Credit card",
-  manual: "Other",
+  checking: "Conta corrente",
+  investment: "Investimento",
+  credit_card: "Cartão de crédito",
+  manual: "Outra",
 };
 
 const ACCOUNT_TYPE_ICONS: Record<AccountType, LucideIcon> = {
@@ -70,7 +70,7 @@ export function AccountOptionLabel({ account }: { account: Pick<Account, "name" 
 // The tooltip keeps the actual source text.
 export function AccountSourceIcon({ account, className }: { account: Account; className?: string }) {
   const Icon = account.is_automatic ? PlugZapIcon : FileUpIcon;
-  const label = account.source ?? (account.is_automatic ? "Connected" : "Manual");
+  const label = account.source ?? (account.is_automatic ? "Conectada" : "Manual");
   return (
     <span title={label} className="inline-flex">
       <Icon className={cn("size-4", className)} aria-label={label} />

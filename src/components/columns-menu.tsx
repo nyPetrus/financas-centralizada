@@ -15,7 +15,7 @@ export function ColumnsMenu<K extends string>({
   hidden,
   onToggle,
   onMove,
-  label = "Columns",
+  label = "Colunas",
   icon = <Columns3Icon />,
 }: {
   columns: { key: K; label: string }[];
@@ -42,7 +42,7 @@ export function ColumnsMenu<K extends string>({
             <Checkbox
               checked={!hidden.has(column.key)}
               onCheckedChange={() => onToggle(column.key)}
-              aria-label={`Show ${column.label} column`}
+              aria-label={`Mostrar coluna ${column.label}`}
             />
             <span className="flex-1 text-sm">{column.label}</span>
             <Button
@@ -50,8 +50,8 @@ export function ColumnsMenu<K extends string>({
               size="icon-sm"
               disabled={index === 0}
               onClick={() => onMove(column.key, -1)}
-              aria-label={`Move ${column.label} column earlier`}
-              title={`Move ${column.label} column earlier`}
+              aria-label={`Mover coluna ${column.label} para antes`}
+              title={`Mover coluna ${column.label} para antes`}
             >
               <ChevronUpIcon />
             </Button>
@@ -60,8 +60,8 @@ export function ColumnsMenu<K extends string>({
               size="icon-sm"
               disabled={index === orderedColumns.length - 1}
               onClick={() => onMove(column.key, 1)}
-              aria-label={`Move ${column.label} column later`}
-              title={`Move ${column.label} column later`}
+              aria-label={`Mover coluna ${column.label} para depois`}
+              title={`Mover coluna ${column.label} para depois`}
             >
               <ChevronDownIcon />
             </Button>

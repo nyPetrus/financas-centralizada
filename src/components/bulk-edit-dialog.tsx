@@ -20,15 +20,21 @@ import {
 } from "@/components/ui/select";
 import { pickableCategories, pickableClasses } from "@/lib/classification";
 import { AutonomyOptionLabel } from "@/components/autonomy-icon";
-import type { Category, Class, Autonomy } from "@/lib/supabase/types";
-import { bulkUpdateClassification } from "@/app/transactions/actions";
+import { EntityPicker, NO_ENTITY } from "@/components/entity-picker";
+import type { Category, Class, Autonomy, Entity } from "@/lib/supabase/types";
+import { bulkUpdateClassification, type BulkClassificationUpdate } from "@/app/transactions/actions";
 import { CategoryOptionLabel } from "@/components/category-icon";
+import { errorMessage } from "@/lib/error-message";
 
 // Sentinels distinct from any real id/Autonomy value — see their use below.
 const NO_CHANGE = "__no_change__";
 const CLEAR = "__clear__";
+const ENTITY_OPTIONS = [
+  { value: NO_CHANGE, label: "Sem alteração" },
+  { value: CLEAR, label: NO_ENTITY.label },
+];
 
-// Batch-edits Category/Class/Autonomy across every selected transaction —
+// Batch-edits Entity/Category/Class/Autonomy across every selected transaction —
 // the Search page's selection toolbar "Edit" button. Each field defaults to
 // "No change" (the field is left out of the update entirely, per
 // bulkUpdateClassification's presence-based semantics) so the user can
@@ -40,6 +46,7 @@ export function BulkEditDialog({
   transactionIds,
   categories,
   classes,
+  entities,
   onSaved,
 }: {
   open: boolean;
@@ -47,8 +54,10 @@ export function BulkEditDialog({
   transactionIds: string[];
   categories: Category[];
   classes: Class[];
+  entities: Entity[];
   onSaved: () => void;
 }) {
+  const [entityValue, setEntityValue] = useState(NO_CHANGE);
   const [categoryValue, setCategoryValue] = useState(NO_CHANGE);
   const [classValue, setClassValue] = useState(NO_CHANGE);
   const [autonomyValue, setAutonomyValue] = useState(NO_CHANGE);
@@ -66,6 +75,7 @@ export function BulkEditDialog({
       : classes.filter((classItem) => classItem.is_active);
 
   function reset() {
+    setEntityValue(NO_CHANGE);
     setCategoryValue(NO_CHANGE);
     setClassValue(NO_CHANGE);
     setAutonomyValue(NO_CHANGE);
@@ -83,13 +93,14 @@ export function BulkEditDialog({
   }
 
   function handleSave() {
-    const updates: { category_id?: string | null; class_id?: string | null; autonomy?: Autonomy | null } = {};
+    const updates: BulkClassificationUpdate = {};
+    if (entityValue !== NO_CHANGE) updates.entity_id = entityValue === CLEAR ? null : entityValue;
     if (categoryValue !== NO_CHANGE) updates.category_id = categoryValue === CLEAR ? null : categoryValue;
     if (classValue !== NO_CHANGE) updates.class_id = classValue === CLEAR ? null : classValue;
     if (autonomyValue !== NO_CHANGE) updates.autonomy = autonomyValue === CLEAR ? null : (autonomyValue as Autonomy);
 
     if (Object.keys(updates).length === 0) {
-      setError("Choose at least one field to change.");
+      setError("Escolha pelo menos um campo para alterar.");
       return;
     }
 
@@ -99,14 +110,14 @@ export function BulkEditDialog({
         await bulkUpdateClassification(transactionIds, updates);
         toast.success(
           transactionIds.length === 1
-            ? "1 transaction updated."
-            : `${transactionIds.length} transactions updated.`,
+            ? "1 transação atualizada."
+            : `${transactionIds.length} transações atualizadas.`,
         );
         reset();
         onOpenChange(false);
         onSaved();
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to update transactions.");
+        setError(errorMessage(err, "Não foi possível atualizar as transações."));
       }
     });
   }
@@ -122,23 +133,29 @@ export function BulkEditDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            Edit {transactionIds.length === 1 ? "1 transaction" : `${transactionIds.length} transactions`}
+            Editar {transactionIds.length === 1 ? "1 transação" : `${transactionIds.length} transações`}
           </DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-4">
           <p className="text-sm text-muted-foreground">
-            Only the fields you change below are applied — leave a field on &ldquo;No change&rdquo; to keep each
-            transaction&rsquo;s own value.
+            Só os campos que você alterar abaixo são aplicados. Deixe em &ldquo;Sem alteração&rdquo; para manter o valor de cada transação.
           </p>
+          <EntityPicker
+            id="bulk-entity"
+            entities={entities}
+            value={entityValue}
+            onValueChange={setEntityValue}
+            extraOptions={ENTITY_OPTIONS}
+          />
           <div className="flex flex-col gap-2">
-            <Label htmlFor="bulk-category">Category</Label>
+            <Label htmlFor="bulk-category">Grupo</Label>
             <Select value={categoryValue} onValueChange={handleCategoryChange}>
               <SelectTrigger id="bulk-category" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_CHANGE}>No change</SelectItem>
-                <SelectItem value={CLEAR}>Uncategorized</SelectItem>
+                <SelectItem value={NO_CHANGE}>Sem alteração</SelectItem>
+                <SelectItem value={CLEAR}>Sem grupo</SelectItem>
                 {categoryOptions.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
                     <CategoryOptionLabel icon={category.icon} name={category.name} />
@@ -148,14 +165,14 @@ export function BulkEditDialog({
             </Select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="bulk-class">Class</Label>
+            <Label htmlFor="bulk-class">Subgrupo</Label>
             <Select value={classValue} onValueChange={(value) => setClassValue(value ?? NO_CHANGE)}>
               <SelectTrigger id="bulk-class" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_CHANGE}>No change</SelectItem>
-                <SelectItem value={CLEAR}>No class</SelectItem>
+                <SelectItem value={NO_CHANGE}>Sem alteração</SelectItem>
+                <SelectItem value={CLEAR}>Sem subgrupo</SelectItem>
                 {classOptions.map((classItem) => (
                   <SelectItem key={classItem.id} value={classItem.id}>
                     <CategoryOptionLabel icon={classItem.icon} name={classItem.name} />
@@ -165,14 +182,14 @@ export function BulkEditDialog({
             </Select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="bulk-autonomy">Autonomy</Label>
+            <Label htmlFor="bulk-autonomy">Autonomia</Label>
             <Select value={autonomyValue} onValueChange={(value) => setAutonomyValue(value ?? NO_CHANGE)}>
               <SelectTrigger id="bulk-autonomy" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_CHANGE}>No change</SelectItem>
-                <SelectItem value={CLEAR}>Class default</SelectItem>
+                <SelectItem value={NO_CHANGE}>Sem alteração</SelectItem>
+                <SelectItem value={CLEAR}>Padrão do subgrupo</SelectItem>
                 <SelectItem value="high"><AutonomyOptionLabel autonomy="high" /></SelectItem>
                 <SelectItem value="low"><AutonomyOptionLabel autonomy="low" /></SelectItem>
               </SelectContent>
@@ -182,7 +199,7 @@ export function BulkEditDialog({
         </div>
         <DialogFooter>
           <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving ? "Saving…" : "Save"}
+            {isSaving ? "Salvando…" : "Salvar"}
           </Button>
         </DialogFooter>
       </DialogContent>

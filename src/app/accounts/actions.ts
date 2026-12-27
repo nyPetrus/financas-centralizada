@@ -8,7 +8,7 @@ export async function addAccount(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const name = (formData.get("name") as string).trim();
   const type = formData.get("type") as string;
@@ -35,7 +35,7 @@ export async function updateAccount(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const id = formData.get("id") as string;
   const name = (formData.get("name") as string).trim();
@@ -65,7 +65,7 @@ export async function setAccountsActive(ids: string[], isActive: boolean) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   if (ids.length === 0) return;
 

@@ -48,7 +48,7 @@ export function MonthlyExecution({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
-        <span className="text-sm text-muted-foreground">Month</span>
+        <span className="text-sm text-muted-foreground">Mês</span>
         <Select value={String(month)} onValueChange={(v) => setMonth(Number(v))}>
           <SelectTrigger className="w-40 capitalize">
             <SelectValue />
@@ -65,18 +65,18 @@ export function MonthlyExecution({
 
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No planned or actual amounts for this month yet.
+          Nenhum valor planejado ou realizado neste mês ainda.
         </p>
       ) : (
         <div className="overflow-x-auto rounded-md border">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b bg-muted/50">
-                <th className="px-3 py-2 text-left font-medium">Category</th>
-                <th className="px-3 py-2 text-right font-medium">Planned</th>
-                <th className="px-3 py-2 text-right font-medium">Actual</th>
-                <th className="px-3 py-2 text-right font-medium">Variance</th>
-                <th className="px-3 py-2 text-left font-medium">Progress</th>
+                <th className="px-3 py-2 text-left font-medium">Grupo</th>
+                <th className="px-3 py-2 text-right font-medium">Planejado</th>
+                <th className="px-3 py-2 text-right font-medium">Realizado</th>
+                <th className="px-3 py-2 text-right font-medium">Diferença</th>
+                <th className="px-3 py-2 text-left font-medium">Progresso</th>
               </tr>
             </thead>
             <tbody>

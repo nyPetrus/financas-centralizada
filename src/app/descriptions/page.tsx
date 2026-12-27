@@ -1,14 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { fetchClasses } from "@/lib/supabase/fetch-classes";
+import { CHECK_TYPE_LABELS } from "@/lib/check-types";
 import type { Category, MappedDescription } from "@/lib/supabase/types";
 import { DescriptionsTable } from "./descriptions-table";
 import { isSortKey, type SortKey } from "./sort";
-
-const checkTypeLabels: Record<MappedDescription["check_type"], string> = {
-  equal_to: "Equal to",
-  starts_with: "Starts with",
-  contains: "Contains",
-};
 
 export default async function DescriptionsPage({
   searchParams,
@@ -47,7 +42,7 @@ export default async function DescriptionsPage({
         cmp = a.description.localeCompare(b.description);
         break;
       case "check_type":
-        cmp = checkTypeLabels[a.check_type].localeCompare(checkTypeLabels[b.check_type]);
+        cmp = CHECK_TYPE_LABELS[a.check_type].localeCompare(CHECK_TYPE_LABELS[b.check_type]);
         break;
       case "category": {
         const aName = categoriesById.get(a.category_id)?.name ?? "";
@@ -67,11 +62,11 @@ export default async function DescriptionsPage({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 sm:p-6">
-      <h1 className="text-2xl font-semibold max-md:text-lg">Descriptions</h1>
+      <h1 className="text-2xl font-semibold max-md:text-lg">Descrições</h1>
 
       {allCategories.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No categories yet. Create one on the Categories page first.
+          Nenhum grupo ainda. Crie um na página Grupos primeiro.
         </p>
       ) : (
         <DescriptionsTable

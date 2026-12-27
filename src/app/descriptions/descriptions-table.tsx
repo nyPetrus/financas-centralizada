@@ -47,12 +47,8 @@ import {
 import { AddMappingDialog } from "./add-mapping-dialog";
 import { SyncButton } from "./sync-button";
 import { type SortKey } from "./sort";
-
-const checkTypeLabels: Record<MappedDescription["check_type"], string> = {
-  equal_to: "Equal to",
-  starts_with: "Starts with",
-  contains: "Contains",
-};
+import { CHECK_TYPE_LABELS } from "@/lib/check-types";
+import { errorMessage } from "@/lib/error-message";
 
 const COLUMNS: {
   key: SortKey;
@@ -62,11 +58,11 @@ const COLUMNS: {
   headerIcon?: LucideIcon;
   headerIconOnly?: boolean;
 }[] = [
-  { key: "description", label: "Description", cellClassName: "max-w-64 truncate" },
-  { key: "check_type", label: "Operator" },
+  { key: "description", label: "Descrição", cellClassName: "max-w-64 truncate" },
+  { key: "check_type", label: "Operador" },
   {
     key: "category",
-    label: "Category",
+    label: "Grupo",
     align: "center",
     cellClassName: "text-center",
     headerIcon: BoxIcon,
@@ -74,7 +70,7 @@ const COLUMNS: {
   },
   {
     key: "class",
-    label: "Class",
+    label: "Subgrupo",
     align: "center",
     cellClassName: "text-center",
     headerIcon: TagIcon,
@@ -125,7 +121,7 @@ export function DescriptionsTable({
       case "description":
         return <span title={mapping.description}>{mapping.description}</span>;
       case "check_type":
-        return <Badge variant="secondary">{checkTypeLabels[mapping.check_type]}</Badge>;
+        return <Badge variant="secondary">{CHECK_TYPE_LABELS[mapping.check_type]}</Badge>;
       case "category": {
         const category = categoriesById.get(mapping.category_id);
         return category ? (
@@ -178,25 +174,25 @@ export function DescriptionsTable({
         const count = await syncMappedDescriptions();
         setEditingMapping(null);
         toast.success(
-          count === 1 ? "Mapping saved — 1 transaction categorized." : `Mapping saved — ${count} transactions categorized.`,
+          count === 1 ? "Regra salva: 1 transação classificada." : `Regra salva: ${count} transações classificadas.`,
         );
       } catch (err) {
-        setActionError(err instanceof Error ? err.message : "Failed to update mapping.");
+        setActionError(errorMessage(err, "Não foi possível atualizar a regra."));
       }
     });
   }
 
   function handleDelete() {
     if (selected.size === 0) return;
-    const label = selected.size === 1 ? "this mapping" : `these ${selected.size} mappings`;
-    if (!window.confirm(`Delete ${label}?`)) return;
+    const label = selected.size === 1 ? "esta regra" : `estas ${selected.size} regras`;
+    if (!window.confirm(`Excluir ${label}?`)) return;
     setActionError(null);
     startDelete(async () => {
       try {
         await deleteMappedDescriptions(Array.from(selected));
         clearSelection();
       } catch (err) {
-        setActionError(err instanceof Error ? err.message : "Failed to delete.");
+        setActionError(errorMessage(err, "Não foi possível excluir."));
       }
     });
   }
@@ -212,7 +208,7 @@ export function DescriptionsTable({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           {selected.size > 0 ? (
-            <span className="text-sm text-muted-foreground">{selected.size} selected</span>
+            <span className="text-sm text-muted-foreground">{selected.size === 1 ? "1 selecionada" : `${selected.size} selecionadas`}</span>
           ) : (
             <AddMappingDialog categories={categories} classes={classes} />
           )}
@@ -232,7 +228,7 @@ export function DescriptionsTable({
       {actionError && <p className="text-sm text-destructive">{actionError}</p>}
 
       {mappings.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No mapped descriptions yet.</p>
+        <p className="text-sm text-muted-foreground">Nenhuma regra de descrição ainda.</p>
       ) : (
         <Table>
           <TableHeader>
@@ -242,7 +238,7 @@ export function DescriptionsTable({
                   checked={allSelected}
                   indeterminate={someSelected}
                   onCheckedChange={toggleAll}
-                  aria-label="Select all mappings"
+                  aria-label="Selecionar todas as regras"
                 />
               </TableHead>
               {visibleColumns.map((column) => (
@@ -263,7 +259,7 @@ export function DescriptionsTable({
                   <Checkbox
                     checked={selected.has(mapping.description)}
                     onCheckedChange={() => toggleOne(mapping.description)}
-                    aria-label={`Select mapping for ${mapping.description}`}
+                    aria-label={`Selecionar regra de ${mapping.description}`}
                     className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[checked]:opacity-100 pointer-coarse:opacity-100"
                   />
                 </TableCell>
@@ -282,7 +278,7 @@ export function DescriptionsTable({
         <Dialog open={editingMapping !== null} onOpenChange={(open) => !open && setEditingMapping(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Edit mapping</DialogTitle>
+              <DialogTitle>Editar regra</DialogTitle>
             </DialogHeader>
             <form
               id={`edit-mapping-${editingMapping.description}`}
@@ -294,7 +290,7 @@ export function DescriptionsTable({
                     await updateMappedDescription(formData);
                     setEditingMapping(null);
                   } catch (err) {
-                    setActionError(err instanceof Error ? err.message : "Failed to update mapping.");
+                    setActionError(errorMessage(err, "Não foi possível atualizar a regra."));
                   }
                 });
               }}
@@ -302,7 +298,7 @@ export function DescriptionsTable({
             >
               <input type="hidden" name="original_description" value={editingMapping.description} />
               <div className="flex flex-col gap-2">
-                <Label htmlFor="description">Description</Label>
+                <Label htmlFor="description">Descrição</Label>
                 <Input
                   id="description"
                   name="description"
@@ -311,20 +307,20 @@ export function DescriptionsTable({
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="check_type">Operator</Label>
+                <Label htmlFor="check_type">Operador</Label>
                 <Select name="check_type" defaultValue={editingMapping.check_type}>
                   <SelectTrigger id="check_type">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="equal_to">Equal to</SelectItem>
-                    <SelectItem value="starts_with">Starts with</SelectItem>
-                    <SelectItem value="contains">Contains</SelectItem>
+                    <SelectItem value="equal_to">Igual a</SelectItem>
+                    <SelectItem value="starts_with">Começa com</SelectItem>
+                    <SelectItem value="contains">Contém</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="category_id">Category</Label>
+                <Label htmlFor="category_id">Grupo</Label>
                 <Select
                   name="category_id"
                   value={editCategoryId}
@@ -334,7 +330,7 @@ export function DescriptionsTable({
                   }}
                 >
                   <SelectTrigger id="category_id">
-                    <SelectValue placeholder="Select a category" />
+                    <SelectValue placeholder="Selecione um grupo" />
                   </SelectTrigger>
                   <SelectContent>
                     {pickableCategories(categories, editCategoryId).map((category) => (
@@ -346,7 +342,7 @@ export function DescriptionsTable({
                 </Select>
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="class_id">Class</Label>
+                <Label htmlFor="class_id">Subgrupo</Label>
                 <Select
                   name="class_id"
                   value={editClassId}
@@ -357,10 +353,10 @@ export function DescriptionsTable({
                     <SelectValue
                       placeholder={
                         !editCategoryId
-                          ? "Pick a category first"
+                          ? "Escolha o grupo antes"
                           : editClassesForCategory.length === 0
-                            ? "No classes"
-                            : "None"
+                            ? "Sem subgrupos"
+                            : "Nenhum"
                       }
                     />
                   </SelectTrigger>
@@ -375,10 +371,10 @@ export function DescriptionsTable({
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={handleSaveAndSortUnmapped} disabled={isEditBusy}>
-                  {isSyncingUnmapped ? "Sorting…" : "Sort unmapped"}
+                  {isSyncingUnmapped ? "Classificando…" : "Classificar pendentes"}
                 </Button>
                 <Button type="submit" form={`edit-mapping-${editingMapping.description}`} disabled={isEditBusy}>
-                  {isSavingEdit ? "Saving…" : "Save"}
+                  {isSavingEdit ? "Salvando…" : "Salvar"}
                 </Button>
               </DialogFooter>
             </form>

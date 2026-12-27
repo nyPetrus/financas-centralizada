@@ -61,6 +61,7 @@ import { AddCategoryDialog } from "./add-category-dialog";
 import { LinkClassDialog } from "./link-class-dialog";
 import { type SortKey } from "./sort";
 import { TransactionTypeOptionLabel } from "@/components/transaction-type-option-label";
+import { errorMessage } from "@/lib/error-message";
 
 // One category and the classes linked to it, in display order. `category` is
 // null for the trailing "(No category)" group of unlinked classes.
@@ -75,9 +76,9 @@ type TreeRow =
 const NO_CATEGORY_KEY = "none";
 
 const kindLabels: Record<Category["kind"], string> = {
-  income: "Income",
-  expense: "Expense",
-  transfer: "Transfer",
+  income: "Receita",
+  expense: "Despesa",
+  transfer: "Transferência",
 };
 
 const COLUMNS: {
@@ -87,10 +88,10 @@ const COLUMNS: {
   headerIcon?: LucideIcon;
   headerIconOnly?: boolean;
 }[] = [
-  { key: "name", label: "Name", cellClassName: "max-w-96 font-medium", headerIcon: BoxIcon },
-  { key: "type", label: "Type", cellClassName: "text-center" },
-  { key: "classes", label: "Classes", cellClassName: "text-center", headerIcon: TagIcon, headerIconOnly: true },
-  { key: "autonomy", label: "Autonomy", cellClassName: "text-center", headerIcon: LockOpenIcon, headerIconOnly: true },
+  { key: "name", label: "Nome", cellClassName: "max-w-96 font-medium", headerIcon: BoxIcon },
+  { key: "type", label: "Tipo", cellClassName: "text-center" },
+  { key: "classes", label: "Subgrupos", cellClassName: "text-center", headerIcon: TagIcon, headerIconOnly: true },
+  { key: "autonomy", label: "Autonomia", cellClassName: "text-center", headerIcon: LockOpenIcon, headerIconOnly: true },
 ];
 
 const DEFAULT_COLUMN_ORDER = COLUMNS.map((column) => column.key);
@@ -225,7 +226,7 @@ export function CategoriesTable({
         ]);
         clearSelection();
       } catch (err) {
-        setActionError(err instanceof Error ? err.message : "Failed to update.");
+        setActionError(errorMessage(err, "Não foi possível atualizar."));
       }
     });
   }
@@ -235,10 +236,10 @@ export function CategoriesTable({
   function handleDelete() {
     const type = selectedCategories.length > 0 ? "category" : "class";
     const ids = type === "category" ? selectedCategories.map((c) => c.id) : selectedClasses.map((c) => c.id);
-    const noun = type === "category" ? ["category", "categories"] : ["class", "classes"];
-    const label = ids.length === 1 ? `this ${noun[0]}` : `these ${ids.length} ${noun[1]}`;
-    const extra = type === "class" ? " This removes it from every category it's in." : "";
-    if (!window.confirm(`Delete ${label}?${extra} Ones still in use will be skipped.`)) return;
+    const noun = type === "category" ? ["grupo", "grupos"] : ["subgrupo", "subgrupos"];
+    const label = ids.length === 1 ? `este ${noun[0]}` : `estes ${ids.length} ${noun[1]}`;
+    const extra = type === "category" ? "" : ids.length === 1 ? " Ele sai de todos os grupos em que está." : " Eles saem de todos os grupos em que estão.";
+    if (!window.confirm(`Excluir ${label}?${extra} O que ainda estiver em uso não será excluído.`)) return;
     resetMessages();
     startDelete(async () => {
       try {
@@ -247,7 +248,7 @@ export function CategoriesTable({
         setActionError(result.error);
         if (result.inUseIds.length > 0) setInUse({ type, ids: result.inUseIds });
       } catch (err) {
-        setActionError(err instanceof Error ? err.message : "Failed to delete.");
+        setActionError(errorMessage(err, "Não foi possível excluir."));
       }
     });
   }
@@ -263,7 +264,7 @@ export function CategoriesTable({
         clearSelection();
         setActionError(result.error);
       } catch (err) {
-        setActionError(err instanceof Error ? err.message : "Failed to remove.");
+        setActionError(errorMessage(err, "Não foi possível remover."));
       }
     });
   }
@@ -285,7 +286,7 @@ export function CategoriesTable({
     const expandSole = () => setExpanded((prev) => new Set(prev).add(soleCategory.id));
     extraActions.push(
       {
-        label: "Add class",
+        label: "Adicionar subgrupo",
         icon: PlusIcon,
         onClick: () => {
           expandSole();
@@ -293,7 +294,7 @@ export function CategoriesTable({
         },
       },
       {
-        label: "Link existing class",
+        label: "Vincular subgrupo existente",
         icon: LinkIcon,
         onClick: () => {
           expandSole();
@@ -307,7 +308,7 @@ export function CategoriesTable({
     selectedLinks.length > 0 &&
     selectedLinks.every((row) => row.categoryId !== null)
   ) {
-    extraActions.push({ label: "Remove from category", icon: UnlinkIcon, onClick: handleUnlink });
+    extraActions.push({ label: "Remover do grupo", icon: UnlinkIcon, onClick: handleUnlink });
   }
 
   const anyActive =
@@ -334,14 +335,14 @@ export function CategoriesTable({
               <span className="size-4 shrink-0" />
             )}
             <span className={cn("min-w-0 truncate", !category && "italic text-muted-foreground")}>
-              {category ? category.name : "(No category)"}
+              {category ? category.name : "(Sem grupo)"}
             </span>
-            {category && !category.is_active && <Badge variant="outline">Inactive</Badge>}
+            {category && !category.is_active && <Badge variant="outline">Inativo</Badge>}
           </div>
         );
       case "type":
-        // Symbol only, name as tooltip (see the symbol-display rule in
-        // table-page-conventions). Same size/weight as the Dashboard
+        // Symbol only, name as tooltip (see the symbol-display
+        // skill). Same size/weight as the Dashboard
         // dynamic table's Type symbol.
         return category ? (
           <span
@@ -373,10 +374,10 @@ export function CategoriesTable({
           <div className="flex items-center gap-2 pl-6 font-normal">
             <CategoryIcon icon={classItem.icon} className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 truncate">{classItem.name}</span>
-            {!classItem.is_active && <Badge variant="outline">Inactive</Badge>}
+            {!classItem.is_active && <Badge variant="outline">Inativo</Badge>}
             {alsoIn.length > 0 && (
               <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                also in
+                também em
                 {alsoIn.map((category) => (
                   <span key={category.id} title={category.name} className="inline-flex">
                     <CategoryIcon icon={category.icon} className="size-3.5" />
@@ -409,22 +410,22 @@ export function CategoriesTable({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           {selected.size > 0 ? (
-            <span className="text-sm text-muted-foreground">{selected.size} selected</span>
+            <span className="text-sm text-muted-foreground">{selected.size === 1 ? "1 selecionado" : `${selected.size} selecionados`}</span>
           ) : (
             <DropdownMenu>
               <DropdownMenuTrigger
-                render={<Button variant="ghost" size="icon" aria-label="Add category or class" title="Add category or class" />}
+                render={<Button variant="ghost" size="icon" aria-label="Adicionar grupo ou subgrupo" title="Adicionar grupo ou subgrupo" />}
               >
                 <PlusIcon />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
                 <DropdownMenuItem onClick={() => setAddCategoryOpen(true)}>
                   <BoxIcon />
-                  Category
+                  Grupo
                 </DropdownMenuItem>
                 <DropdownMenuItem disabled={categories.length === 0} onClick={() => setAddClassFor("")}>
                   <TagIcon />
-                  Class
+                  Subgrupo
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -443,12 +444,12 @@ export function CategoriesTable({
         <div className="flex items-center gap-2">
           {visibleGroups.length > 0 && (
             <Button variant="ghost" size="sm" onClick={toggleExpandAll}>
-              {allExpanded ? "Collapse all" : "Expand all"}
+              {allExpanded ? "Recolher tudo" : "Expandir tudo"}
             </Button>
           )}
           {inactiveCount > 0 && (
             <Button variant="ghost" size="sm" onClick={() => setShowInactive(!showInactive)}>
-              {showInactive ? "Hide inactive" : `Show inactive (${inactiveCount})`}
+              {showInactive ? "Ocultar inativos" : `Mostrar inativos (${inactiveCount})`}
             </Button>
           )}
           <ColumnsMenu columns={COLUMNS} order={columnOrder} hidden={hiddenColumns} onToggle={toggleColumn} onMove={moveColumn} />
@@ -466,14 +467,14 @@ export function CategoriesTable({
                 inUse.type === "category" ? setActive(inUse.ids, [], false) : setActive([], inUse.ids, false)
               }
             >
-              Deactivate instead
+              Desativar em vez de excluir
             </Button>
           )}
         </div>
       )}
 
       {visibleGroups.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No categories yet.</p>
+        <p className="text-sm text-muted-foreground">Nenhum grupo ainda.</p>
       ) : (
         <Table>
           <TableHeader>
@@ -483,7 +484,7 @@ export function CategoriesTable({
                   checked={allSelected}
                   indeterminate={someSelected}
                   onCheckedChange={toggleAll}
-                  aria-label="Select all rows"
+                  aria-label="Selecionar todas as linhas"
                 />
               </TableHead>
               {visibleColumns.map((column) => (
@@ -513,7 +514,7 @@ export function CategoriesTable({
                         <Checkbox
                           checked={selected.has(rowKey)}
                           onCheckedChange={() => toggleOne(rowKey)}
-                          aria-label={`Select ${group.category.name}`}
+                          aria-label={`Selecionar ${group.category.name}`}
                           className={checkboxClassName}
                         />
                       )}
@@ -525,7 +526,7 @@ export function CategoriesTable({
                         // Dashboard's dynamic table (no separate toggle).
                         onClick={column.key === "name" && canExpand ? () => toggleExpanded(key) : undefined}
                         title={
-                          column.key === "name" && canExpand ? (isExpanded ? "Hide classes" : "Show classes") : undefined
+                          column.key === "name" && canExpand ? (isExpanded ? "Ocultar subgrupos" : "Mostrar subgrupos") : undefined
                         }
                         className={cn(column.cellClassName, column.key === "name" && canExpand && "cursor-pointer select-none")}
                       >
@@ -545,7 +546,7 @@ export function CategoriesTable({
                             <Checkbox
                               checked={selected.has(classRowKey)}
                               onCheckedChange={() => toggleOne(classRowKey)}
-                              aria-label={`Select ${classItem.name}`}
+                              aria-label={`Selecionar ${classItem.name}`}
                               className={checkboxClassName}
                             />
                           </TableCell>
@@ -591,7 +592,7 @@ export function CategoriesTable({
         <Dialog open={editingCategory !== null} onOpenChange={(open) => !open && setEditingCategory(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Edit category</DialogTitle>
+              <DialogTitle>Editar grupo</DialogTitle>
             </DialogHeader>
             <form
               id={`edit-category-${editingCategory.id}`}
@@ -602,7 +603,7 @@ export function CategoriesTable({
                     await updateCategory(formData);
                     setEditingCategory(null);
                   } catch (err) {
-                    setActionError(err instanceof Error ? err.message : "Failed to update category.");
+                    setActionError(errorMessage(err, "Não foi possível atualizar o grupo."));
                   }
                 });
               }}
@@ -610,11 +611,11 @@ export function CategoriesTable({
             >
               <input type="hidden" name="id" value={editingCategory.id} />
               <div className="flex flex-col gap-2">
-                <Label htmlFor="name">Name</Label>
+                <Label htmlFor="name">Nome</Label>
                 <Input id="name" name="name" defaultValue={editingCategory.name} required />
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="kind">Type</Label>
+                <Label htmlFor="kind">Tipo</Label>
                 <Select name="kind" defaultValue={editingCategory.kind}>
                   <SelectTrigger id="kind">
                     <SelectValue />
@@ -627,12 +628,12 @@ export function CategoriesTable({
                 </Select>
               </div>
               <div className="flex flex-col gap-2">
-                <Label>Icon</Label>
+                <Label>Ícone</Label>
                 <IconSwatchPicker name="icon" value={editIcon} onChange={setEditIcon} />
               </div>
               <DialogFooter>
                 <Button type="submit" form={`edit-category-${editingCategory.id}`} disabled={isSavingEdit}>
-                  {isSavingEdit ? "Saving…" : "Save"}
+                  {isSavingEdit ? "Salvando…" : "Salvar"}
                 </Button>
               </DialogFooter>
             </form>
@@ -644,7 +645,7 @@ export function CategoriesTable({
         <Dialog open={editingClass !== null} onOpenChange={(open) => !open && setEditingClass(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Edit class</DialogTitle>
+              <DialogTitle>Editar subgrupo</DialogTitle>
             </DialogHeader>
             <form
               id={`edit-class-${editingClass.id}`}
@@ -656,7 +657,7 @@ export function CategoriesTable({
                     if (result.error) setActionError(result.error);
                     else setEditingClass(null);
                   } catch (err) {
-                    setActionError(err instanceof Error ? err.message : "Failed to update class.");
+                    setActionError(errorMessage(err, "Não foi possível atualizar o subgrupo."));
                   }
                 });
               }}
@@ -666,7 +667,7 @@ export function CategoriesTable({
               <ClassFormFields categories={categories} classItem={editingClass} />
               <DialogFooter>
                 <Button type="submit" form={`edit-class-${editingClass.id}`} disabled={isSavingEdit}>
-                  {isSavingEdit ? "Saving…" : "Save"}
+                  {isSavingEdit ? "Salvando…" : "Salvar"}
                 </Button>
               </DialogFooter>
             </form>

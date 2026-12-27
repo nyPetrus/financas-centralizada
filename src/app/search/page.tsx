@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchClasses } from "@/lib/supabase/fetch-classes";
+import { fetchEntities } from "@/lib/supabase/fetch-entities";
 import type { Account, Category, Transaction } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
 import { SearchFilterBar } from "./filter-bar";
@@ -10,6 +11,7 @@ import {
   effectiveAutonomyValue,
   EMPTY_FILTERS,
   hasAnyFilter,
+  NO_ENTITY_VALUE,
   parseFilters,
   UNCATEGORIZED_VALUE,
   UNCLASSED_VALUE,
@@ -30,7 +32,7 @@ function formatCurrency(value: number) {
   return new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 }
 
-// Checkbox filters (account/category/class) are OR semantics: match any
+// Checkbox filters (account/entity/category/class) are OR semantics: match any
 // checked value. `noneValue`, when present among `values`, means "column is
 // null" (Uncategorized/Unclassed) — combined with real ids via `.or()` when
 // both are checked at once, since `.in()` alone never matches NULL rows.
@@ -61,6 +63,7 @@ function buildQuery(supabase: SupabaseClient, filters: ParsedFilters) {
   let query = supabase.from("transactions").select("*");
 
   query = applyCheckboxFilter(query, "account_id", filters.accounts);
+  query = applyCheckboxFilter(query, "entity_id", filters.entities, NO_ENTITY_VALUE);
   query = applyCheckboxFilter(query, "category_id", filters.categories, UNCATEGORIZED_VALUE);
   query = applyCheckboxFilter(query, "class_id", filters.classes, UNCLASSED_VALUE);
 
@@ -102,7 +105,7 @@ async function runSearch(supabase: SupabaseClient, filters: ParsedFilters): Prom
   const rows: Transaction[] = [];
 
   for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await buildQuery(supabase, filters).range(offset, offset + pageSize - 1);
+    const { data, error } = await buildQuery(supabase, filters).order("id").range(offset, offset + pageSize - 1);
     if (error) throw new Error(error.message);
     if (!data || data.length === 0) break;
 
@@ -143,11 +146,13 @@ export default async function SearchPage({
     { data: accounts, error: accError },
     { data: categories, error: catError },
     allClasses,
+    entities,
     results,
   ] = await Promise.all([
     supabase.from("accounts").select("*").order("name"),
     supabase.from("categories").select("*").order("name"),
     fetchClasses(supabase),
+    fetchEntities(supabase),
     searchActive ? runSearch(supabase, filters) : Promise.resolve([]),
   ]);
 
@@ -174,6 +179,7 @@ export default async function SearchPage({
     accounts: allAccounts,
     categories: allCategories,
     classes: allClasses,
+    entities,
   });
 
   // Signed sum, same as the Amount column and every other aggregate in the
@@ -184,15 +190,15 @@ export default async function SearchPage({
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
-      <h1 className="text-2xl font-semibold max-md:sr-only">Search</h1>
+      <h1 className="text-2xl font-semibold max-md:sr-only">Busca</h1>
 
-      <SearchFilterBar accounts={allAccounts} categories={allCategories} classes={allClasses} filters={filters} />
+      <SearchFilterBar accounts={allAccounts} categories={allCategories} classes={allClasses} entities={entities} filters={filters} />
 
       {searchActive && (
         <>
           <div className="flex items-center gap-2 rounded-md border px-4 py-3 text-sm">
             <span className="font-medium">
-              {sortedResults.length === 1 ? "1 transaction" : `${sortedResults.length} transactions`}
+              {sortedResults.length === 1 ? "1 transação" : `${sortedResults.length} transações`}
             </span>
             <span className="text-muted-foreground">·</span>
             <span className="text-muted-foreground">Total:</span>
@@ -206,6 +212,7 @@ export default async function SearchPage({
             accounts={allAccounts}
             categories={allCategories}
             classes={allClasses}
+            entities={entities}
             sortKey={sortKey}
             sortDir={sortDir}
           />

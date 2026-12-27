@@ -35,6 +35,27 @@ export type MappedDescription = {
   created_at: string;
 };
 
+// How the bank writes an entity's name; matched like a description rule.
+export type EntityPattern = {
+  text: string;
+  check_type: MappedDescription["check_type"];
+};
+
+// Who the money went to or came from. The classification is an optional
+// default for its future transactions.
+export type Entity = {
+  id: string;
+  user_id: string;
+  name: string;
+  category_id: string | null;
+  class_id: string | null;
+  autonomy: Autonomy | null;
+  is_active: boolean;
+  created_at: string;
+  // entity_patterns rows, filled in by fetchEntities — not a real column.
+  patterns: EntityPattern[];
+};
+
 export type Account = {
   id: string;
   user_id: string;
@@ -58,6 +79,7 @@ export type Transaction = {
   id: string;
   user_id: string;
   account_id: string;
+  entity_id: string | null;
   category_id: string | null;
   class_id: string | null;
   date: string;

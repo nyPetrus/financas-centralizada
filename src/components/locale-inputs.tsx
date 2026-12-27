@@ -35,7 +35,7 @@ export function AmountInput({ name, defaultValue, fixed = true, required, ...pro
   const invalid = text.trim() !== "" && value === null;
 
   useEffect(() => {
-    ref.current?.setCustomValidity(invalid ? "Use comma for decimals, e.g. -50,00" : "");
+    ref.current?.setCustomValidity(invalid ? "Use vírgula nos decimais, ex.: -50,00" : "");
   }, [invalid]);
 
   return (
@@ -88,7 +88,7 @@ export function DateInput({
   const invalid = text.trim() !== "" && iso === null;
 
   useEffect(() => {
-    ref.current?.setCustomValidity(invalid ? "Use dd/mm/aaaa, e.g. 05/10/2026" : "");
+    ref.current?.setCustomValidity(invalid ? "Use dd/mm/aaaa, ex.: 05/10/2026" : "");
   }, [invalid]);
 
   const selected = iso ? new Date(`${iso}T00:00:00`) : undefined;
@@ -117,8 +117,8 @@ export function DateInput({
               variant="ghost"
               size="icon-sm"
               className="absolute top-1/2 right-0.5 -translate-y-1/2 text-muted-foreground"
-              aria-label="Pick a date"
-              title="Pick a date"
+              aria-label="Escolher data"
+              title="Escolher data"
             />
           }
         >

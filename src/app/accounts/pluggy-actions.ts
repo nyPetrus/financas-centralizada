@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { classifyAfterLoad } from "@/lib/supabase/classify-pending";
 import { pluggyClient } from "@/lib/pluggy/client";
 import type { Item, Transaction } from "pluggy-sdk";
 
@@ -10,7 +11,7 @@ export async function getPluggyConnectToken() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const { accessToken } = await pluggyClient.createConnectToken(undefined, {
     clientUserId: user.id,
@@ -125,21 +126,21 @@ export async function syncPluggyItem(itemId: string) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) throw new Error("Sua sessão expirou. Entre de novo.");
 
   const item = await waitForPluggyUpdate(itemId, 40_000);
 
   if (item.status === "UPDATING" || item.status === "MERGING") {
-    throw new Error("Your bank is still updating — press Sync again in a moment.");
+    throw new Error("Seu banco ainda está atualizando. Clique em Sincronizar de novo daqui a pouco.");
   }
   if (item.status === "LOGIN_ERROR") {
-    throw new Error('This bank connection needs to be reconnected — use "Connect bank" to sign in again.');
+    throw new Error('A conexão com este banco precisa ser refeita. Em Contas, clique em "+" e depois em "Conectar" para entrar de novo.');
   }
   if (item.status === "WAITING_USER_INPUT" || item.status === "WAITING_USER_ACTION") {
-    throw new Error('This bank needs additional confirmation (e.g. a code or app approval) — use "Connect bank" to complete it.');
+    throw new Error('Este banco pede mais uma confirmação (um código ou aprovação no aplicativo). Em Contas, clique em "+" e depois em "Conectar" para concluir.');
   }
   if (item.status === "OUTDATED") {
-    throw new Error("Your bank couldn't be updated just now — press Sync to try again.");
+    throw new Error("Não foi possível atualizar seu banco agora. Clique em Sincronizar para tentar de novo.");
   }
 
   // Fetch both BANK and CREDIT accounts for this item.
@@ -277,7 +278,11 @@ export async function syncPluggyItem(itemId: string) {
     }
   }
 
+  await classifyAfterLoad(supabase, user.id);
+
   revalidatePath("/accounts");
   revalidatePath("/search");
+  revalidatePath("/entities");
   revalidatePath("/budget");
+  revalidatePath("/");
 }
