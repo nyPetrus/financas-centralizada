@@ -73,6 +73,19 @@ escolha feita enquanto a classificação rodava.
 8. **Conferência** com os critérios da spec, comparando os totais por mês com os
    da cópia.
 
+## Complemento: IOF junto da compra
+
+- **Situação:** aguarda a aprovação de Nayme, com a regra na [spec](spec.md)
+
+| Parte | Mudança |
+| --- | --- |
+| `src/lib/` (arquivo novo) | Acha a compra de cada IOF, separado do banco para poder ser testado |
+| `classify-pending.ts` | Depois da classificação de hoje, passa o IOF pendente por essa busca. Lê também as compras já classificadas do mesmo cartão nos dias próximos |
+| Banco e telas | Nada muda |
+
+Testes: IOF com e sem nome, valor com 1 centavo de diferença, ajuste a crédito,
+duas compras possíveis, compra ainda sem grupo e cartão diferente.
+
 ## Testes
 
 O projeto ainda não tem testes. Entra o `vitest`, com o comando `npm test`:
