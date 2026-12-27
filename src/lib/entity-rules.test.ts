@@ -65,6 +65,7 @@ describe("limpeza do nome", () => {
     ["loja 24", "loja 24"],
     ["pão de açúcar", "pão de açúcar"],
     ["silva-souza advocacia", "silva-souza advocacia"],
+    ["silva &amp; souza ltda", "silva & souza ltda"],
   ])("%s", (raw, name) => expect(cleanName(raw)).toBe(name));
 });
 
@@ -83,15 +84,17 @@ describe("onde está o nome", () => {
 });
 
 describe("entidades criadas", () => {
-  it("cria a partir da segunda transação e junta origens e acentos", () => {
+  it("cria já na primeira transação e junta origens e acentos", () => {
     const { created, entityByTransaction } = plan([
       "pix enviado para jose da silva",
       "compra no débito|josé da silva 1/2",
       "compra no débito|loja única",
     ]);
-    expect(created).toHaveLength(1);
+    expect(created).toHaveLength(2);
     expect(created[0]).toMatchObject({ name: "josé da silva", source_name: "jose da silva", is_generated: true });
-    expect([...entityByTransaction.keys()]).toEqual(["0", "1"]);
+    expect(created[1]).toMatchObject({ name: "loja única", source_name: "loja unica" });
+    expect([...entityByTransaction.keys()]).toEqual(["0", "1", "2"]);
+    expect(entityByTransaction.get("1")).toBe(created[0]);
   });
 
   it("usa a entidade que já tem o nome, mesmo com uma transação só", () => {
@@ -126,7 +129,7 @@ describe("entidades criadas", () => {
     const list = transactions("estorno de loja", "estorno de loja", "compra loja", "compra loja");
     list[3].entity_id = "outra";
     const groups = groupByName(list, [], rules);
-    expect(groups.map((group) => [group.name, group.transactionIds, nameOutcome(group)])).toEqual([["loja", ["2"], "waiting"]]);
+    expect(groups.map((group) => [group.name, group.transactionIds, nameOutcome(group)])).toEqual([["loja", ["2"], "new"]]);
   });
 
   it("aplica o padrão da entidade encontrada pelo nome", () => {

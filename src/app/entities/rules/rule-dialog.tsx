@@ -21,8 +21,6 @@ function outcomeLabel(row: PreviewRow) {
       return "Vira entidade";
     case "existing":
       return row.entityName ? `Entra em ${row.entityName}` : "Entra na que já existe";
-    case "waiting":
-      return "Espera a 2ª transação";
     case "inactive":
       return "Entidade inativa";
     case "ignored":

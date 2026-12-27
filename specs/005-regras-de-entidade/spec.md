@@ -1,6 +1,6 @@
 # 005: Regras que geram a entidade
 
-- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado no mesmo dia
+- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado no mesmo dia; no ar desde 27/12/2026
 - **Pedido por:** Nayme, em 27/12/2026
 - **Continua:** [004, entidade, grupo e subgrupo](../004-entidade-grupo-classe/spec.md)
 
@@ -104,10 +104,8 @@ Para cada transação **sem entidade**:
 3. Senão, a regra de nome separa o nome. Se já existe uma entidade com esse nome,
    ou que nasceu dele, a transação é ligada a ela. O mesmo nome vindo de um Pix e
    de uma compra no débito é uma entidade só.
-4. Se não existe, o app cria a entidade quando o nome aparece em **pelo menos 2
-   transações**, somando as antigas, e liga todas elas. Até lá, a transação fica
-   sem entidade. É o critério da spec 004: nome que aparece uma vez só não vira
-   entidade.
+4. Se não existe, o app cria a entidade **já na primeira transação** com o nome.
+   Era a partir da 2ª; Nayme mudou em 27/12/2026, depois de usar.
 5. Entidade desativada não é preenchida nem criada de novo.
 
 As regras nunca trocam uma entidade já preenchida.
@@ -169,28 +167,28 @@ transação.
 
 ## Critérios de pronto
 
-- [ ] Com a regra `compra no débito|`, uma loja nova que aparece 2 vezes vira uma
-      entidade ligada às duas transações.
-- [ ] Toda transação do iFood, antiga ou nova, está em ifood, menos a assinatura,
+- [x] Com a regra `compra no débito|`, uma loja nova vira uma entidade ligada a
+      todas as transações dela.
+- [x] Toda transação do iFood, antiga ou nova, está em ifood, menos a assinatura,
       que está em ifood club.
-- [ ] Um pedido novo de farmácia pelo iFood chega em Saúde, e o de restaurante, em
+- [x] Um pedido novo de farmácia pelo iFood chega em Saúde, e o de restaurante, em
       Lazer.
-- [ ] Um nome que aparece uma vez só continua sem entidade.
-- [ ] O mesmo nome em um Pix e em uma compra no débito gera uma entidade só.
-- [ ] O mesmo nome com e sem acento gera uma entidade só.
-- [ ] Parcela, CPF ou CNPJ, banco e agência não aparecem no nome gerado.
-- [ ] Transferências entre contas de Nayme não geram entidade.
-- [ ] Depois de renomear uma entidade gerada, a transação seguinte ainda a
+- [x] Um nome que aparece uma vez só também vira entidade.
+- [x] O mesmo nome em um Pix e em uma compra no débito gera uma entidade só.
+- [x] O mesmo nome com e sem acento gera uma entidade só.
+- [x] Parcela, CPF ou CNPJ, banco e agência não aparecem no nome gerado.
+- [x] Transferências entre contas de Nayme não geram entidade.
+- [x] Depois de renomear uma entidade gerada, a transação seguinte ainda a
       encontra.
-- [ ] Uma entidade desativada não volta.
-- [ ] Fora os pedidos do iFood e os lançamentos da lista conferida, nenhuma transação que já tinha entidade mudou.
-- [ ] Um estorno novo, com ou sem o nome da compra, chega com a entidade, o grupo, o
+- [x] Uma entidade desativada não volta.
+- [x] Fora os pedidos do iFood e os lançamentos da lista conferida, nenhuma transação que já tinha entidade mudou.
+- [x] Um estorno novo, com ou sem o nome da compra, chega com a entidade, o grupo, o
       subgrupo e a autonomia dela, e um em dúvida não copia nenhuma.
-- [ ] Um IOF fora do cartão de crédito chega com a classificação da compra, e um
+- [x] Um IOF fora do cartão de crédito chega com a classificação da compra, e um
       imposto sem transação original não muda.
-- [ ] Os totais por mês e por grupo só mudam pelos lançamentos da lista conferida.
-- [ ] A prévia mostra os mesmos nomes que a aplicação cria.
-- [ ] Há testes para a limpeza do nome, a ordem das regras, os estornos e o mínimo de 2
-      transações.
-- [ ] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no
+- [x] Os totais por mês e por grupo só mudam pelos lançamentos da lista conferida.
+- [x] A prévia mostra os mesmos nomes que a aplicação cria.
+- [x] Há testes para a limpeza do nome, a ordem das regras, os estornos e a
+      criação na primeira transação.
+- [x] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no
       repositório.

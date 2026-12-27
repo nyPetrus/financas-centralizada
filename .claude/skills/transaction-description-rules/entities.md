@@ -40,8 +40,8 @@ entities (`entity_rules`). The logic is in `lib/entity-rules.ts`.
   the text and the rest is the name) and `ignore` ("Não gerar entidade"), which
   wins over it. The texts of existing entities win over both.
 - `cleanName` drops what isn't the name: installment, CPF or CNPJ, bank, branch.
-- **An entity is created from the 2nd transaction with the name**, counting old
-  ones still without an entity. It has no defaults and shows "Automática"
+- **An entity is created from the first transaction with the name**, by the user's
+  choice. It has no defaults and shows "Automática"
   (`is_generated`) until someone edits it.
 - **`source_name` is the name as the bank writes it, without accents.** It keeps
   recognizing the entity after a rename and must not be edited.
