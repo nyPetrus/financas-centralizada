@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 type Option = { value: string; label: string };
 
 export const NO_ENTITY: Option = { value: "", label: "Sem entidade" };
+const DEFAULT_OPTIONS = [NO_ENTITY];
 
 /**
  * The entity picker: looks like a Select, but its list has a search box,
@@ -24,7 +25,8 @@ export function EntityPicker({
   entities,
   value,
   onValueChange,
-  extraOptions = [NO_ENTITY],
+  extraOptions = DEFAULT_OPTIONS,
+  hideLabel = false,
 }: {
   id?: string;
   name?: string;
@@ -32,6 +34,8 @@ export function EntityPicker({
   value: string;
   onValueChange: (value: string) => void;
   extraOptions?: Option[];
+  /** When the field around it is already labeled. */
+  hideLabel?: boolean;
 }) {
   const options = useMemo<Option[]>(
     () => [
@@ -46,7 +50,9 @@ export function EntityPicker({
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <Label htmlFor={id}>Entidade</Label>
+      <Label htmlFor={id} className={hideLabel ? "sr-only" : undefined}>
+        Entidade
+      </Label>
       {name && <input type="hidden" name={name} value={value} />}
       <Combobox.Root
         items={options}

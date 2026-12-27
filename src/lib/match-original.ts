@@ -1,6 +1,5 @@
 import type { ClassifiableTransaction, ClassificationPatch } from "@/lib/classify-transactions";
 import { comparisonKey } from "@/lib/text-match";
-import type { Transaction } from "@/lib/supabase/types";
 
 // Finds the transaction that a refund, a return or a tax belongs to, so both
 // get the same classification. Free of the database so it can be tested. See
@@ -37,8 +36,10 @@ const NAMED_REFUND = [
 const PAYMENT_PREFIX =
   /^(?:pix enviado para |pix recebido de |transferencia (?:enviada|recebida)(?: pelo pix)?(?: - |\|)|compra no debito(?: via nupay)?\|)/;
 
-export type AccountTransaction = ClassifiableTransaction &
-  Pick<Transaction, "account_id" | "date" | "amount" | "class_id">;
+/** Fills the *_filled_by columns when the value came from the original. */
+export const FROM_ORIGINAL = "original";
+
+export type AccountTransaction = ClassifiableTransaction;
 
 type FollowUpKind =
   | { type: "unnamed-iof" | "adjustment" | "unnamed-refund" }
@@ -201,11 +202,19 @@ export function classifyFollowUps(
 
     const [original] = originals;
     const patch: ClassificationPatch = {};
-    if (!followUp.entity_id && original.entity_id) patch.entity_id = original.entity_id;
+    if (!followUp.entity_id && original.entity_id) {
+      patch.entity_id = original.entity_id;
+      patch.entity_filled_by = FROM_ORIGINAL;
+    }
     if (!followUp.category_id && original.category_id) {
       patch.category_id = original.category_id;
+      patch.category_filled_by = FROM_ORIGINAL;
       patch.class_id = original.class_id;
-      if (!followUp.autonomy && original.autonomy) patch.autonomy = original.autonomy;
+      patch.class_filled_by = original.class_id ? FROM_ORIGINAL : null;
+      if (!followUp.autonomy && original.autonomy) {
+        patch.autonomy = original.autonomy;
+        patch.autonomy_filled_by = FROM_ORIGINAL;
+      }
     }
     results.set(followUp.id, { patch, waitsForCategory: !original.category_id });
   }

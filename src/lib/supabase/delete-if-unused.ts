@@ -16,7 +16,7 @@ function plural(count: number, singular: string, pluralForm: string) {
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
 
-const REFERENCE_COLUMNS = { categories: "category_id", classes: "class_id", entities: "entity_id" } as const;
+const REFERENCE_COLUMNS = { categories: "category_id", classes: "class_id" } as const;
 type ReferenceColumn = (typeof REFERENCE_COLUMNS)[keyof typeof REFERENCE_COLUMNS];
 
 async function countReferences(supabase: SupabaseClient, table: string, column: string, id: string) {
@@ -24,24 +24,34 @@ async function countReferences(supabase: SupabaseClient, table: string, column: 
   return count ?? 0;
 }
 
+// Rules that fill it in or check for it.
+async function countRules(supabase: SupabaseClient, column: ReferenceColumn, id: string) {
+  const [results, conditions] = await Promise.all([
+    supabase.from("rules").select("id").eq(`set_${column}`, id),
+    supabase.from("rule_targets").select("rule_id").eq(column, id),
+  ]);
+  return new Set([
+    ...(results.data ?? []).map((rule) => rule.id as string),
+    ...(conditions.data ?? []).map((target) => target.rule_id as string),
+  ]).size;
+}
+
 async function describeUsage(supabase: SupabaseClient, column: ReferenceColumn, id: string) {
-  const [transactions, mappings, entities, budgetItems] = await Promise.all([
+  const [transactions, rules, budgetItems] = await Promise.all([
     countReferences(supabase, "transactions", column, id),
-    column === "entity_id" ? 0 : countReferences(supabase, "mapped_descriptions", column, id),
-    column === "entity_id" ? 0 : countReferences(supabase, "entities", column, id),
+    countRules(supabase, column, id),
     column === "category_id" ? countReferences(supabase, "budget_items", column, id) : 0,
   ]);
   const parts = [
     transactions > 0 && plural(transactions, "transação", "transações"),
-    mappings > 0 && plural(mappings, "regra de descrição", "regras de descrição"),
-    entities > 0 && plural(entities, "entidade", "entidades"),
+    rules > 0 && plural(rules, "regra", "regras"),
     budgetItems > 0 && "o orçamento",
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(", ") : "outros registros";
 }
 
 /**
- * Deletes categories, classes or entities one at a time, so a row the database refuses
+ * Deletes categories or classes one at a time, so a row the database refuses
  * to delete because it's still in use doesn't block the rest. Returned as a
  * value rather than thrown, since Next.js hides thrown server-action error
  * messages in production.

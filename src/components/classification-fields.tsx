@@ -17,7 +17,7 @@ import { CategoryOptionLabel } from "@/components/category-icon";
 const NONE = "__none__";
 
 // The Category + Class (+ optional Autonomy override) pickers shared by every
-// transaction and description-mapping dialog. Posts `category_id`,
+// transaction and rule dialog. Posts `category_id`,
 // `class_id` and — when `autonomy` is passed — `autonomy` ("default" | "high"
 // | "low"; "default" means no override). `clearable` adds an option that
 // empties each picker.
@@ -31,6 +31,8 @@ export function ClassificationFields({
   autonomy,
   onAutonomyChange,
   clearable = false,
+  classCategoryIds = [],
+  autonomyEmptyLabel,
 }: {
   categories: Category[];
   classes: Class[];
@@ -41,9 +43,20 @@ export function ClassificationFields({
   autonomy?: Autonomy | null;
   onAutonomyChange?: (value: Autonomy | null) => void;
   clearable?: boolean;
+  // With no category picked, offer the classes that belong to all of these.
+  classCategoryIds?: string[];
+  // Names the empty autonomy option, "Padrão do subgrupo" by default.
+  autonomyEmptyLabel?: string;
 }) {
   const categoryOptions = pickableCategories(categories, categoryId);
-  const classOptions = pickableClasses(classes, categoryId, classId);
+  const classOptions = categoryId
+    ? pickableClasses(classes, categoryId, classId)
+    : classCategoryIds.length > 0
+      ? pickableClasses(classes, classCategoryIds[0], classId).filter((classItem) =>
+          classCategoryIds.every((id) => classItem.category_ids.includes(id)),
+        )
+      : [];
+  const canPickClass = categoryId !== null || classCategoryIds.length > 0;
   const selectedClass = classId ? classes.find((c) => c.id === classId) : undefined;
   const classDefault = selectedClass?.autonomy;
 
@@ -79,11 +92,11 @@ export function ClassificationFields({
             name="class_id"
             value={classId}
             onValueChange={(value) => onClassChange(value === NONE ? null : value)}
-            disabled={!categoryId || classOptions.length === 0}
+            disabled={!canPickClass || classOptions.length === 0}
           >
             <SelectTrigger id="class_id" className="max-w-full">
               <SelectValue
-                placeholder={!categoryId ? "Escolha o grupo antes" : classOptions.length === 0 ? "Sem subgrupos" : "Nenhum"}
+                placeholder={!canPickClass ? "Escolha o grupo antes" : classOptions.length === 0 ? "Sem subgrupos" : "Nenhum"}
               />
             </SelectTrigger>
             <SelectContent>
@@ -110,7 +123,11 @@ export function ClassificationFields({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="default">
-                Padrão do subgrupo (<AutonomyOptionLabel autonomy={classDefault ?? DEFAULT_AUTONOMY} />)
+                {autonomyEmptyLabel ?? (
+                  <>
+                    Padrão do subgrupo (<AutonomyOptionLabel autonomy={classDefault ?? DEFAULT_AUTONOMY} />)
+                  </>
+                )}
               </SelectItem>
               <SelectItem value="high"><AutonomyOptionLabel autonomy="high" /></SelectItem>
               <SelectItem value="low"><AutonomyOptionLabel autonomy="low" /></SelectItem>

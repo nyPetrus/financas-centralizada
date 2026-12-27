@@ -20,8 +20,7 @@ function friendlyError(message: string, code?: string) {
 function revalidateClassPages() {
   revalidatePath("/categories");
   revalidatePath("/search");
-  revalidatePath("/descriptions");
-  revalidatePath("/entities");
+  revalidatePath("/rules");
   revalidatePath("/");
 }
 

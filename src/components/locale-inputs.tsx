@@ -16,8 +16,10 @@ import { brDateToISO, formatBRNumberInput, isoToBRDate, parseBRNumber } from "@/
 
 type AmountInputProps = {
   id?: string;
-  name: string;
+  name?: string;
   defaultValue?: number | null;
+  // For forms that keep their values in state; null while empty or invalid.
+  onValueChange?: (value: number | null) => void;
   // Money amounts pad to two decimals; budget cells show plain numbers.
   fixed?: boolean;
   required?: boolean;
@@ -26,7 +28,7 @@ type AmountInputProps = {
   "aria-label"?: string;
 };
 
-export function AmountInput({ name, defaultValue, fixed = true, required, ...props }: AmountInputProps) {
+export function AmountInput({ name, defaultValue, onValueChange, fixed = true, required, ...props }: AmountInputProps) {
   const [text, setText] = useState(
     defaultValue === null || defaultValue === undefined ? "" : formatBRNumberInput(defaultValue, { fixed }),
   );
@@ -48,10 +50,13 @@ export function AmountInput({ name, defaultValue, fixed = true, required, ...pro
         autoComplete="off"
         required={required}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          onValueChange?.(parseBRNumber(e.target.value));
+        }}
         aria-invalid={invalid || undefined}
       />
-      <input type="hidden" name={name} value={value === null ? "" : String(value)} />
+      {name && <input type="hidden" name={name} value={value === null ? "" : String(value)} />}
     </>
   );
 }
@@ -73,12 +78,15 @@ export function DateInput({
   id,
   name,
   defaultValue,
+  onValueChange,
   required,
 }: {
   id?: string;
-  name: string;
+  name?: string;
   // ISO "2026-10-05".
   defaultValue?: string;
+  // For forms that keep their values in state; null while empty or invalid.
+  onValueChange?: (iso: string | null) => void;
   required?: boolean;
 }) {
   const [text, setText] = useState(defaultValue ? isoToBRDate(defaultValue) : "");
@@ -90,6 +98,11 @@ export function DateInput({
   useEffect(() => {
     ref.current?.setCustomValidity(invalid ? "Use dd/mm/aaaa, ex.: 05/10/2026" : "");
   }, [invalid]);
+
+  function changeText(next: string) {
+    setText(next);
+    onValueChange?.(brDateToISO(next));
+  }
 
   const selected = iso ? new Date(`${iso}T00:00:00`) : undefined;
 
@@ -104,11 +117,11 @@ export function DateInput({
         placeholder="dd/mm/aaaa"
         required={required}
         value={text}
-        onChange={(e) => setText(maskDate(e.target.value))}
+        onChange={(e) => changeText(maskDate(e.target.value))}
         aria-invalid={invalid || undefined}
         className="pr-8"
       />
-      <input type="hidden" name={name} value={iso ?? ""} />
+      {name && <input type="hidden" name={name} value={iso ?? ""} />}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
@@ -132,7 +145,7 @@ export function DateInput({
             defaultMonth={selected ?? new Date()}
             onSelect={(date) => {
               if (!date) return;
-              setText(`${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`);
+              changeText(`${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`);
               setOpen(false);
             }}
           />

@@ -1,6 +1,6 @@
 # 007: Página única de regras
 
-- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aguardando aprovação
+- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado no mesmo dia
 - **Pedido por:** Nayme, em 27/12/2026
 - **Continua:** [004](../004-entidade-grupo-classe/spec.md), [005](../005-regras-de-entidade/spec.md) e
   [006](../006-juntar-entidades/spec.md)

@@ -2,7 +2,6 @@
 
 import { useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
 import {
   BanknoteIcon,
   BoxIcon,
@@ -52,17 +51,14 @@ import { useInactiveFilter } from "@/hooks/use-inactive-filter";
 import { TransactionCardList } from "@/components/transaction-card-list";
 import { ClassificationFields } from "@/components/classification-fields";
 import { EntityPicker } from "@/components/entity-picker";
+import type { RuleInput } from "@/lib/rule-input";
 import { withEntityDefaults } from "@/lib/classify-transactions";
 import type { Account, Category, Class, Autonomy, Entity, Transaction } from "@/lib/supabase/types";
 import { type SortKey } from "@/lib/transaction-sort";
-import {
-  setTransactionsActive,
-  syncDescriptionsFromTransactions,
-  updateTransaction,
-} from "@/app/transactions/actions";
+import { setTransactionsActive, updateTransaction } from "@/app/transactions/actions";
 import { AddTransactionDialog } from "@/app/transactions/add-transaction-dialog";
-import { AddMappingDialog } from "@/app/descriptions/add-mapping-dialog";
-import { EntityDialog } from "@/app/entities/entity-dialog";
+import { RuleDialog } from "@/app/rules/rule-dialog";
+import { FilledByNotes } from "@/components/filled-by-notes";
 import { BulkEditDialog } from "@/components/bulk-edit-dialog";
 import { errorMessage } from "@/lib/error-message";
 
@@ -139,13 +135,27 @@ const COLUMNS: {
   { key: "balance", label: "Saldo", align: "right", cellClassName: "text-right whitespace-nowrap" },
 ];
 
+// A new rule that gives the same classification to the same description.
+function ruleFromTransaction(
+  transaction: Pick<Transaction, "description" | "entity_id" | "category_id" | "class_id" | "autonomy">,
+): Partial<RuleInput> {
+  return {
+    texts: [{ text: transaction.description, check_type: "equal_to" }],
+    entity_action: transaction.entity_id ? "set" : "none",
+    set_entity_id: transaction.entity_id,
+    set_category_id: transaction.category_id,
+    set_class_id: transaction.class_id,
+    set_autonomy: transaction.autonomy,
+  };
+}
+
 const DEFAULT_COLUMN_ORDER = COLUMNS.map((column) => column.key);
 
 /**
  * The app's transaction table, shared by Search (`SearchTable`) and the
  * Dashboard's click-to-filter panel (`DashboardTransactionsTable`): columns,
  * row selection, the toolbar and its "⋮", show inactive, the Columns menu,
- * the single-row edit / bulk edit / map-description dialogs, and the phone
+ * the single-row edit / bulk edit / new rule dialogs, and the phone
  * card list. It renders `transactions` in the order given — the caller owns
  * sorting (Search via the URL and the server, the Dashboard in local state)
  * and hears about sort clicks through `onSortChange`; with `sortHref` the
@@ -186,10 +196,9 @@ export function TransactionsTable({
   compactRows?: boolean;
   // Shown when there are no rows; omitted, nothing renders there.
   emptyMessage?: string;
-  // Extra page-wide toolbar buttons, after Add (Search's Sync descriptions).
+  // Extra page-wide toolbar buttons, after Add (Search's "Aplicar regras").
   toolbarExtra?: ReactNode;
 }) {
-  const [isSyncing, startSync] = useTransition();
   const [isTogglingActive, startToggleActive] = useTransition();
   const [isSavingEdit, startSaveEdit] = useTransition();
   const [actionError, setActionError] = useState<string | null>(null);
@@ -198,8 +207,7 @@ export function TransactionsTable({
   const [editCategoryId, setEditCategoryId] = useState<string | null>(null);
   const [editClassId, setEditClassId] = useState<string | null>(null);
   const [editAutonomy, setEditAutonomy] = useState<Autonomy | null>(null);
-  const [mappingPrefill, setMappingPrefill] = useState<string | null>(null);
-  const [entitySource, setEntitySource] = useState<Transaction | null>(null);
+  const [ruleDefaults, setRuleDefaults] = useState<Partial<RuleInput> | null>(null);
   const [bulkEditOpen, setBulkEditOpen] = useState(false);
   const editFormRef = useRef<HTMLFormElement>(null);
   const { hidden: hiddenColumns, order: columnOrder, toggle: toggleColumn, move: moveColumn } =
@@ -325,7 +333,7 @@ export function TransactionsTable({
     setEditAutonomy(next.autonomy);
   }
 
-  function handleSaveAndSyncDescription() {
+  function handleSaveAndCreateRule() {
     const form = editFormRef.current;
     if (!form) return;
     if (!form.reportValidity()) return;
@@ -336,7 +344,15 @@ export function TransactionsTable({
         await updateTransaction(formData);
         const description = (formData.get("description") as string).trim().toLowerCase();
         setEditingTransaction(null);
-        setMappingPrefill(description);
+        setRuleDefaults(
+          ruleFromTransaction({
+            description,
+            entity_id: editEntityId || null,
+            category_id: editCategoryId,
+            class_id: editClassId,
+            autonomy: editAutonomy,
+          }),
+        );
       } catch (err) {
         setActionError(errorMessage(err, "Não foi possível salvar a transação."));
       }
@@ -351,20 +367,6 @@ export function TransactionsTable({
         clearSelection();
       } catch (err) {
         setActionError(errorMessage(err, "Não foi possível atualizar."));
-      }
-    });
-  }
-
-  function handleSyncRow(transaction: Transaction) {
-    setActionError(null);
-    startSync(async () => {
-      try {
-        const count = await syncDescriptionsFromTransactions([transaction.id]);
-        toast.success(
-          count === 1 ? "Regra criada: 1 transação classificada." : `Regra criada: ${count} transações classificadas.`,
-        );
-      } catch (err) {
-        setActionError(errorMessage(err, "Não foi possível criar a regra."));
       }
     });
   }
@@ -393,12 +395,7 @@ export function TransactionsTable({
               // One row opens the full edit dialog; several open the batch
               // Entity/Category/Class/Autonomy editor — one Edit either way.
               onEdit={soleSelectedRow ? () => openEditDialog(soleSelectedRow) : () => setBulkEditOpen(true)}
-              extraActions={
-                soleSelectedRow && !soleSelectedRow.entity_id
-                  ? [{ label: "Criar entidade", icon: StoreIcon, onClick: () => setEntitySource(soleSelectedRow) }]
-                  : []
-              }
-              onCreateRule={soleSelectedRow?.category_id ? () => handleSyncRow(soleSelectedRow) : undefined}
+              onCreateRule={soleSelectedRow ? () => setRuleDefaults(ruleFromTransaction(soleSelectedRow)) : undefined}
               onDeactivate={
                 selectedTransactions.some((transaction) => !transaction.is_hidden)
                   ? () => setActive(Array.from(selected), false)
@@ -409,7 +406,7 @@ export function TransactionsTable({
                   ? () => setActive(Array.from(selected), true)
                   : undefined
               }
-              disabled={isSyncing || isTogglingActive}
+              disabled={isTogglingActive}
             />
           )}
         </div>
@@ -576,11 +573,12 @@ export function TransactionsTable({
                 autonomy={editAutonomy}
                 onAutonomyChange={setEditAutonomy}
               />
+              <FilledByNotes transactionId={editingTransaction.id} />
               <DialogFooter>
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={handleSaveAndSyncDescription}
+                  onClick={handleSaveAndCreateRule}
                   disabled={isSavingEdit}
                 >
                   Salvar e criar regra
@@ -594,33 +592,14 @@ export function TransactionsTable({
         </Dialog>
       )}
 
-      {mappingPrefill !== null && (
-        <AddMappingDialog
+      {ruleDefaults && (
+        <RuleDialog
+          defaults={ruleDefaults}
+          accounts={accounts}
           categories={categories}
           classes={classes}
-          defaultDescription={mappingPrefill}
-          defaultCategoryId={editCategoryId}
-          defaultClassId={editClassId}
-          open
-          onOpenChange={(next) => {
-            if (!next) setMappingPrefill(null);
-          }}
-          showTrigger={false}
-        />
-      )}
-
-      {entitySource && (
-        <EntityDialog
-          defaults={{
-            name: entitySource.description,
-            patterns: [{ text: entitySource.description, check_type: "equal_to" }],
-            category_id: entitySource.category_id,
-            class_id: entitySource.class_id,
-            autonomy: entitySource.autonomy,
-          }}
-          categories={categories}
-          classes={classes}
-          onClose={() => setEntitySource(null)}
+          entities={entities}
+          onClose={() => setRuleDefaults(null)}
         />
       )}
 

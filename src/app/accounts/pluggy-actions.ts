@@ -282,7 +282,7 @@ export async function syncPluggyItem(itemId: string) {
 
   revalidatePath("/accounts");
   revalidatePath("/search");
-  revalidatePath("/entities");
+  revalidatePath("/rules");
   revalidatePath("/budget");
   revalidatePath("/");
 }
