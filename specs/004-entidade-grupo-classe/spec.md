@@ -173,7 +173,9 @@ que o IOF e o crédito que o anula fiquem **sempre** com a classificação da co
       uma regra de descrição sirva.
 - [x] Entidade, grupo ou subgrupo escolhidos à mão continuam iguais depois de
       sincronizar e de aplicar as regras.
-- [x] Os totais de receita, despesa e saldo por mês são iguais antes e depois.
+- [x] Os totais de receita, despesa e saldo por mês são iguais antes e depois,
+      menos o que vem de transações que não tinham grupo e do IOF que estava em
+      Transfer.
 - [x] Fora as assinaturas digitais da lista conferida, nenhuma transação que já
       tinha grupo mudou de grupo ou subgrupo.
 - [x] O grupo Assinaturas mostra o total das assinaturas digitais, dividido por
