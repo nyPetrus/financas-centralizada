@@ -38,11 +38,26 @@ continuam como estão.
 3. A entidade é opcional na transação. Sem entidade, a tela mostra a descrição,
    como hoje.
 4. Em pedidos por aplicativo de entrega, a entidade é a loja, quando o nome dela
-   aparece. Taxas, gorjetas e assinatura do aplicativo são do próprio aplicativo.
+   aparece. Taxas e gorjetas são do próprio aplicativo.
 5. Transferências entre contas de Nayme não têm entidade.
 6. Estorno e IOF ficam com a entidade, o grupo e a classe da compra, quando a
    descrição diz qual foi a compra.
 7. A descrição original do banco nunca é alterada.
+
+### Assinaturas
+
+Assinatura é uma forma de pagar, não um motivo de gasto. Por isso deixa de ser
+classe e vira uma **marca** de sim ou não na transação.
+
+1. O grupo e a classe dizem para que a assinatura serve. A de um aplicativo de
+   entrega fica em Delivery, e a de vídeo, em Streaming.
+2. A entidade guarda se é assinatura, e a transação recebe a marca dela. Nayme
+   pode mudar a marca em uma transação, e essa escolha não é trocada depois.
+3. Quando uma empresa vende outras coisas além da assinatura, a assinatura é uma
+   entidade própria. Se dois textos de reconhecimento servirem, vale o mais
+   específico, pela mesma ordem das regras de hoje.
+4. A busca filtra por assinatura e mostra o total, somando todos os grupos.
+5. É só essa marca. O app não ganha etiquetas livres.
 
 ### Classificação automática
 
@@ -87,11 +102,14 @@ Classes do grupo Pessoal:
 1. "Suporte" é **renomeado** para "Pessoal", em vez de apagado. As classes
    Compras e Outros, as regras e o orçamento ligados a ele continuam valendo.
 2. O que está em "Suporte / Assinaturas" é dividido entre as classes de Pessoal,
-   e as regras de descrição também. Nayme confere a lista antes da mudança. A
-   classe Assinaturas continua existindo nos outros grupos que a usam.
-3. Trocar a classe de uma transação antiga não muda a autonomia que ela tem
+   e as regras de descrição também. Nas transações antigas, a marca de
+   assinatura é preenchida antes da troca.
+3. A classe Assinaturas deixa de existir também nos outros grupos. O que estiver
+   nela vai para a classe que diz para que serve. Nayme confere a lista completa
+   antes da mudança.
+4. Trocar a classe de uma transação antiga não muda a autonomia que ela tem
    hoje.
-4. Os outros grupos e classes não mudam.
+5. Os outros grupos e classes não mudam.
 
 ### Telas
 
@@ -128,8 +146,11 @@ Classes do grupo Pessoal:
 - [ ] Entidade, grupo ou classe escolhidos à mão continuam iguais depois de
       sincronizar e de aplicar as regras.
 - [ ] Os totais de receita, despesa e saldo por mês são iguais antes e depois.
-- [ ] Fora "Suporte" e "Lazer / Assinaturas", nenhuma transação que já tinha
+- [ ] Fora "Suporte" e a classe Assinaturas, nenhuma transação que já tinha
       grupo mudou de grupo ou classe.
+- [ ] A busca por assinaturas traz as de todos os grupos, com o total.
+- [ ] A assinatura de uma empresa que vende outras coisas recebe a marca, e as
+      outras compras nela não recebem.
 - [ ] A autonomia de cada transação antiga é igual antes e depois.
 - [ ] "Suporte" não aparece mais em nenhuma tela.
 - [ ] Há testes para o reconhecimento da entidade e para a ordem entre entidade
