@@ -1,6 +1,8 @@
 # 004: Entidade, grupo e subgrupo nas transações
 
-- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado em 27/12/2026
+- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado em 27/12/2026; no ar desde
+  27/12/2026. [Complemento do IOF](#complemento-iof-junto-da-compra) aprovado em
+  27/12/2026
 - **Pedido por:** Nayme, em 26/12/2026
 
 ## Objetivo
@@ -118,6 +120,33 @@ A assinatura ligada a outro grupo usa um subgrupo com o nome desse grupo.
 - A busca filtra por entidade e mostra o total dela.
 - Onde o app mostra "categoria", passa a mostrar "grupo".
 
+### Complemento: IOF junto da compra
+
+A regra 6 de Entidade só vale quando a descrição diz qual foi a compra. O banco
+também manda IOF sem o nome dela, como "iof de compra internacional". Nayme pediu
+que o IOF e o crédito que o anula fiquem **sempre** com a classificação da compra.
+
+1. Vale para cartão de crédito, em três tipos de lançamento:
+   - IOF **com o nome** da compra ("iof de loja x", "iof de volta de loja x");
+   - IOF **sem o nome** ("iof de compra internacional", "iof gerado por compra em
+     moeda estrangeira");
+   - "ajuste a crédito" com o mesmo valor e a mesma data de um IOF sem nome.
+2. A compra é procurada **no mesmo cartão**:
+   - com o nome: a compra com esse nome, até 3 dias antes;
+   - sem o nome: a compra do mesmo dia ou do dia anterior em que o IOF é 3,5% do
+     valor, com diferença de até 1 centavo;
+   - o ajuste a crédito segue a compra do IOF que ele anula.
+3. O lançamento recebe a entidade, o grupo, o subgrupo e a autonomia da compra.
+   A compra é classificada primeiro.
+4. Se nenhuma compra servir, ou se servirem compras com classificações
+   diferentes, o lançamento **fica sem grupo** para Nayme decidir.
+5. Se a compra ainda não tem grupo, o IOF espera. Quando ela receber um, o IOF o
+   recebe na próxima sincronização ou em "Aplicar regras".
+6. Só campos vazios são preenchidos, como no resto da classificação. Se Nayme
+   mudar o grupo de uma compra já classificada, o IOF antigo não muda junto.
+7. Se o governo mudar a taxa de 3,5%, ela é trocada em um único lugar do código.
+   Até lá, o IOF sem nome fica sem grupo, em vez de ser ligado à compra errada.
+
 ## Efeito nos números
 
 - Nenhum total geral muda: receitas, despesas e saldos ficam iguais.
@@ -152,6 +181,8 @@ A assinatura ligada a outro grupo usa um subgrupo com o nome desse grupo.
       as outras compras nela não vão.
 - [ ] A autonomia de cada transação antiga é igual antes e depois.
 - [ ] "Suporte" não aparece mais em nenhuma tela.
+- [ ] Um IOF sem nome e o crédito que o anula chegam com a classificação da
+      compra, e um IOF em dúvida fica sem grupo.
 - [ ] Há testes para o reconhecimento da entidade e para a ordem entre entidade
       e regra.
 - [ ] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no

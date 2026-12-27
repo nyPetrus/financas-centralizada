@@ -75,7 +75,9 @@ item when it's done.
 - [ ] Consider wiring up the Supabase CLI (`supabase db push`) instead of
       applying `supabase/migrations/*.sql` by hand in the SQL editor — right
       now nothing enforces that the repo's migration files match what's
-      actually running in production.
+      actually running in production. Known difference (2026-12-27):
+      `transactions.date` is `date` in production, while migration 0009 makes
+      it `timestamptz`.
 - [ ] Add a GitHub Action that runs `npm run lint` and `npm run build` on
       push/PR. Currently every push to `main` auto-deploys via Vercel with
       no build gate — fine solo, risky once a broken build can reach a live
