@@ -93,7 +93,7 @@ function splitDateTime(iso: string) {
 const COLUMNS: {
   key: SortKey;
   label: string;
-  align?: "right" | "center";
+  align?: "left" | "right" | "center";
   cellClassName?: string;
   headerIcon?: LucideIcon;
   headerIconOnly?: boolean;
@@ -103,8 +103,8 @@ const COLUMNS: {
   {
     key: "entity",
     label: "Entidade",
-    align: "center",
-    cellClassName: "max-w-40 truncate text-center",
+    align: "left",
+    cellClassName: "max-w-40 truncate",
     headerIcon: StoreIcon,
     headerIconOnly: true,
   },

@@ -23,7 +23,7 @@ Colors are in `amount-color-conventions`.
   always shows one year. Don't make them match without asking. Fixed month list
   with no periods, read with `getUTC*`, and `whitespace-nowrap`.
 - **Description**: `max-w-64 truncate`.
-- **Entity**: its name, `max-w-40 truncate`; "—" when there is none. The
+- **Entity**: its name, title and cells left-aligned, `max-w-40 truncate`; "—" when there is none. The
   description stays in its own column.
 - **Account**: a `Badge` with the type icon, then the name. `max-w-40` on the
   cell and `min-w-0 truncate` on the name, so the name gives way, not the icon.
