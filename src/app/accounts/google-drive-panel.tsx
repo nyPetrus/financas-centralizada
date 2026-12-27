@@ -19,9 +19,7 @@ function formatDateTime(value: string) {
 
 // A minimal, on-demand validation of the Google OAuth + Drive-read flow —
 // connect once, then list one folder's files by pasting its link/ID. This
-// is deliberately not wired to per-account folders yet; see
-// search-page-conventions-adjacent plan in conversation history for the
-// eventual "Update accounts folders" button this is a first step toward.
+// is parked: no page renders it (see google-drive-conventions).
 export function GoogleDrivePanel({
   connected,
   email,

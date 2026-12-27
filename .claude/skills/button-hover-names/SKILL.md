@@ -1,11 +1,11 @@
 ---
 name: button-hover-names
-description: Use when adding or changing any button, icon button, dialog/dropdown trigger, or other clickable control anywhere in the app — every button whose name isn't fully visible as text (icon-only, symbol-only like "<"/"→", or an icon swatch) must show its name on hover via a `title` attribute, paired with a matching `aria-label`.
+description: Use when adding or changing any button, icon button, dialog or dropdown trigger, or other clickable control — every button whose name isn't fully visible as text (icon, symbol such as "<" or "→", icon swatch) must show its name on hover via `title`, with a matching `aria-label`.
 ---
 
 # Button hover names
 
-**Rule (per explicit user request): hovering any button shows its name.**
+**Rule (set by the user): hovering any button shows its name.**
 Every button whose name isn't already fully visible as text must carry a
 `title` (the browser's native hover tooltip) naming what it does, plus an
 `aria-label` with the **same** text for screen readers.
@@ -45,4 +45,4 @@ Every button whose name isn't already fully visible as text must carry a
 **Checking the whole app**: scan every `<Button`/`<button` opening tag in
 `src/` (outside `src/components/ui/`) for ones with no `title=`, then look
 at what each renders — anything showing only an icon or a symbol is a
-violation. As of 2026-09-29 every such button has a `title`.
+violation.

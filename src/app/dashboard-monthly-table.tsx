@@ -12,13 +12,13 @@ export const MONTH_LABELS = [
   "jul", "ago", "set", "out", "nov", "dez",
 ];
 
-// Plain-decimal, no R$ — this page reserves the currency symbol for the 6
-// stat cards (see dashboard-conventions).
+// Plain-decimal, no R$ — only Budget shows the currency symbol (see
+// transactions-column-formatting).
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
 }
 
-// Mirrors the stat cards' own colors (amount-color-conventions): Income is
+// The tree's own colors (see amount-color-conventions): Income is
 // unconditionally emerald, Expenses unconditionally destructive (the
 // Dashboard's documented exception to "only positive gets color"),
 // Transfers/Uncategorized stay plain. A Category/Class row inherits its
