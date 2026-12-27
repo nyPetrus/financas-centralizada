@@ -17,8 +17,6 @@ export function isRuleKind(value: unknown): value is EntityRule["kind"] {
   return typeof value === "string" && value in RULE_KIND_LABELS;
 }
 
-// A name seen only once doesn't become an entity.
-export const MIN_TRANSACTIONS = 2;
 const MIN_LETTERS = 3;
 
 const countDigits = (value: string) => value.replace(/\D/g, "").length;
@@ -26,9 +24,10 @@ const countDigits = (value: string) => value.replace(/\D/g, "").length;
 /**
  * A name as the bank writes it, without what isn't part of it: installment,
  * quotes, CPF or CNPJ, and whatever follows " - " (document, bank, branch).
+ * Some banks send "&" as "&amp;".
  */
 export function cleanName(raw: string) {
-  let name = normalizeText(raw).split(/\s+-(?:\s+|$)/)[0];
+  let name = normalizeText(raw).replaceAll("&amp;", "&").split(/\s+-(?:\s+|$)/)[0];
   name = name.replace(/["“”]/g, "").trim();
   name = name.replace(/\s+\d{1,2}\/\d{1,2}$/, "");
   // Banks put the start of a CNPJ before the name of a sole trader, and the
@@ -132,11 +131,11 @@ export function groupByName(
   return [...groups.values()];
 }
 
-export type NameOutcome = "new" | "existing" | "inactive" | "waiting";
+export type NameOutcome = "new" | "existing" | "inactive";
 
 export function nameOutcome(group: NameGroup): NameOutcome {
   if (group.entity) return group.entity.is_active ? "existing" : "inactive";
-  return group.transactionIds.length >= MIN_TRANSACTIONS ? "new" : "waiting";
+  return "new";
 }
 
 /**
@@ -151,8 +150,7 @@ export function planGeneratedEntities(
   const created: Entity[] = [];
   const entityByTransaction = new Map<string, Entity>();
   for (const group of groups) {
-    const outcome = nameOutcome(group);
-    if (outcome === "waiting" || outcome === "inactive") continue;
+    if (nameOutcome(group) === "inactive") continue;
     let entity = group.entity;
     if (!entity) {
       entity = {

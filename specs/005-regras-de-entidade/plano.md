@@ -52,7 +52,7 @@ Não precisa de código novo, só de dados:
 | --- | --- |
 | **Entidades** | Botão **Regras**, que abre a página nova. Etiqueta "Automática" ao lado do nome e botão "Só automáticas" |
 | **Regras de entidade** (nova, dentro de Entidades) | Tabela com tipo, modo e texto. Criar, editar e excluir, no mesmo padrão das outras listas |
-| Janela da regra | Tipo, texto e a prévia: cada nome, quantas transações tem e o que acontece com ele, que é virar entidade, entrar em uma que já existe ou esperar a 2ª transação |
+| Janela da regra | Tipo, texto e a prévia: cada nome, quantas transações tem e o que acontece com ele, que é virar entidade ou entrar em uma que já existe |
 
 Todas funcionam no celular. As outras telas não mudam.
 
@@ -78,7 +78,7 @@ Todas funcionam no celular. As outras telas não mudam.
 ## Testes
 
 - limpeza do nome: parcela, CPF e CNPJ, banco e agência, aspas e nome curto;
-- mínimo de 2 transações, contando as antigas;
+- entidade criada já na primeira transação;
 - mesmo nome com e sem acento, e vindo de Pix e de débito;
 - ordem: texto da entidade, "não gerar entidade" e regra de nome;
 - entidade renomeada, que ainda é encontrada, e desativada, que não volta;
@@ -93,6 +93,6 @@ As telas são conferidas no navegador, em tamanho de computador e de celular.
 
 | Risco | Como evitamos |
 | --- | --- |
-| Uma regra criar muitas entidades erradas | A prévia antes de salvar, o mínimo de 2 transações e o botão "Só automáticas", para achar e corrigir |
+| Uma regra criar muitas entidades erradas | A prévia antes de salvar e o botão "Só automáticas", para achar e corrigir |
 | Estorno ligado à compra errada | Em dúvida, não copia nada |
 | Um total mudar sem querer | Cópia de segurança e comparação dos totais por mês e por grupo |
