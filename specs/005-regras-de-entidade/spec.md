@@ -41,7 +41,8 @@ liga às transações.
    para descrições com "ifood" ou com `ifd*`, que é como o banco abrevia o nome.
    Isso **substitui** a regra 4 de Entidade da spec 004, em que a entidade era a
    loja. O nome da loja continua na descrição, e a Busca o encontra.
-2. A exceção é a assinatura, que continua na entidade **ifood club**.
+2. A exceção é a descrição com "ifood club", que é a assinatura do aplicativo. Ela
+   continua na entidade **ifood club**, no grupo Assinaturas, subgrupo Delivery.
 3. O iFood vence o texto da loja: um pedido do iFood em uma loja já cadastrada é
    ifood, e uma compra feita direto nela é da loja.
 4. O estorno de um pedido também é ifood.
