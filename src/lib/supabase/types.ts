@@ -59,6 +59,9 @@ export type Entity = {
   created_at: string;
   // entity_patterns rows, filled in by fetchEntities — not a real column.
   patterns: EntityPattern[];
+  // entity_names rows, also from fetchEntities: the names of the entities
+  // merged into this one, through comparisonKey.
+  inherited_names: string[];
 };
 
 // Creates entities from descriptions: "name_after" says the name comes after

@@ -47,7 +47,25 @@ entities (`entity_rules`). The logic is in `lib/entity-rules.ts`.
   recognizing the entity after a rename and must not be edited.
 - A name that belongs to an inactive entity is neither filled in nor created
   again.
+- **Inherited names** (`entity_names`, `inherited_names` in the code) also
+  recognize the entity. The current name wins over `source_name`, which wins
+  over an inherited one. No other entity can take an inherited name.
 - Refunds and taxes never create entities; they follow their original.
 - **Saving a rule changes no transaction.** The dialog's preview uses the same
   functions as the classification (`groupByName`, `nameOutcome`), so both give
   the same names; keep it so.
+
+## Merging
+
+"Juntar" in "⋮", with two or more entities selected, makes them one
+(`MergeDialog`, `mergeEntities`, `lib/merge-entities.ts`). It can't be undone.
+
+- **The database function `merge_entities` (migration 0028) does it all or
+  nothing.** The entity with the most transactions stays, and gets the
+  transactions, texts and names of the others, which are deleted.
+- **Every name is inherited**, current and `source_name`. Without that, a rule
+  would create the merged entity again on its next transaction.
+- Nothing else on the transactions changes. A default category fills in the ones
+  without a category on the next classification run; the dialog says how many.
+- "Editar" removes an inherited name, which is how a wrong merge is corrected for
+  the next transactions.

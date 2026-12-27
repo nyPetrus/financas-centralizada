@@ -30,6 +30,7 @@ function entity(name: string, fields: Partial<Entity> = {}): Entity {
     source_name: null,
     created_at: "2026-01-01",
     patterns: [],
+    inherited_names: [],
     ...fields,
   };
 }
@@ -106,6 +107,22 @@ describe("entidades criadas", () => {
   it("encontra a entidade renomeada", () => {
     const renamed = entity("apelido", { source_name: "fulano" });
     expect(plan(["pix enviado para fulano"], [renamed]).entityByTransaction.get("0")?.id).toBe("apelido");
+  });
+
+  it("encontra a entidade por um nome herdado, que perde para o nome atual de outra", () => {
+    const merged = entity("cartório", { inherited_names: ["oficio a", "oficio b"] });
+    const descriptions = ["pix enviado para ofício a", "compra no débito|oficio b"];
+    const { created, entityByTransaction } = plan(descriptions, [merged]);
+    expect(created).toEqual([]);
+    expect([...entityByTransaction.values()]).toEqual([merged, merged]);
+
+    const other = entity("ofício b");
+    expect(plan(descriptions, [other, merged]).entityByTransaction.get("1")).toBe(other);
+  });
+
+  it("volta a criar a entidade de um nome herdado que foi removido", () => {
+    const merged = entity("cartório", { inherited_names: ["oficio a"] });
+    expect(plan(["pix enviado para oficio b"], [merged]).created.map(({ name }) => name)).toEqual(["oficio b"]);
   });
 
   it("não preenche nem cria de novo a desativada", () => {

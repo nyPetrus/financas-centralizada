@@ -100,8 +100,9 @@ export function groupByName(
   if (rules.length === 0) return [];
   const matchers = entityMatchers(entities);
   const entitiesByKey = new Map<string, Entity>();
+  // The current name wins over the bank's, which wins over an inherited one.
+  for (const entity of entities) for (const name of entity.inherited_names) entitiesByKey.set(name, entity);
   for (const entity of entities) if (entity.source_name) entitiesByKey.set(entity.source_name, entity);
-  // The current name wins over the one another entity came from.
   for (const entity of entities) entitiesByKey.set(comparisonKey(entity.name), entity);
 
   const groups = new Map<string, NameGroup>();
@@ -165,6 +166,7 @@ export function planGeneratedEntities(
         source_name: group.key,
         created_at: new Date().toISOString(),
         patterns: [],
+        inherited_names: [],
       };
       created.push(entity);
     }
