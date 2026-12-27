@@ -1,6 +1,6 @@
 ---
 name: transaction-description-rules
-description: Use when code inserts or edits a transaction's description, or when touching description rules and automatic categorization (src/app/descriptions/, mapped_descriptions) — the lowercase rule, how rules match, "Aplicar regras", "Criar regra", "Salvar e criar regra" and "Categorizar pendentes".
+description: Use when code inserts or edits a transaction's description, or when touching description rules and automatic categorization (src/app/descriptions/, mapped_descriptions) — the lowercase rule, how rules match, "Aplicar regras", "Criar regra", "Salvar e criar regra" and "Classificar pendentes".
 ---
 
 # Transaction description rules
@@ -25,7 +25,7 @@ match its text. The UI calls it "regra"; the code also says "mapping".
   uncategorized transactions. A version that reads all transactions must use
   `.range()` (see `PITFALLS.md`).
 - It runs from: "Aplicar regras" (Search and Descriptions), "Criar regra" in "⋮",
-  "Criar e categorizar pendentes" (new rule) and "Categorizar pendentes" (edited rule).
+  "Criar e classificar pendentes" (new rule) and "Classificar pendentes" (edited rule).
 - "Criar" and "Salvar" alone only store the rule and change no transaction.
 - **"Criar regra"** (`syncDescriptionsFromTransactions`) saves the row's exact
   description as an `equal_to` rule, replacing any rule for the same
@@ -43,5 +43,5 @@ match its text. The UI calls it "regra"; the code also says "mapping".
   transaction, then opens `AddMappingDialog` filled with the saved (lowercase)
   description and the chosen category and class. It mounts only when needed, so
   it always starts from fresh values. The user picks the operator.
-- The edit dialog's button says "Categorizar pendentes", not "Criar e categorizar pendentes",
+- The edit dialog's button says "Classificar pendentes", not "Criar e classificar pendentes",
   since nothing is created.

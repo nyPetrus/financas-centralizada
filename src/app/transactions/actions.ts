@@ -112,7 +112,7 @@ export async function syncDescriptionsFromTransactions(transactionIds: string[])
     (transaction): transaction is typeof transaction & { category_id: string } => !!transaction.category_id,
   );
   if (eligible.length === 0) {
-    throw new Error("Escolha uma categoria para pelo menos uma das transações selecionadas antes de criar a regra.");
+    throw new Error("Escolha um grupo para pelo menos uma das transações selecionadas antes de criar a regra.");
   }
 
   const { error: upsertError } = await supabase.from("mapped_descriptions").upsert(

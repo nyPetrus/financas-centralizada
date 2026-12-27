@@ -6,7 +6,7 @@ One tree table for categories and their classes
 - **Rows**: categories, each expanding to its classes. A class row is one
   `category_classes` link, so a class shared by several categories appears under
   each, with a "também em" icon list. Classes with no link sit under a trailing
-  "(Sem categoria)" group.
+  "(Sem grupo)" group.
 - **Keys**: `cat:<categoryId>` and `cls:<categoryId>:<classId>`. Collapsing a
   category unselects its class rows.
 - **Expand** by clicking the name, with no chevron. Starts collapsed; "Expandir
@@ -16,7 +16,7 @@ One tree table for categories and their classes
   stays by name.
 - **"+" is a menu**: Category or Class.
 - **"⋮" extras**: on one category, "Adicionar classe" and "Vincular classe existente"; on
-  class rows only, "Remover da categoria".
+  class rows only, "Remover do grupo".
 - **Delete** needs a selection of one kind. Items in use are skipped, and the
   error offers "Desativar em vez de excluir". Desativar/Ativar works on mixed
   selections.

@@ -22,7 +22,7 @@ export function YearlyGrid({
   plannedByCategory: Map<string, number[]>;
 }) {
   if (categories.length === 0) {
-    return <p className="text-sm text-muted-foreground">Crie uma categoria antes de planejar o orçamento.</p>;
+    return <p className="text-sm text-muted-foreground">Crie um grupo antes de planejar o orçamento.</p>;
   }
 
   const monthTotals = Array.from({ length: 12 }, (_, month) =>
@@ -43,7 +43,7 @@ export function YearlyGrid({
           </colgroup>
           <thead>
             <tr className="border-b bg-muted/50">
-              <th className="bg-muted/50 px-2 py-2 text-left text-xs font-medium">Categoria</th>
+              <th className="bg-muted/50 px-2 py-2 text-left text-xs font-medium">Grupo</th>
               {MONTH_LABELS.map((label) => (
                 <th key={label} className="px-0.5 py-2 text-center text-xs font-medium capitalize">
                   {label}

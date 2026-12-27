@@ -44,7 +44,7 @@ export function LinkClassDialog({
           <DialogTitle>Vincular classe existente a {category.name}</DialogTitle>
         </DialogHeader>
         {options.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Todas as classes ativas já estão nesta categoria.</p>
+          <p className="text-sm text-muted-foreground">Todas as classes ativas já estão neste grupo.</p>
         ) : (
           <form
             id="link-class-form"

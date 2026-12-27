@@ -236,9 +236,9 @@ export function CategoriesTable({
   function handleDelete() {
     const type = selectedCategories.length > 0 ? "category" : "class";
     const ids = type === "category" ? selectedCategories.map((c) => c.id) : selectedClasses.map((c) => c.id);
-    const noun = type === "category" ? ["categoria", "categorias"] : ["classe", "classes"];
-    const label = ids.length === 1 ? `esta ${noun[0]}` : `estas ${ids.length} ${noun[1]}`;
-    const extra = type === "class" ? " Ela sai de todas as categorias em que está." : "";
+    const noun = type === "category" ? ["grupo", "grupos"] : ["classe", "classes"];
+    const label = ids.length === 1 ? `${type === "category" ? "este" : "esta"} ${noun[0]}` : `${type === "category" ? "estes" : "estas"} ${ids.length} ${noun[1]}`;
+    const extra = type === "class" ? " Ela sai de todos os grupos em que está." : "";
     if (!window.confirm(`Excluir ${label}?${extra} O que ainda estiver em uso não será excluído.`)) return;
     resetMessages();
     startDelete(async () => {
@@ -308,7 +308,7 @@ export function CategoriesTable({
     selectedLinks.length > 0 &&
     selectedLinks.every((row) => row.categoryId !== null)
   ) {
-    extraActions.push({ label: "Remover da categoria", icon: UnlinkIcon, onClick: handleUnlink });
+    extraActions.push({ label: "Remover do grupo", icon: UnlinkIcon, onClick: handleUnlink });
   }
 
   const anyActive =
@@ -335,9 +335,9 @@ export function CategoriesTable({
               <span className="size-4 shrink-0" />
             )}
             <span className={cn("min-w-0 truncate", !category && "italic text-muted-foreground")}>
-              {category ? category.name : "(Sem categoria)"}
+              {category ? category.name : "(Sem grupo)"}
             </span>
-            {category && !category.is_active && <Badge variant="outline">Inativa</Badge>}
+            {category && !category.is_active && <Badge variant="outline">Inativo</Badge>}
           </div>
         );
       case "type":
@@ -410,18 +410,18 @@ export function CategoriesTable({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           {selected.size > 0 ? (
-            <span className="text-sm text-muted-foreground">{selected.size === 1 ? "1 selecionada" : `${selected.size} selecionadas`}</span>
+            <span className="text-sm text-muted-foreground">{selected.size === 1 ? "1 selecionado" : `${selected.size} selecionados`}</span>
           ) : (
             <DropdownMenu>
               <DropdownMenuTrigger
-                render={<Button variant="ghost" size="icon" aria-label="Adicionar categoria ou classe" title="Adicionar categoria ou classe" />}
+                render={<Button variant="ghost" size="icon" aria-label="Adicionar grupo ou classe" title="Adicionar grupo ou classe" />}
               >
                 <PlusIcon />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
                 <DropdownMenuItem onClick={() => setAddCategoryOpen(true)}>
                   <BoxIcon />
-                  Categoria
+                  Grupo
                 </DropdownMenuItem>
                 <DropdownMenuItem disabled={categories.length === 0} onClick={() => setAddClassFor("")}>
                   <TagIcon />
@@ -449,7 +449,7 @@ export function CategoriesTable({
           )}
           {inactiveCount > 0 && (
             <Button variant="ghost" size="sm" onClick={() => setShowInactive(!showInactive)}>
-              {showInactive ? "Ocultar inativas" : `Mostrar inativas (${inactiveCount})`}
+              {showInactive ? "Ocultar inativos" : `Mostrar inativos (${inactiveCount})`}
             </Button>
           )}
           <ColumnsMenu columns={COLUMNS} order={columnOrder} hidden={hiddenColumns} onToggle={toggleColumn} onMove={moveColumn} />
@@ -474,7 +474,7 @@ export function CategoriesTable({
       )}
 
       {visibleGroups.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nenhuma categoria ainda.</p>
+        <p className="text-sm text-muted-foreground">Nenhum grupo ainda.</p>
       ) : (
         <Table>
           <TableHeader>
@@ -592,7 +592,7 @@ export function CategoriesTable({
         <Dialog open={editingCategory !== null} onOpenChange={(open) => !open && setEditingCategory(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Editar categoria</DialogTitle>
+              <DialogTitle>Editar grupo</DialogTitle>
             </DialogHeader>
             <form
               id={`edit-category-${editingCategory.id}`}
@@ -603,7 +603,7 @@ export function CategoriesTable({
                     await updateCategory(formData);
                     setEditingCategory(null);
                   } catch (err) {
-                    setActionError(errorMessage(err, "Não foi possível atualizar a categoria."));
+                    setActionError(errorMessage(err, "Não foi possível atualizar o grupo."));
                   }
                 });
               }}

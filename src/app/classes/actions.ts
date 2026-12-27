@@ -52,7 +52,7 @@ export async function addClass(formData: FormData): Promise<ClassActionResult> {
 
   const { name, categoryIds, defaultAutonomy, icon } = parseClassForm(formData);
   if (!name) return { error: "Informe um nome." };
-  if (categoryIds.length === 0) return { error: "Escolha pelo menos uma categoria." };
+  if (categoryIds.length === 0) return { error: "Escolha pelo menos um grupo." };
 
   const { data, error } = await supabase
     .from("classes")
@@ -149,10 +149,10 @@ export async function updateClass(formData: FormData): Promise<ClassActionResult
       .eq("class_id", id)
       .eq("category_id", link.category_id);
     if (!unlinkError) continue;
-    const categoryName = (link.categories as unknown as { name: string } | null)?.name ?? "uma categoria";
+    const categoryName = (link.categories as unknown as { name: string } | null)?.name ?? "um grupo";
     messages.push(
       unlinkError.code === "23503"
-        ? `Não foi possível desvincular "${categoryName}": ainda há transações ou regras de descrição que usam essa categoria com esta classe.`
+        ? `Não foi possível desvincular "${categoryName}": ainda há transações ou regras de descrição que usam esse grupo com esta classe.`
         : unlinkError.message,
     );
   }
@@ -175,7 +175,7 @@ export async function linkClassToCategory(classId: string, categoryId: string): 
     .insert({ user_id: user.id, category_id: categoryId, class_id: classId });
 
   revalidateClassPages();
-  if (error?.code === "23505") return { error: "Esta classe já está nessa categoria." };
+  if (error?.code === "23505") return { error: "Esta classe já está nesse grupo." };
   return { error: error?.message ?? null };
 }
 
@@ -208,8 +208,8 @@ export async function unlinkClassesFromCategories(
   if (blocked > 0) {
     messages.unshift(
       blocked === 1
-        ? "Não foi possível remover 1 classe da categoria: ainda há transações ou regras de descrição que usam as duas juntas."
-        : `Não foi possível remover ${blocked} classes das categorias: ainda há transações ou regras de descrição que usam essas combinações.`,
+        ? "Não foi possível remover 1 classe do grupo: ainda há transações ou regras de descrição que usam os dois juntos."
+        : `Não foi possível remover ${blocked} classes dos grupos: ainda há transações ou regras de descrição que usam essas combinações.`,
     );
   }
 

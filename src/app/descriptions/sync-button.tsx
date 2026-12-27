@@ -20,7 +20,7 @@ export function SyncButton() {
           setMessage(null);
           startTransition(async () => {
             const count = await syncMappedDescriptions();
-            setMessage(count === 1 ? "1 transação categorizada." : `${count} transações categorizadas.`);
+            setMessage(count === 1 ? "1 transação classificada." : `${count} transações classificadas.`);
           });
         }}
         aria-label="Aplicar regras"

@@ -71,7 +71,7 @@ export default async function DescriptionsPage({
 
       {allCategories.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nenhuma categoria ainda. Crie uma na página Grupos primeiro.
+          Nenhum grupo ainda. Crie um na página Grupos primeiro.
         </p>
       ) : (
         <DescriptionsTable

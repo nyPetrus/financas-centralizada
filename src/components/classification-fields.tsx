@@ -45,7 +45,7 @@ export function ClassificationFields({
     <>
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="category_id">Categoria</Label>
+          <Label htmlFor="category_id">Grupo</Label>
           <Select
             name="category_id"
             value={categoryId}
@@ -55,7 +55,7 @@ export function ClassificationFields({
             }}
           >
             <SelectTrigger id="category_id">
-              <SelectValue placeholder="Sem categoria" />
+              <SelectValue placeholder="Sem grupo" />
             </SelectTrigger>
             <SelectContent>
               {categoryOptions.map((category) => (
@@ -76,7 +76,7 @@ export function ClassificationFields({
           >
             <SelectTrigger id="class_id">
               <SelectValue
-                placeholder={!categoryId ? "Escolha a categoria antes" : classOptions.length === 0 ? "Sem classes" : "Nenhuma"}
+                placeholder={!categoryId ? "Escolha o grupo antes" : classOptions.length === 0 ? "Sem classes" : "Nenhuma"}
               />
             </SelectTrigger>
             <SelectContent>

@@ -30,7 +30,7 @@ type CheckboxField = "account" | "category" | "class" | "autonomy";
 // Also the chip order in the bar.
 const FIELDS: { field: Field; label: string }[] = [
   { field: "account", label: "Conta" },
-  { field: "category", label: "Categoria" },
+  { field: "category", label: "Grupo" },
   { field: "class", label: "Classe" },
   { field: "autonomy", label: "Autonomia" },
   { field: "description", label: "Descrição" },
@@ -138,7 +138,7 @@ export function SearchFilterBar({
     () => ({
       account: accounts.map((account) => ({ value: account.id, label: account.name, accountType: account.type })),
       category: [
-        { value: UNCATEGORIZED_VALUE, label: "Sem categoria" },
+        { value: UNCATEGORIZED_VALUE, label: "Sem grupo" },
         ...categories.map((category) => ({ value: category.id, label: category.name, icon: category.icon })),
       ],
       class: [
@@ -485,7 +485,7 @@ export function SearchFilterBar({
             setEditing(null);
           }}
           onKeyDown={onInputKeyDown}
-          placeholder={activeFields.length > 0 ? undefined : "Filtre por conta, categoria, descrição… ou só digite"}
+          placeholder={activeFields.length > 0 ? undefined : "Filtre por conta, grupo, descrição… ou só digite"}
           aria-label="Adicionar filtro"
           aria-expanded={open}
           role="combobox"

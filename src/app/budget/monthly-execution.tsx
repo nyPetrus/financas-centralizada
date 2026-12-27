@@ -72,7 +72,7 @@ export function MonthlyExecution({
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b bg-muted/50">
-                <th className="px-3 py-2 text-left font-medium">Categoria</th>
+                <th className="px-3 py-2 text-left font-medium">Grupo</th>
                 <th className="px-3 py-2 text-right font-medium">Planejado</th>
                 <th className="px-3 py-2 text-right font-medium">Realizado</th>
                 <th className="px-3 py-2 text-right font-medium">Diferença</th>

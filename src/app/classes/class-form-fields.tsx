@@ -59,7 +59,7 @@ export function ClassFormFields({
         <IconSwatchPicker name="icon" value={icon} onChange={setIcon} />
       </div>
       <div className="flex flex-col gap-2">
-        <Label>Categorias</Label>
+        <Label>Grupos</Label>
         <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto rounded-lg border p-2">
           {options.map((category) => (
             <label key={category.id} className="flex min-w-0 cursor-pointer items-center gap-2 text-sm">

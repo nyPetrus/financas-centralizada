@@ -106,7 +106,7 @@ const COLUMNS: {
   },
   {
     key: "category",
-    label: "Categoria",
+    label: "Grupo",
     align: "center",
     cellClassName: "text-center",
     headerIcon: BoxIcon,
@@ -239,7 +239,7 @@ export function TransactionsTable({
             <CategoryIcon icon={category.icon} className="size-4" />
           </span>
         ) : (
-          <span className="text-sm text-orange-600 dark:text-orange-400">Sem categoria</span>
+          <span className="text-sm text-orange-600 dark:text-orange-400">Sem grupo</span>
         );
       }
       case "class": {
@@ -324,7 +324,7 @@ export function TransactionsTable({
       try {
         const count = await syncDescriptionsFromTransactions([transaction.id]);
         toast.success(
-          count === 1 ? "Regra criada: 1 transação categorizada." : `Regra criada: ${count} transações categorizadas.`,
+          count === 1 ? "Regra criada: 1 transação classificada." : `Regra criada: ${count} transações classificadas.`,
         );
       } catch (err) {
         setActionError(errorMessage(err, "Não foi possível criar a regra."));

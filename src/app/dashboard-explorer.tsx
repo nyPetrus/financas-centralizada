@@ -72,7 +72,7 @@ function SelectionLabel({
   const selectedClass = selection.classId ? classesById.get(selection.classId) : undefined;
   return (
     <span className="flex items-center gap-2">
-      {selection.kind === "uncategorized" && <span>Sem categoria</span>}
+      {selection.kind === "uncategorized" && <span>Sem grupo</span>}
       {selection.kind && selection.kind !== "uncategorized" && (
         <span
           title={TYPE_LABELS[selection.kind]}

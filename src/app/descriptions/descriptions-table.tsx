@@ -67,7 +67,7 @@ const COLUMNS: {
   { key: "check_type", label: "Operador" },
   {
     key: "category",
-    label: "Categoria",
+    label: "Grupo",
     align: "center",
     cellClassName: "text-center",
     headerIcon: BoxIcon,
@@ -179,7 +179,7 @@ export function DescriptionsTable({
         const count = await syncMappedDescriptions();
         setEditingMapping(null);
         toast.success(
-          count === 1 ? "Regra salva: 1 transação categorizada." : `Regra salva: ${count} transações categorizadas.`,
+          count === 1 ? "Regra salva: 1 transação classificada." : `Regra salva: ${count} transações classificadas.`,
         );
       } catch (err) {
         setActionError(errorMessage(err, "Não foi possível atualizar a regra."));
@@ -325,7 +325,7 @@ export function DescriptionsTable({
                 </Select>
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="category_id">Categoria</Label>
+                <Label htmlFor="category_id">Grupo</Label>
                 <Select
                   name="category_id"
                   value={editCategoryId}
@@ -335,7 +335,7 @@ export function DescriptionsTable({
                   }}
                 >
                   <SelectTrigger id="category_id">
-                    <SelectValue placeholder="Selecione uma categoria" />
+                    <SelectValue placeholder="Selecione um grupo" />
                   </SelectTrigger>
                   <SelectContent>
                     {pickableCategories(categories, editCategoryId).map((category) => (
@@ -358,7 +358,7 @@ export function DescriptionsTable({
                     <SelectValue
                       placeholder={
                         !editCategoryId
-                          ? "Escolha a categoria antes"
+                          ? "Escolha o grupo antes"
                           : editClassesForCategory.length === 0
                             ? "Sem classes"
                             : "Nenhuma"
@@ -376,7 +376,7 @@ export function DescriptionsTable({
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={handleSaveAndSortUnmapped} disabled={isEditBusy}>
-                  {isSyncingUnmapped ? "Categorizando…" : "Categorizar pendentes"}
+                  {isSyncingUnmapped ? "Classificando…" : "Classificar pendentes"}
                 </Button>
                 <Button type="submit" form={`edit-mapping-${editingMapping.description}`} disabled={isEditBusy}>
                   {isSavingEdit ? "Salvando…" : "Salvar"}

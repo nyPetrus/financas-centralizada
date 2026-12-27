@@ -114,7 +114,7 @@ Autonomy.
 
 ## Add and edit dialogs
 
-- "+" is a ghost icon button naming what it adds, such as "Adicionar categoria" (see
+- "+" is a ghost icon button naming what it adds, such as "Adicionar grupo" (see
   `button-hover-names`). It's rendered inside the table component. With no
   accounts, the transactions table shows "Crie uma conta primeiro" instead.
 - An edit dialog opens from its own `editing<X>` state, copied from the selected

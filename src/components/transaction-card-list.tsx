@@ -118,7 +118,7 @@ export function TransactionCardList<K extends string>({
                         <CategoryIcon icon={category.icon} className="size-4" />
                       </span>
                     ) : (
-                      <span className="text-xs text-orange-600 dark:text-orange-400">Sem categoria</span>
+                      <span className="text-xs text-orange-600 dark:text-orange-400">Sem grupo</span>
                     )}
                     {transactionClass && (
                       <span title={transactionClass.name} className="inline-flex">

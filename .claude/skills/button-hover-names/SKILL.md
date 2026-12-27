@@ -25,7 +25,7 @@ Every button whose name isn't already fully visible as text must carry a
   `ColumnHeaderIcon` (`src/components/column-header-icon.tsx`), which puts
   a `title` on the icon-only case — keep using it rather than a bare icon.
 - **Wording**: the plain action, capitalized like the rest of the UI —
-  "Adicionar categoria", "Aplicar regras", "Ações", "Remover filtro Classe",
+  "Adicionar grupo", "Aplicar regras", "Ações", "Remover filtro Classe",
   "Ano anterior (2025)". Dynamic labels are fine as long as `title` and
   `aria-label` stay identical (write both from the same expression).
 - **Put `title` on its own line right after `aria-label`**, matching the

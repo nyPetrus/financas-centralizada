@@ -42,7 +42,7 @@ export function AddCategoryDialog({ open, onOpenChange }: { open: boolean; onOpe
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nova categoria</DialogTitle>
+          <DialogTitle>Novo grupo</DialogTitle>
         </DialogHeader>
         <form
           id="add-category-form"
@@ -51,7 +51,7 @@ export function AddCategoryDialog({ open, onOpenChange }: { open: boolean; onOpe
               await addCategory(formData);
               onOpenChange(false);
             } catch (err) {
-              setError(errorMessage(err, "Não foi possível criar a categoria."));
+              setError(errorMessage(err, "Não foi possível criar o grupo."));
             }
           }}
           className="flex flex-col gap-4"

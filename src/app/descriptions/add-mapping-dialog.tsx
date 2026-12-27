@@ -78,7 +78,7 @@ export function AddMappingDialog({
         const count = await syncMappedDescriptions();
         setOpen(false);
         toast.success(
-          count === 1 ? "Regra criada: 1 transação categorizada." : `Regra criada: ${count} transações categorizadas.`,
+          count === 1 ? "Regra criada: 1 transação classificada." : `Regra criada: ${count} transações classificadas.`,
         );
       } catch (err) {
         setError(errorMessage(err, "Não foi possível criar a regra."));
@@ -135,7 +135,7 @@ export function AddMappingDialog({
             </Select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="category_id">Categoria</Label>
+            <Label htmlFor="category_id">Grupo</Label>
             <Select
               name="category_id"
               value={categoryId}
@@ -146,7 +146,7 @@ export function AddMappingDialog({
               required
             >
               <SelectTrigger id="category_id">
-                <SelectValue placeholder="Selecione uma categoria" />
+                <SelectValue placeholder="Selecione um grupo" />
               </SelectTrigger>
               <SelectContent>
                 {pickableCategories(categories, categoryId).map((category) => (
@@ -169,7 +169,7 @@ export function AddMappingDialog({
                 <SelectValue
                   placeholder={
                     !categoryId
-                      ? "Escolha a categoria antes"
+                      ? "Escolha o grupo antes"
                       : classesForCategory.length === 0
                         ? "Sem classes"
                         : "Nenhuma"
@@ -188,7 +188,7 @@ export function AddMappingDialog({
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={handleCreateAndSortUnmapped} disabled={isSyncingUnmapped}>
-              {isSyncingUnmapped ? "Categorizando…" : "Criar e categorizar pendentes"}
+              {isSyncingUnmapped ? "Classificando…" : "Criar e classificar pendentes"}
             </Button>
             <Button type="submit" form="add-mapping-form" disabled={isSyncingUnmapped}>
               Criar

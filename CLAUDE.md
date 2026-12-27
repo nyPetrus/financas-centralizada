@@ -45,7 +45,7 @@ A Google Drive integration exists but is parked: no page shows it.
   `aria-label`s, messages and errors. Code, URLs and stored values stay in
   English, and so do the page names in skills: Dashboard is "Painel", Budget
   "Orçamento", Search "Busca", Groups "Grupos", Descriptions "Descrições",
-  Accounts "Contas".
+  Accounts "Contas". A category is "Grupo" on screen and a class is "Classe".
 
 - **Deactivated transactions (`is_hidden`) still count in every total**:
   Dashboard, Budget, Search and Accounts.

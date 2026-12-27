@@ -19,7 +19,7 @@ export type ClassificationLevel = "type" | "autonomy" | "category" | "class";
 export const CLASSIFICATION_LEVEL_LABELS: Record<ClassificationLevel, string> = {
   type: "Tipo",
   autonomy: "Autonomia",
-  category: "Categoria",
+  category: "Grupo",
   class: "Classe",
 };
 
@@ -117,7 +117,7 @@ function bucketBy(level: ClassificationLevel, transactions: Transaction[], categ
         selection = { kind: category.kind };
       } else {
         id = "uncategorized";
-        label = "Sem categoria";
+        label = "Sem grupo";
         selection = { kind: "uncategorized" };
       }
     } else if (level === "autonomy") {

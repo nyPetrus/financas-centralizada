@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { deleteIfUnused, type DeleteResult } from "@/lib/supabase/delete-if-unused";
 
 function throwFriendlyError(message: string, code?: string): never {
-  if (code === "23505") throw new Error("Já existe uma categoria com esse nome.");
+  if (code === "23505") throw new Error("Já existe um grupo com esse nome.");
   throw new Error(message);
 }
 

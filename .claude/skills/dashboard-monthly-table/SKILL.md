@@ -24,7 +24,7 @@ request is unclear.
 - Keys chain `level:id` onto the parent's key, so expand state is separate per
   branch.
 - A row exists only if it has at least one transaction.
-- **Type** order: Receitas, Despesas, Transferências, Sem categoria. Sem categoria
+- **Type** order: Receitas, Despesas, Transferências, Sem grupo. Sem grupo
   holds transactions with no category and never has children.
 - **Autonomy** order: Baixa, Alta. It uses `effectiveAutonomy()`: the
   transaction's own value, else its class's, else Alta. There's no "none".
@@ -46,7 +46,7 @@ request is unclear.
 
 - Whole numbers, no `R$`. Exactly 0 renders empty, footer included.
 - Rows with an icon or symbol show only that, with the name as tooltip (see
-  `symbol-display`). Sem categoria has none, so it keeps its text. The type
+  `symbol-display`). Sem grupo has none, so it keeps its text. The type
   arrow is `text-base`, muted and not bold.
 - **Color comes from the Type row down**: income green, expenses red, the rest
   plain. Rows above Type, or all rows when Type is hidden, have no color. Type

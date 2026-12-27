@@ -8,7 +8,7 @@ description: Use when showing a category, class, transaction type, autonomy or a
 **A value's name appears only in its own original table. Everywhere else, a
 value that has a symbol shows only the symbol, with the name as a `title`
 tooltip.** App-wide rule set by the user. Values without a symbol
-("Sem categoria", descriptions) keep their text. A missing class is "—" in a
+("Sem grupo", descriptions) keep their text. A missing class is "—" in a
 table cell and "Sem classe" in Search's filters.
 
 | Value | Symbol | Source | Render with | Original table |

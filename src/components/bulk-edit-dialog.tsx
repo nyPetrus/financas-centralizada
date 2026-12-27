@@ -131,14 +131,14 @@ export function BulkEditDialog({
             Só os campos que você alterar abaixo são aplicados. Deixe em &ldquo;Sem alteração&rdquo; para manter o valor de cada transação.
           </p>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="bulk-category">Categoria</Label>
+            <Label htmlFor="bulk-category">Grupo</Label>
             <Select value={categoryValue} onValueChange={handleCategoryChange}>
               <SelectTrigger id="bulk-category" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={NO_CHANGE}>Sem alteração</SelectItem>
-                <SelectItem value={CLEAR}>Sem categoria</SelectItem>
+                <SelectItem value={CLEAR}>Sem grupo</SelectItem>
                 {categoryOptions.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
                     <CategoryOptionLabel icon={category.icon} name={category.name} />
