@@ -35,8 +35,8 @@ function friendlyError(error: { message: string; code?: string }) {
   return error.message;
 }
 
-// Texts are stored the way descriptions are: trimmed and lowercase. A text
-// repeated in the form keeps its last operator.
+// The name and texts are stored the way descriptions are: trimmed and
+// lowercase. A text repeated in the form keeps its last operator.
 function parseInput(input: EntityInput) {
   const patterns = new Map<string, EntityPattern>();
   for (const pattern of input.patterns) {
@@ -45,7 +45,7 @@ function parseInput(input: EntityInput) {
   }
   return {
     fields: {
-      name: input.name.trim(),
+      name: normalizeText(input.name),
       category_id: input.category_id || null,
       class_id: (input.category_id && input.class_id) || null,
       autonomy: isAutonomy(input.autonomy) ? input.autonomy : null,

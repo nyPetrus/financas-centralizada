@@ -50,6 +50,7 @@ continuam como estão.
 8. A entidade também pode ter uma autonomia padrão. Sem isso, uma assinatura no
    subgrupo Compras seria Alta, como as outras compras, e não Baixa.
 9. A descrição original do banco nunca é alterada.
+10. O nome da entidade fica sempre em letras minúsculas.
 
 ### Classificação automática
 
@@ -165,25 +166,25 @@ que o IOF e o crédito que o anula fiquem **sempre** com a classificação da co
 
 ## Critérios de pronto
 
-- [ ] Uma entidade com três grafias diferentes aparece com um nome só, e a busca
+- [x] Uma entidade com três grafias diferentes aparece com um nome só, e a busca
       por ela traz as três.
-- [ ] Uma transação nova de entidade com padrão chega com grupo e subgrupo.
-- [ ] Uma transação nova de entidade sem padrão chega sem grupo, a menos que
+- [x] Uma transação nova de entidade com padrão chega com grupo e subgrupo.
+- [x] Uma transação nova de entidade sem padrão chega sem grupo, a menos que
       uma regra de descrição sirva.
-- [ ] Entidade, grupo ou subgrupo escolhidos à mão continuam iguais depois de
+- [x] Entidade, grupo ou subgrupo escolhidos à mão continuam iguais depois de
       sincronizar e de aplicar as regras.
-- [ ] Os totais de receita, despesa e saldo por mês são iguais antes e depois.
-- [ ] Fora as assinaturas digitais da lista conferida, nenhuma transação que já
+- [x] Os totais de receita, despesa e saldo por mês são iguais antes e depois.
+- [x] Fora as assinaturas digitais da lista conferida, nenhuma transação que já
       tinha grupo mudou de grupo ou subgrupo.
-- [ ] O grupo Assinaturas mostra o total das assinaturas digitais, dividido por
+- [x] O grupo Assinaturas mostra o total das assinaturas digitais, dividido por
       subgrupo.
-- [ ] A assinatura de uma empresa que vende outras coisas vai para Assinaturas, e
+- [x] A assinatura de uma empresa que vende outras coisas vai para Assinaturas, e
       as outras compras nela não vão.
-- [ ] A autonomia de cada transação antiga é igual antes e depois.
-- [ ] "Suporte" não aparece mais em nenhuma tela.
-- [ ] Um IOF sem nome e o crédito que o anula chegam com a classificação da
+- [x] A autonomia de cada transação antiga é igual antes e depois.
+- [x] "Suporte" não aparece mais em nenhuma tela.
+- [x] Um IOF sem nome e o crédito que o anula chegam com a classificação da
       compra, e um IOF em dúvida fica sem grupo.
-- [ ] Há testes para o reconhecimento da entidade e para a ordem entre entidade
+- [x] Há testes para o reconhecimento da entidade e para a ordem entre entidade
       e regra.
-- [ ] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no
+- [x] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no
       repositório.
