@@ -82,7 +82,9 @@ Uma regra tem uma ou mais condições, e **todas** precisam valer:
 1. Uma regra **só preenche campos vazios**. O que já está preenchido, à mão ou por
    outra regra, não muda. É como funciona hoje.
 2. Quando a regra dá grupo, o grupo, o subgrupo e a autonomia dela entram juntos, e só
-   se o grupo estiver vazio. A autonomia já preenchida continua como está.
+   se o grupo estiver vazio. A autonomia já preenchida continua como está. Se a regra que
+   deu o grupo não traz autonomia, vale a da próxima regra que serve, como a da entidade.
+   É como funciona hoje.
 3. Uma regra que dá só o subgrupo ou só a autonomia preenche esse campo, se vazio.
 
 ### Quando duas regras servem
@@ -155,7 +157,9 @@ a outro.
 ### Entidades, grupos e contas usados em regras
 
 1. Juntar entidades passa as regras de todas para a que fica. O grupo escolhido na
-   janela vira a regra "Se a entidade é" dela, no lugar das anteriores.
+   janela vira a regra "Se a entidade é" dela, no lugar das anteriores. Se duas regras
+   ficarem com as mesmas condições, a mais antiga continua ativa, a outra é desativada, e
+   o app avisa.
 2. Só dá para excluir entidade **sem transações**. Vale para uma ou várias de uma vez:
    - antes, uma janela mostra quantas entidades e quantas regras serão excluídas, e
      avisa que não dá para desfazer;
