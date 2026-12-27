@@ -42,22 +42,10 @@ continuam como estão.
 5. Transferências entre contas de Nayme não têm entidade.
 6. Estorno e IOF ficam com a entidade, o grupo e a classe da compra, quando a
    descrição diz qual foi a compra.
-7. A descrição original do banco nunca é alterada.
-
-### Assinaturas
-
-Assinatura é uma forma de pagar, não um motivo de gasto. Por isso deixa de ser
-classe e vira uma **marca** de sim ou não na transação.
-
-1. O grupo e a classe dizem para que a assinatura serve. A de um aplicativo de
-   entrega fica em Delivery, e a de vídeo, em Streaming.
-2. A entidade guarda se é assinatura, e a transação recebe a marca dela. Nayme
-   pode mudar a marca em uma transação, e essa escolha não é trocada depois.
-3. Quando uma empresa vende outras coisas além da assinatura, a assinatura é uma
+7. Quando uma empresa vende outras coisas além da assinatura, a assinatura é uma
    entidade própria. Se dois textos de reconhecimento servirem, vale o mais
    específico, pela mesma ordem das regras de hoje.
-4. A busca filtra por assinatura e mostra o total, somando todos os grupos.
-5. É só essa marca. O app não ganha etiquetas livres.
+8. A descrição original do banco nunca é alterada.
 
 ### Classificação automática
 
@@ -82,34 +70,42 @@ classe e vira uma **marca** de sim ou não na transação.
 
 ### Grupos
 
-O grupo diz **por que** o gasto aconteceu, não o que foi comprado.
+O grupo diz **por que** o gasto aconteceu, não o que foi comprado. A exceção é
+Assinaturas, que junta as assinaturas digitais para mostrar o total e permitir
+um teto. Nela, a classe diz para que a assinatura serve.
 
 | Grupo | Significado | Mudança |
 | --- | --- | --- |
 | Alimentação | Comida planejada do dia a dia | Nenhuma |
-| Lazer | Prazer saudável, ligado a comida e convívio | Delivery continua aqui. A classe Assinaturas sai, e o que está nela vai para Delivery |
-| Pessoal | Compras, streaming e ferramentas de uso próprio | É o "Suporte" com outro nome. As classes Streaming e Ferramentas entram no lugar de Assinaturas |
+| Lazer | Prazer saudável, ligado a comida e convívio | Delivery continua aqui. As assinaturas saem |
+| Pessoal | Compras de uso próprio e o que não couber nos outros grupos | É o "Suporte" com outro nome. As assinaturas saem |
+| Assinaturas | Assinaturas digitais, de qualquer assunto | Novo |
 
-Classes do grupo Pessoal:
+Classes do grupo Assinaturas:
 
 | Classe | O que entra |
 | --- | --- |
-| Compras | Produtos comprados em lojas e sites |
-| Streaming | Serviços de vídeo e música |
-| Ferramentas | O que serve para trabalhar, estudar ou se organizar, como IA e programação, mesmo que seja pago por mês |
-| Outros | O que não couber nas anteriores, como os demais aplicativos |
+| Streaming | Vídeo e música |
+| Ferramentas | O que serve para trabalhar, estudar ou se organizar, como IA e programação |
+| Compras | Clubes de vantagens de lojas |
+| Delivery | Clubes de aplicativos de entrega |
+| Mobilidade | Planos de aplicativos de transporte |
+| Saúde | Aplicativos de treino e bem-estar |
+| Paternidade | Assinaturas para os filhos |
+| Outros | Os demais aplicativos |
 
-1. "Suporte" é **renomeado** para "Pessoal", em vez de apagado. As classes
-   Compras e Outros, as regras e o orçamento ligados a ele continuam valendo.
-2. O que está em "Suporte / Assinaturas" é dividido entre as classes de Pessoal,
-   e as regras de descrição também. Nas transações antigas, a marca de
-   assinatura é preenchida antes da troca.
-3. A classe Assinaturas deixa de existir também nos outros grupos. O que estiver
-   nela vai para a classe que diz para que serve. Nayme confere a lista completa
-   antes da mudança.
-4. Trocar a classe de uma transação antiga não muda a autonomia que ela tem
-   hoje.
-5. Os outros grupos e classes não mudam.
+1. **Assinatura digital** é a cobrança que se repete, por mês ou por ano, para
+   usar um site ou aplicativo. Internet, telefone, academia, seguro e condomínio
+   não entram e ficam onde estão.
+2. "Suporte" é **renomeado** para "Pessoal", em vez de apagado. As classes
+   Compras e Outros e o orçamento ligados a ele continuam valendo.
+3. As assinaturas digitais que estão em outros grupos passam para Assinaturas, e
+   as regras de descrição delas também. Nayme confere a lista completa antes da
+   mudança.
+4. A classe Assinaturas deixa de existir nos outros grupos.
+5. Trocar o grupo ou a classe de uma transação antiga não muda a autonomia que
+   ela tem hoje.
+6. Os outros grupos e classes não mudam.
 
 ### Telas
 
@@ -122,10 +118,9 @@ Classes do grupo Pessoal:
 ## Efeito nos números
 
 - Nenhum total geral muda: receitas, despesas e saldos ficam iguais.
-- "Suporte" passa a se chamar "Pessoal", com o mesmo total, inclusive nos meses
-  passados. Dentro dele, o que está em Assinaturas vai para as
-  outras classes.
-- Em Lazer, o que está em Assinaturas passa para Delivery. O total não muda.
+- "Suporte" passa a se chamar "Pessoal", inclusive nos meses passados.
+- O total de cada grupo que tem assinaturas digitais diminui, inclusive nos meses
+  passados, e o mesmo valor aparece em Assinaturas.
 - Transações hoje sem grupo passam a aparecer no grupo que receberem.
 
 ## Fora do escopo
@@ -146,11 +141,12 @@ Classes do grupo Pessoal:
 - [ ] Entidade, grupo ou classe escolhidos à mão continuam iguais depois de
       sincronizar e de aplicar as regras.
 - [ ] Os totais de receita, despesa e saldo por mês são iguais antes e depois.
-- [ ] Fora "Suporte" e a classe Assinaturas, nenhuma transação que já tinha
-      grupo mudou de grupo ou classe.
-- [ ] A busca por assinaturas traz as de todos os grupos, com o total.
-- [ ] A assinatura de uma empresa que vende outras coisas recebe a marca, e as
-      outras compras nela não recebem.
+- [ ] Fora as assinaturas digitais da lista conferida, nenhuma transação que já
+      tinha grupo mudou de grupo ou classe.
+- [ ] O grupo Assinaturas mostra o total das assinaturas digitais, dividido por
+      classe.
+- [ ] A assinatura de uma empresa que vende outras coisas vai para Assinaturas, e
+      as outras compras nela não vão.
 - [ ] A autonomia de cada transação antiga é igual antes e depois.
 - [ ] "Suporte" não aparece mais em nenhuma tela.
 - [ ] Há testes para o reconhecimento da entidade e para a ordem entre entidade
