@@ -32,7 +32,8 @@ liga às transações.
 2. **Não gerar entidade**: tem um texto e o modo igual, começa com ou contém.
    Serve para transferências entre contas de Nayme e para intermediários de
    pagamento, que não dizem com quem foi a compra.
-3. Maiúsculas e minúsculas não fazem diferença. Se duas regras de nome servirem,
+3. Maiúsculas, minúsculas e acentos não fazem diferença ao comparar textos e nomes
+   de entidade: "joão" e "joao" são a mesma entidade. Se duas regras de nome servirem,
    vale a de texto mais longo.
 
 ### iFood
@@ -87,7 +88,8 @@ os outros.
 1. Saem do nome: a parcela no fim ("2/4"), aspas, espaços sobrando, CPF ou CNPJ no
    começo ou no fim, e tudo o que vier depois de " - ", onde alguns bancos
    colocam documento, banco e agência.
-2. O nome é salvo em minúsculas, como em toda entidade.
+2. O nome é salvo em minúsculas, como em toda entidade. Acentos e sinais, como em
+   "pão de açúcar" e "disney+", ficam no nome.
 3. Um nome com menos de 3 letras não gera entidade.
 4. Alguns nomes chegam cortados pelo banco. A entidade nasce com o nome cortado, e
    Nayme pode corrigi-lo sem perder o reconhecimento.
@@ -175,6 +177,7 @@ transação.
       Lazer.
 - [ ] Um nome que aparece uma vez só continua sem entidade.
 - [ ] O mesmo nome em um Pix e em uma compra no débito gera uma entidade só.
+- [ ] O mesmo nome com e sem acento gera uma entidade só.
 - [ ] Parcela, CPF ou CNPJ, banco e agência não aparecem no nome gerado.
 - [ ] Transferências entre contas de Nayme não geram entidade.
 - [ ] Depois de renomear uma entidade gerada, a transação seguinte ainda a
