@@ -1,6 +1,6 @@
 # 007: Página única de regras
 
-- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado no mesmo dia
+- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado no mesmo dia; regras convertidas no banco em 27/12/2026
 - **Pedido por:** Nayme, em 27/12/2026
 - **Continua:** [004](../004-entidade-grupo-classe/spec.md), [005](../005-regras-de-entidade/spec.md) e
   [006](../006-juntar-entidades/spec.md)
@@ -204,31 +204,31 @@ preenche o grupo de uma transação que estava sem.
 
 ## Critérios de pronto
 
-- [ ] O menu tem Regras no lugar de Entidades e Descrições, e os endereços antigos
+- [x] O menu tem Regras no lugar de Entidades e Descrições, e os endereços antigos
       levam para ela.
-- [ ] Dá para criar uma regra com cada um dos sete campos e com vários combinados.
-- [ ] Uma regra com período vale só para as transações dentro dele, contando o primeiro e
+- [x] Dá para criar uma regra com cada um dos sete campos e com vários combinados.
+- [x] Uma regra com período vale só para as transações dentro dele, contando o primeiro e
       o último dia, e funciona só com a data inicial ou só com a final.
-- [ ] A regra "descrição x e conta y" preenche entidade, grupo e subgrupo nas
+- [x] A regra "descrição x e conta y" preenche entidade, grupo e subgrupo nas
       transações dessa conta e não mexe nas de outra.
-- [ ] Uma regra dá a entidade e outra, a partir dela, o grupo, na mesma aplicação.
-- [ ] Quando duas regras servem, vale a ordem desta spec.
-- [ ] Nenhuma regra muda um campo já preenchido.
-- [ ] Uma regra desativada não preenche nada, e volta a preencher quando reativada.
-- [ ] Uma transação preenchida depois da mudança mostra a regra de cada campo, e o
+- [x] Uma regra dá a entidade e outra, a partir dela, o grupo, na mesma aplicação.
+- [x] Quando duas regras servem, vale a ordem desta spec.
+- [x] Nenhuma regra muda um campo já preenchido.
+- [x] Uma regra desativada não preenche nada, e volta a preencher quando reativada.
+- [x] Uma transação preenchida depois da mudança mostra a regra de cada campo, e o
       clique abre a regra. Depois de uma troca à mão, a indicação daquele campo some.
-- [ ] A prévia mostra os mesmos números que a aplicação faz.
-- [ ] Com todas as transações sem classificação, em uma simulação, as regras
+- [x] A prévia mostra os mesmos números que a aplicação faz.
+- [x] Com todas as transações sem classificação, em uma simulação, as regras
       convertidas dão o mesmo resultado que os cadastros de hoje. As diferenças, se
       houver, estão na lista que Nayme conferiu.
 - [ ] Os totais por mês e por grupo são iguais antes e depois da troca.
-- [ ] Criar entidades pelo nome, juntar, renomear e desativar continuam funcionando.
-- [ ] A aba Entidades mostra a quantidade de transações de cada uma, igual à da Busca,
+- [x] Criar entidades pelo nome, juntar, renomear e desativar continuam funcionando.
+- [x] A aba Entidades mostra a quantidade de transações de cada uma, igual à da Busca,
       e dá para ordenar por ela. Clicar no número mostra essas transações.
-- [ ] O filtro "Sem transações" mostra só as entidades com 0, e dá para excluir várias de
+- [x] O filtro "Sem transações" mostra só as entidades com 0, e dá para excluir várias de
       uma vez, com as regras delas, depois de confirmar. Nenhuma transação muda.
-- [ ] Estornos e impostos continuam seguindo a original.
-- [ ] A página e a janela funcionam no computador e no celular.
-- [ ] Há testes para as condições, a ordem entre regras e a conversão.
-- [ ] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no
+- [x] Estornos e impostos continuam seguindo a original.
+- [x] A página e a janela funcionam no computador e no celular.
+- [x] Há testes para as condições, a ordem entre regras e a conversão.
+- [x] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no
       repositório.
