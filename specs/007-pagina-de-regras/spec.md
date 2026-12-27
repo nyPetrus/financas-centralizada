@@ -36,6 +36,9 @@ entidade já cadastrada. Nenhum dos três combina campos.
    - **Regras**: a única que diz como preencher transações;
    - **Entidades**: só a lista de nomes, para renomear, juntar, desativar e excluir.
      Os textos e o grupo padrão saem daqui e viram regras.
+     Mantém a coluna **Transações**, com a quantidade de cada entidade, que ordena a
+     lista e abre as transações na Busca. O número é contado na hora, nunca gravado
+     na entidade, para não ficar desatualizado.
 3. A aba Regras mostra cada regra em uma linha, com as colunas **Se** e **Então**.
    Tem uma busca e um filtro por campo, porque são centenas.
 
@@ -175,6 +178,8 @@ preenche o grupo de uma transação que estava sem.
       houver, estão na lista que Nayme conferiu.
 - [ ] Os totais por mês e por grupo são iguais antes e depois da troca.
 - [ ] Criar entidades pelo nome, juntar, renomear e desativar continuam funcionando.
+- [ ] A aba Entidades mostra a quantidade de transações de cada uma, igual à da Busca,
+      e dá para ordenar por ela.
 - [ ] Estornos e impostos continuam seguindo a original.
 - [ ] A página e a janela funcionam no computador e no celular.
 - [ ] Há testes para as condições, a ordem entre regras e a conversão.
