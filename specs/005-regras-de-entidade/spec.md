@@ -6,7 +6,8 @@
 
 ## Objetivo
 
-Preencher a entidade sem precisar cadastrar uma por uma. Nayme cria regras que
+Preencher a entidade sem precisar cadastrar uma por uma, e classificar
+estornos e devoluções como a transação original. Nayme cria regras que
 dizem **em que parte da descrição está o nome**, e o app cria a entidade e a
 liga às transações.
 
@@ -47,6 +48,30 @@ liga às transações.
 5. A entidade ifood fica **sem grupo padrão**, e quem dá o grupo são as regras de
    descrição. Assim, um pedido de restaurante continua em Lazer, e o de farmácia,
    em Saúde.
+
+### Lançamentos que seguem outro
+
+Estorno, devolução, crédito de uma compra e IOF recebem a **mesma classificação da
+transação original**: entidade, grupo, subgrupo e autonomia. O IOF já funciona
+assim desde a spec 004; esta spec inclui os outros.
+
+1. A original é procurada na mesma conta ou cartão, com sinal contrário, até 120
+   dias antes. Vale também o dia seguinte, porque o banco às vezes data o estorno
+   um dia antes da compra.
+2. **Com o nome** na descrição ("estorno de loja x", "crédito de loja x", "pix
+   devolvido de fulano"): é a transação com esse nome e o mesmo valor. Se nenhuma
+   tiver o mesmo valor, como em um estorno parcial, valem as que têm o nome.
+3. **Sem o nome** ("estorno de compra"): é a compra com o mesmo valor.
+4. Se servirem transações com classificações diferentes, ou se nenhuma servir, o
+   lançamento não recebe nada da original. Com o nome, ainda vale a classificação
+   pelo texto, como a de qualquer transação. Sem o nome, ele fica para Nayme
+   decidir.
+5. A original é classificada primeiro. Se ela ainda não tem grupo, o lançamento
+   espera a próxima vez.
+6. Isso vence os textos das entidades e as regras de descrição, e um estorno nunca
+   cria entidade.
+7. Só campos vazios são preenchidos. Se Nayme mudar a original depois, o estorno
+   já classificado não muda junto, como no IOF.
 
 ### Limpeza do nome
 
@@ -106,16 +131,21 @@ transação.
 2. Claude sugere as regras "Não gerar entidade", inclusive para as contas de
    Nayme. Elas têm dados pessoais e ficam só no banco de dados.
 3. Os pedidos antigos do iFood que hoje estão na entidade da loja passam para ifood.
-   É a única troca em transações que já têm entidade, e é feita uma vez só, com
-   cópia do que havia antes.
+   A troca é feita uma vez só, com cópia do que havia antes.
 4. As entidades de loja que ficarem sem nenhuma transação são excluídas.
-5. Nayme confere a prévia no app antes de aplicar as regras.
+5. Os estornos e devoluções antigos que estão com classificação diferente da
+   original são corrigidos uma vez, com cópia do que havia antes. Nayme confere a
+   lista antes, porque isso muda números.
+6. Nayme confere a prévia no app antes de aplicar as regras.
 
 ## Efeito nos números
 
-Nenhum. As regras só preenchem a entidade; grupo, subgrupo, valores e saldos não
-mudam. Só o total por entidade, na Busca, muda: inclui mais
-transações, e o das lojas perde os pedidos do iFood, que vão para ifood.
+- **Regras que geram entidade e iFood:** nenhum grupo, valor ou saldo muda. Só o
+  total por entidade, na Busca: inclui mais transações, e o das lojas perde os
+  pedidos do iFood, que vão para ifood.
+- **Estornos e devoluções:** os antigos que estão em outro grupo, como Transfer,
+  passam para o grupo da compra. O total desses grupos muda, inclusive em meses
+  passados. Saldos das contas não mudam.
 
 ## Fora do escopo
 
@@ -141,10 +171,12 @@ transações, e o das lojas perde os pedidos do iFood, que vão para ifood.
 - [ ] Depois de renomear uma entidade gerada, a transação seguinte ainda a
       encontra.
 - [ ] Uma entidade desativada não volta.
-- [ ] Fora os pedidos do iFood, nenhuma transação que já tinha entidade mudou.
-- [ ] Os totais por mês e por grupo são iguais antes e depois.
+- [ ] Fora os pedidos do iFood e os estornos da lista conferida, nenhuma transação que já tinha entidade mudou.
+- [ ] Um estorno novo, com ou sem o nome da compra, chega com a entidade, o grupo, o
+      subgrupo e a autonomia dela, e um em dúvida não copia nenhuma.
+- [ ] Os totais por mês e por grupo só mudam pelos estornos da lista conferida.
 - [ ] A prévia mostra os mesmos nomes que a aplicação cria.
-- [ ] Há testes para a limpeza do nome, a ordem das regras e o mínimo de 2
+- [ ] Há testes para a limpeza do nome, a ordem das regras, os estornos e o mínimo de 2
       transações.
 - [ ] As skills afetadas estão atualizadas, e nenhum dado pessoal entrou no
       repositório.
