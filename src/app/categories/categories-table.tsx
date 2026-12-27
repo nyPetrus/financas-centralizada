@@ -340,8 +340,8 @@ export function CategoriesTable({
           </div>
         );
       case "type":
-        // Symbol only, name as tooltip (see the symbol-display rule in
-        // table-page-conventions). Same size/weight as the Dashboard
+        // Symbol only, name as tooltip (see the symbol-display
+        // skill). Same size/weight as the Dashboard
         // dynamic table's Type symbol.
         return category ? (
           <span

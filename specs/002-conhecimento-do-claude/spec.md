@@ -1,6 +1,6 @@
 # 002: Organizar o conhecimento do Claude
 
-- **Situação:** aprovada por Nayme em 26/12/2026
+- **Situação:** executada, aguardando a liberação do merge por Nayme
 - **Pedido por:** Nayme, em 26/12/2026
 
 ## Objetivo
@@ -108,19 +108,19 @@ repetir.
 
 ## Critérios de pronto
 
-- [ ] Cada `SKILL.md` tem no máximo 10 KB, e cada descrição, no máximo 400
+- [x] Cada `SKILL.md` tem no máximo 10 KB, e cada descrição, no máximo 400
       caracteres.
-- [ ] As skills de uma mudança no Dashboard que envolva a tabela de transações
+- [x] As skills de uma mudança no Dashboard que envolva a tabela de transações
       somam no máximo 40 KB (hoje, 80 KB).
-- [ ] As contradições listadas acima foram corrigidas.
-- [ ] Todo arquivo, função e componente citado nas skills existe no código.
-- [ ] Orçamento e sincronização da Pluggy têm skill própria, escrita a partir do
+- [x] As contradições listadas acima foram corrigidas.
+- [x] Todo arquivo, função e componente citado nas skills existe no código.
+- [x] Orçamento e sincronização da Pluggy têm skill própria, escrita a partir do
       código atual.
-- [ ] O `CLAUDE.md` lista todas as skills, a pasta `specs/`, a forma de trabalho
+- [x] O `CLAUDE.md` lista todas as skills, a pasta `specs/`, a forma de trabalho
       e a regra sobre chaves e senhas.
-- [ ] `HANDOFF-google-drive.md` foi removido, e o que ainda vale nele está na
+- [x] `HANDOFF-google-drive.md` foi removido, e o que ainda vale nele está na
       skill do Google Drive.
-- [ ] O `README.md` descreve o app.
-- [ ] Toda regra das skills atuais tem destino registrado no plano.
-- [ ] O build passa, e nenhum comportamento do app mudou.
-- [ ] A memória do projeto aponta para os lugares novos.
+- [x] O `README.md` descreve o app.
+- [x] Toda regra das skills atuais tem destino registrado no plano.
+- [x] O build passa, e nenhum comportamento do app mudou.
+- [ ] A memória do projeto aponta para os lugares novos (depois do merge).

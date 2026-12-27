@@ -1,7 +1,7 @@
 # 002: Plano para organizar o conhecimento do Claude
 
-Como a [spec](spec.md) será executada. **Situação:** aguardando aprovação de
-Nayme.
+Como a [spec](spec.md) será executada. **Situação:** aprovado por Nayme em
+26/12/2026.
 
 ## Como fica
 
@@ -233,3 +233,16 @@ Corrigir muda números do app, então fica fora desta spec. Proponho uma spec
 ## Banco de dados e telas
 
 Nenhuma migração e nenhuma mudança de tela.
+
+## O que mudou durante a execução
+
+- A regra "erro de conexão não derruba a página", do Google Drive, não se aplica
+  mais: a página Accounts deixou de consultar a conexão. Ela ficou como cuidado
+  para quando o Drive voltar.
+- O item da checklist sobre usar pull requests saiu, porque já é a prática.
+- As skills novas e as antigas foram conferidas no código. Além do Budget, dois
+  comportamentos do app ficaram descritos nelas, sem alteração:
+  - Transações e contas desativadas continuam contando nos totais do Dashboard,
+    do Budget e de Search.
+  - Data, descrição e valor editados à mão em uma transação do banco voltam ao
+    original na sincronização seguinte. Categoria, classe e autonomia ficam.

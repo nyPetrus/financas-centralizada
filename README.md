@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Finanças Centralizada
 
-## Getting Started
+App pessoal de finanças e orçamento. Junta as transações dos bancos em um só
+lugar, organiza por categoria e classe e compara o planejado com o realizado.
 
-First, run the development server:
+No ar em https://financascentralizada.vercel.app (acesso com login).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Páginas
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Página | Para que serve |
+| --- | --- |
+| Dashboard | Totais de cada mês do ano, por tipo, autonomia, categoria e classe |
+| Budget | Plano do ano por categoria e execução de cada mês |
+| Search | Transações, com filtros e edição em lote |
+| Groups | Categorias e classes |
+| Descriptions | Regras que categorizam transações pela descrição |
+| Accounts | Contas, sincronização com o banco e importação de extratos |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Como é feito
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- [Next.js](https://nextjs.org) 16, TypeScript, Tailwind e shadcn/ui
+- [Supabase](https://supabase.com): banco de dados e login
+- [Pluggy](https://pluggy.ai): sincronização com os bancos
+- [Vercel](https://vercel.com): hospedagem; cada merge na `main` publica o app
 
-## Learn More
+## Rodar no computador
 
-To learn more about Next.js, take a look at the following resources:
+1. Crie o arquivo `.env.local` com as variáveis listadas em
+   [CLAUDE.md](CLAUDE.md).
+2. Rode `npm install` e depois `npm run dev`.
+3. Abra http://localhost:3000.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+As mudanças no banco ficam em `supabase/migrations/` e são aplicadas à mão, no
+SQL Editor do Supabase.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Documentação
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [`specs/`](specs): o que foi pedido, decidido e planejado em cada mudança
+- [`CLAUDE.md`](CLAUDE.md): regras do projeto e índice do que o Claude lê
+- [`TODO.md`](TODO.md): pendências

@@ -17,7 +17,7 @@ import { CategoryIcon } from "@/components/category-icon";
 // with the finished value — or null, meaning "remove this filter".
 
 // The bar's chip shows a value's symbol instead of its name when it has one
-// (see the symbol-display rule in table-page-conventions): `icon` is a
+// (see the symbol-display skill): `icon` is a
 // category icon key, `symbol` an icon component (autonomy's padlocks).
 // `label` is the name; pickers show it after the symbol. `accountType` is an
 // account's type, whose icon likewise leads the name (icon, then name — as
