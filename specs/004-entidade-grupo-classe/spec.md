@@ -91,8 +91,9 @@ Classes do grupo Assinaturas:
 | Delivery | Clubes de aplicativos de entrega |
 | Mobilidade | Planos de aplicativos de transporte |
 | Saúde | Aplicativos de treino e bem-estar |
-| Paternidade | Assinaturas para os filhos |
 | Outros | Os demais aplicativos |
+
+A assinatura ligada a outro grupo usa uma classe com o nome desse grupo.
 
 1. **Assinatura digital** é a cobrança que se repete, por mês ou por ano, para
    usar um site ou aplicativo. Internet, telefone, academia, seguro e condomínio
