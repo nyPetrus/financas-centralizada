@@ -90,10 +90,3 @@ one `Rule`.
   numbers are those of the real run. Keep it so.
 - Rules can be turned off. An inactive one fills in nothing and doesn't count
   when choosing the winner.
-
-## Old tables
-
-`mapped_descriptions`, `entity_patterns`, `entity_rules` and the default columns
-of `entities` are an unused copy kept until the user checks the conversion.
-`lib/convert-rules.ts` goes away with them, in migration 0030. Never read or write
-them.

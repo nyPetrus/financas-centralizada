@@ -9,8 +9,7 @@ description is never changed.
   (`findNameConflict`).
 - **An entity is only a name.** What leads to it and what it gives are rules.
   `fetchEntities` works out `category_id`, `class_id` and `autonomy` from the "Se a
-  entidade é" rules (`entityDefaults`); the columns with those names in the table
-  are not used.
+  entidade é" rules (`entityDefaults`); they aren't columns of the table.
 - **Picking an entity in a form** fills in the category and class if empty
   (`withEntityDefaults`). The batch editor does the same on the server
   (`fillEntityDefaults`), unless the edit sets a category or class.
