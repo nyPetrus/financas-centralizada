@@ -35,6 +35,7 @@ export type ImportResult = {
 };
 
 async function runImport(formData: FormData): Promise<ImportResult> {
+  const startedAt = new Date();
   const supabase = await createClient();
   const {
     data: { user },
@@ -88,7 +89,7 @@ async function runImport(formData: FormData): Promise<ImportResult> {
   }
 
   if (files.some((file) => !file.error)) await markAccountImported(supabase, account.id);
-  if (files.some((file) => file.inserted > 0)) await classifyAfterLoad(supabase, user.id);
+  if (files.some((file) => file.inserted > 0)) await classifyAfterLoad(supabase, user.id, startedAt);
 
   revalidatePath("/accounts");
   revalidatePath("/search");

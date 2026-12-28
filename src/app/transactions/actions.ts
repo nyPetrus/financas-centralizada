@@ -106,7 +106,7 @@ export async function updateTransaction(formData: FormData) {
 // same "did the user actually touch this field" distinction, just across
 // several fields and many rows instead of one.
 //
-// Choosing an entity also gives what its "if the entity is" rule fills in to
+// Choosing an entity also gives what its rules give along with it to
 // the selected transactions with no category, unless the same edit sets one of those.
 export type BulkClassificationUpdate = {
   entity_id?: string | null;

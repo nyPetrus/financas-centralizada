@@ -2,52 +2,37 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { PlusIcon } from "lucide-react";
+import { LandmarkIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ApplyRulesButton } from "@/components/apply-rules-button";
 import { AutonomyIcon } from "@/components/autonomy-icon";
 import { CategoryIcon } from "@/components/category-icon";
+import { ColumnHeaderIcon } from "@/components/column-header-icon";
 import { RowActionsMenu } from "@/components/row-actions-menu";
 import { SortableTableHead } from "@/components/sortable-table-head";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useInactiveFilter } from "@/hooks/use-inactive-filter";
 import { useRowSelection } from "@/hooks/use-row-selection";
 import { AUTONOMY_LABELS } from "@/lib/classification";
-import { CONDITION_LABELS } from "@/lib/describe-rule";
 import { errorMessage } from "@/lib/error-message";
-import { conditionFields } from "@/lib/rules";
 import type { Account, Category, Class, Entity, Rule } from "@/lib/supabase/types";
 import { comparisonKey } from "@/lib/text-match";
 import { deleteRules, setRulesActive } from "./actions";
 import { RuleDialog } from "./rule-dialog";
 import type { RuleSortKey, SortDir } from "./sort";
 
-export type RuleRow = { rule: Rule; condition: string; result: string };
+/** A rule in words. `account` is empty when it is for every account. */
+export type RuleRow = { rule: Rule; description: string; account: string; result: string };
 
-const COLUMNS: { key: RuleSortKey; label: string }[] = [
-  { key: "condition", label: "Se" },
-  { key: "result", label: "Então" },
+const COLUMNS: { key: RuleSortKey; label: React.ReactNode }[] = [
+  { key: "description", label: "Descrição" },
+  { key: "account", label: <ColumnHeaderIcon icon={LandmarkIcon} label="Conta" iconOnly /> },
+  { key: "result", label: "Resultado" },
 ];
-
-// A rule belongs to a field when it checks it or fills it in.
-const FIELD_LABELS = { all: "Todos os campos", ...CONDITION_LABELS, autonomy: "Autonomia" };
-type FieldFilter = keyof typeof FIELD_LABELS;
-
-function usesField(rule: Rule, field: FieldFilter) {
-  if (field === "all") return true;
-  if (field === "autonomy") return rule.set_autonomy !== null;
-  if (conditionFields(rule).includes(field)) return true;
-  return (
-    (field === "entity" && rule.entity_action !== "none") ||
-    (field === "category" && rule.set_category_id !== null) ||
-    (field === "class" && rule.set_class_id !== null)
-  );
-}
 
 export function RulesTable({
   rows,
@@ -79,16 +64,14 @@ export function RulesTable({
     openRuleId && !rows.some(({ rule }) => rule.id === openRuleId) ? "Esta regra foi excluída." : null,
   );
   const [query, setQuery] = useState("");
-  const [field, setField] = useState<FieldFilter>("all");
 
   const matchingRows = useMemo(() => {
     const words = comparisonKey(query).split(" ").filter(Boolean);
-    return rows.filter(({ rule, condition, result }) => {
-      if (!usesField(rule, field)) return false;
-      const text = comparisonKey(`${condition} ${result}`);
+    return rows.filter(({ description, account, result }) => {
+      const text = comparisonKey(`${description} ${account} ${result}`);
       return words.every((word) => text.includes(word));
     });
-  }, [rows, query, field]);
+  }, [rows, query]);
   const { showInactive, setShowInactive, inactiveCount, visibleRows } = useInactiveFilter(
     matchingRows,
     ({ rule }) => rule.is_active,
@@ -226,24 +209,6 @@ export function RulesTable({
               {showInactive ? "Ocultar inativas" : `Mostrar inativas (${inactiveCount})`}
             </Button>
           )}
-          <Select
-            value={field}
-            onValueChange={(value) => {
-              setField(value as FieldFilter);
-              clearSelection();
-            }}
-          >
-            <SelectTrigger aria-label="Filtrar por campo" className="w-40">
-              <SelectValue>{FIELD_LABELS[field]}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.keys(FIELD_LABELS) as FieldFilter[]).map((key) => (
-                <SelectItem key={key} value={key}>
-                  {FIELD_LABELS[key]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
           <Input
             type="search"
             value={query}
@@ -261,7 +226,7 @@ export function RulesTable({
 
       {visibleRows.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {rows.length === 0 ? "Nenhuma regra ainda." : "Nenhuma regra corresponde a esses filtros."}
+          {rows.length === 0 ? "Nenhuma regra ainda." : "Nenhuma regra corresponde à busca."}
         </p>
       ) : (
         <Table>
@@ -283,24 +248,27 @@ export function RulesTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {visibleRows.map(({ rule, condition }) => (
+            {visibleRows.map(({ rule, description, account }) => (
               <TableRow key={rule.id} className={rule.is_active ? "group" : "group text-muted-foreground"}>
                 <TableCell>
                   <Checkbox
                     checked={selected.has(rule.id)}
                     onCheckedChange={() => toggleOne(rule.id)}
-                    aria-label={`Selecionar a regra: ${condition}`}
+                    aria-label={`Selecionar a regra: ${description}`}
                     className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[checked]:opacity-100 pointer-coarse:opacity-100"
                   />
                 </TableCell>
                 {/* A rule only makes sense whole, so its text wraps. */}
-                <TableCell className="w-3/5 break-words whitespace-normal">
-                  {condition}
+                <TableCell className="w-1/2 break-words whitespace-normal">
+                  {description}
                   {!rule.is_active && (
                     <Badge variant="outline" className="ml-2">
                       Inativa
                     </Badge>
                   )}
+                </TableCell>
+                <TableCell className="break-words whitespace-normal">
+                  {account || <span className="text-muted-foreground">Todas</span>}
                 </TableCell>
                 <TableCell className="whitespace-normal">{renderResult(rule)}</TableCell>
               </TableRow>

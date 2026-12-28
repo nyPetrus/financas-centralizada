@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { describeConditions, type RuleNames } from "@/lib/describe-rule";
-import { FROM_ORIGINAL } from "@/lib/match-original";
+import { describeConditions } from "@/lib/describe-rule";
+import { copySource, FROM_ORIGINAL } from "@/lib/filled-by";
+import { isoToBRDate } from "@/lib/locale-format";
 import { normalizeRule, ruleProblem, type RuleInput } from "@/lib/rule-input";
 import { classifyPendingTransactions, isFilledBy, previewClassification } from "@/lib/supabase/classify-pending";
 import { fetchClasses } from "@/lib/supabase/fetch-classes";
@@ -16,8 +17,8 @@ import { findNameConflict } from "@/lib/merge-entities";
 // server-action messages in production.
 
 const UNIQUE_VIOLATION = "23505";
-const SAME_CONDITIONS = "Já existe uma regra ativa com essas mesmas condições.";
-const PREVIEW_ROWS = 50;
+const SAME_CONDITIONS = "Já existe uma regra ativa com essa descrição e essa conta.";
+const money = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const DRAFT_ID = "draft";
 const DRAFT_ENTITY_ID = "draft-entity";
 
@@ -29,21 +30,24 @@ function revalidateAll() {
 /** "Aplicar regras": fills in what is missing, and never changes the rest. */
 export async function applyRules(): Promise<number> {
   const { supabase, userId } = await requireUser();
-  const { total } = await classifyPendingTransactions(supabase, userId);
+  const filled = await classifyPendingTransactions(supabase, userId);
   revalidateAll();
-  return total;
+  return filled;
 }
 
 export type SaveRuleResult = {
   error: string | null;
-  /** The transactions it filled in, when asked to classify. */
-  filled: number | null;
+  /** How many transactions it filled in. */
+  filled: number;
 };
 
-/** Creates a rule, or replaces the one with `id`. */
-export async function saveRule(input: RuleInput, id: string | null, classify: boolean): Promise<SaveRuleResult> {
+/**
+ * Creates a rule, or replaces the one with `id`, and fills in what is missing
+ * on the transactions it wins. The others stay for "Aplicar regras".
+ */
+export async function saveRule(input: RuleInput, id: string | null): Promise<SaveRuleResult> {
   const { supabase, userId } = await requireUser();
-  const fail = (error: string): SaveRuleResult => ({ error, filled: null });
+  const fail = (error: string): SaveRuleResult => ({ error, filled: 0 });
 
   const rule = normalizeRule(input);
   const problem = ruleProblem(rule, await fetchClasses(supabase));
@@ -54,15 +58,16 @@ export async function saveRule(input: RuleInput, id: string | null, classify: bo
     if (conflict) return fail(conflict);
   }
 
-  const { texts, account_ids, entity_ids, category_ids, class_ids, ...fields } = rule;
+  const { texts, account_ids, ...fields } = rule;
   const { data: savedId, error } = await supabase.rpc("save_rule", {
     p_id: id,
     p_rule: { ...fields, set_entity_id: newEntity ? null : fields.set_entity_id },
     p_texts: texts,
     p_account_ids: account_ids,
-    p_entity_ids: entity_ids,
-    p_category_ids: category_ids,
-    p_class_ids: class_ids,
+    // Conditions that rules no longer have.
+    p_entity_ids: [],
+    p_category_ids: [],
+    p_class_ids: [],
     p_new_entity: newEntity,
   });
   if (error) {
@@ -72,8 +77,7 @@ export async function saveRule(input: RuleInput, id: string | null, classify: bo
   }
 
   try {
-    const filled = classify ? (await classifyPendingTransactions(supabase, userId, savedId as string)).byRule : null;
-    return { error: null, filled };
+    return { error: null, filled: await classifyPendingTransactions(supabase, userId, { ruleId: savedId as string }) };
   } catch (err) {
     console.error("Classification failed after saving a rule:", err);
     return fail("A regra foi salva, mas não foi possível classificar. Use “Aplicar regras” para tentar de novo.");
@@ -82,26 +86,13 @@ export async function saveRule(input: RuleInput, id: string | null, classify: bo
   }
 }
 
-export type PreviewRow = {
-  id: string;
-  description: string;
-  date: string;
-  amount: number;
-  /** The entity it would get from this rule. */
-  entity: string | null;
-};
-
 export type RulePreview = {
-  /** The transactions the rule applies to. */
-  found: number;
-  /** Those it would fill in. The others are filled in already, or another rule wins. */
+  /** How many transactions it would fill in. */
   filled: number;
   newEntities: number;
-  /** The first ones it would fill in, the latest first. */
-  rows: PreviewRow[];
 };
 
-/** What saving the rule and applying it would do. Changes nothing. */
+/** What saving the rule would do. Changes nothing. */
 export async function previewRule(input: RuleInput, id: string | null): Promise<RulePreview> {
   const { supabase, userId } = await requireUser();
   const { new_entity, ...fields } = normalizeRule(input);
@@ -137,31 +128,12 @@ export async function previewRule(input: RuleInput, id: string | null): Promise<
     created_at,
   };
 
-  const { result, transactions, entities } = await previewClassification(supabase, userId, { rule, newEntity });
-  const names = new Map([...entities, ...result.created].map((entity) => [entity.id, entity.name]));
-  const createdIds = new Set(result.created.map((entity) => entity.id));
-  const usedCreated = new Set<string>();
-  const filled = transactions.filter((transaction) => {
-    const patch = result.patches.get(transaction.id);
-    if (!patch || !isFilledBy(patch, rule.id)) return false;
-    if (patch.entity_filled_by === rule.id && patch.entity_id && createdIds.has(patch.entity_id)) {
-      usedCreated.add(patch.entity_id);
-    }
-    return true;
-  });
-
+  const { patches, created } = await previewClassification(supabase, userId, { rule, newEntity });
+  const filled = [...patches.values()].filter((patch) => isFilledBy(patch, rule.id));
+  const used = new Set(filled.map((patch) => patch.entity_id));
   return {
-    found: result.matched.get(rule.id)?.size ?? 0,
     filled: filled.length,
-    newEntities: usedCreated.size + (newEntity ? 1 : 0),
-    rows: filled
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, PREVIEW_ROWS)
-      .map(({ id: transactionId, description, date, amount }) => {
-        const patch = result.patches.get(transactionId);
-        const entityId = patch?.entity_filled_by === rule.id ? patch.entity_id : null;
-        return { id: transactionId, description, date, amount, entity: (entityId && names.get(entityId)) || null };
-      }),
+    newEntities: created.filter((entity) => used.has(entity.id)).length + (newEntity ? 1 : 0),
   };
 }
 
@@ -184,12 +156,12 @@ export async function deleteRules(ids: string[]): Promise<{ error: string | null
 
 export type FilledBy = {
   field: "entity" | "category" | "class" | "autonomy";
-  /** Null when the value came from the original or the rule is gone. */
+  /** Null when the value came from another transaction or the rule is gone. */
   ruleId: string | null;
   text: string;
 };
 
-/** Where each field of a transaction came from, for those a rule filled in. */
+/** Where each field of a transaction came from, for those the app filled in. */
 export async function describeFilledBy(transactionId: string): Promise<FilledBy[]> {
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
@@ -205,32 +177,30 @@ export async function describeFilledBy(transactionId: string): Promise<FilledBy[
   });
   if (sources.length === 0) return [];
 
-  const rules = sources.some(({ source }) => source !== FROM_ORIGINAL) ? await fetchRules(supabase) : [];
-  const names = rules.length > 0 ? await fetchRuleNames(supabase, rules) : null;
+  // Every copied field comes from the same transaction.
+  const copyId = sources.map(({ source }) => copySource(source)).find((id) => id !== null);
+  const [copied, rules, accounts] = await Promise.all([
+    copyId
+      ? supabase.from("transactions").select("date, amount").eq("id", copyId).eq("user_id", userId).maybeSingle()
+      : null,
+    fetchRules(supabase),
+    supabase.from("accounts").select("id, name"),
+  ]);
+  if (copied?.error) throw new Error(copied.error.message);
+  if (accounts.error) throw new Error(accounts.error.message);
+  const names = { accounts: new Map(accounts.data.map(({ id, name }) => [id as string, name as string])) };
+
   return sources.map(({ field, source }) => {
     if (source === FROM_ORIGINAL) return { field, ruleId: null, text: "Veio da transação original" };
+    if (copySource(source)) {
+      const text = copied?.data
+        ? `Copiado da transação igual de ${isoToBRDate(copied.data.date.slice(0, 10))}, ${money.format(copied.data.amount)}`
+        : "Copiado de uma transação que não existe mais";
+      return { field, ruleId: null, text };
+    }
     const rule = rules.find((candidate) => candidate.id === source);
-    return rule && names
+    return rule
       ? { field, ruleId: rule.id, text: describeConditions(rule, names) }
       : { field, ruleId: null, text: "Regra excluída" };
   });
-}
-
-async function fetchRuleNames(
-  supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],
-  rules: Rule[],
-): Promise<RuleNames> {
-  const [accounts, entities, categories, classes] = await Promise.all([
-    supabase.from("accounts").select("id, name"),
-    fetchEntities(supabase, rules),
-    supabase.from("categories").select("id, name"),
-    fetchClasses(supabase),
-  ]);
-  const toMap = (rows: { id: string; name: string }[] | null) => new Map((rows ?? []).map(({ id, name }) => [id, name]));
-  return {
-    accounts: toMap(accounts.data),
-    entities: toMap(entities),
-    categories: toMap(categories.data),
-    classes: toMap(classes),
-  };
 }

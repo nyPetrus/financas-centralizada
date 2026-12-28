@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { describeConditions, describeResults, type RuleNames } from "@/lib/describe-rule";
+import { describeAccounts, describeResults, describeTexts, type RuleNames } from "@/lib/describe-rule";
 import { fetchClasses } from "@/lib/supabase/fetch-classes";
 import { fetchEntities } from "@/lib/supabase/fetch-entities";
 import { fetchAllPages } from "@/lib/supabase/fetch-pages";
@@ -90,12 +90,13 @@ export default async function RulesPage({
     const rows = rules
       .map((rule) => ({
         rule,
-        condition: describeConditions(rule, names),
+        description: describeTexts(rule.texts),
+        account: describeAccounts(rule, names) ?? "",
         result: describeResults(rule, names),
       }))
       .sort((a, b) => {
         const cmp = a[sortKey].localeCompare(b[sortKey]);
-        return (sortDir === "asc" ? cmp : -cmp) || a.condition.localeCompare(b.condition);
+        return (sortDir === "asc" ? cmp : -cmp) || a.description.localeCompare(b.description);
       });
     content = (
       <RulesTable

@@ -8,17 +8,17 @@ description is never changed.
   but ignored when comparing, so two names can't differ only by accents
   (`findNameConflict`).
 - **An entity is only a name.** What leads to it and what it gives are rules.
-  `fetchEntities` works out `category_id`, `class_id` and `autonomy` from the "Se a
-  entidade é" rules (`entityDefaults`); they aren't columns of the table.
+  `fetchEntities` works out its usual `category_id`, `class_id` and `autonomy` from
+  the rules that fill it in (`entityDefaults`); they aren't columns of the table.
 - **Picking an entity in a form** fills in the category and class if empty
   (`withEntityDefaults`). The batch editor does the same on the server
   (`fillEntityDefaults`), unless the edit sets a category or class.
 - A company's subscription is an entity of its own, apart from its other sales;
   the longer text tells them apart.
-- **Inactive entities** stay on their transactions, but no rule fills them in or
-  matches on them, and pickers don't offer them.
+- **Inactive entities** stay on their transactions, but nothing fills them in, and
+  pickers don't offer them.
 - `EntityPicker` picks one, everywhere: a list with a search box, since there can
-  be hundreds. `MultiPicker` picks several, in a rule's conditions.
+  be hundreds. In a rule, it also creates one from the text typed (`onCreate`).
 - **An iFood order's entity is ifood, whatever the shop**, by the user's choice.
   The subscription is another entity, ifood club.
 
@@ -30,8 +30,7 @@ description is never changed.
 - **"Sem transações" includes inactive entities**, so that all can be selected
   and deleted at once.
 - **Only entities with no transactions can be deleted** (`delete_entities`), one
-  or many. Rules that fill in the entity, or check only for it, go too; from
-  other rules it's just removed. `rulesDeletedWith` gives the dialog the same
+  or many. Rules that fill in the entity go too. `rulesDeletedWith` gives the dialog the same
   count: keep both in step.
 
 ## Names from descriptions
@@ -58,8 +57,9 @@ The logic of `name_after` is in `lib/entity-names.ts`.
 - **The database function `merge_entities_and_rules` does it all or nothing.** The
   entity with the most transactions stays, and gets the transactions, rules and
   names of the others, which are deleted.
-- The category picked in the dialog becomes its "Se a entidade é" rule, in place
-  of the previous ones. If two rules end up with the same conditions, the newer
+- The category picked in the dialog goes into the rules that had no category or
+  had the usual one of their entity; exceptions keep theirs. If no rule holds it,
+  one with "Igual a" the name is created. If two rules end up alike, the newer
   is turned off and the user is told.
 - **Every name is inherited**, current and `source_name`. Without that, a rule
   would create the merged entity again on its next transaction.

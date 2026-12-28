@@ -122,6 +122,7 @@ function endOfDayBalances(
 }
 
 export async function syncPluggyItem(itemId: string) {
+  const startedAt = new Date();
   const supabase = await createClient();
   const {
     data: { user },
@@ -159,6 +160,7 @@ export async function syncPluggyItem(itemId: string) {
   if (existingError) throw new Error(existingError.message);
   const existingPluggyIds = new Set((existingAccounts ?? []).map((a) => a.pluggy_account_id));
 
+  let hasNew = false;
   for (const pluggyAccount of pluggyAccounts) {
     const isCreditCard = pluggyAccount.type === "CREDIT";
     const fields = {
@@ -215,6 +217,33 @@ export async function syncPluggyItem(itemId: string) {
       transaction.type === "DEBIT" ? -Math.abs(accountAmount(transaction)) : Math.abs(accountAmount(transaction));
     const balances = endOfDayBalances(postedTransactions, pluggyAccount.balance, signedAmount, !isCreditCard);
 
+    // PostgREST caps a single select at its default max-rows, so accounts
+    // with a long history (this one has 1500+ transactions) need paging to
+    // see every previously synced id, not just the first page.
+    const existingIds: string[] = [];
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data: page, error: existingError } = await supabase
+        .from("transactions")
+        .select("pluggy_transaction_id")
+        .eq("account_id", account.id)
+        .eq("source", "pluggy")
+        .order("id")
+        .range(offset, offset + pageSize - 1);
+
+      if (existingError) throw new Error(existingError.message);
+      if (!page || page.length === 0) break;
+
+      for (const row of page) {
+        if (row.pluggy_transaction_id) existingIds.push(row.pluggy_transaction_id);
+      }
+
+      if (page.length < pageSize) break;
+    }
+
+    const knownIds = new Set(existingIds);
+    hasNew ||= postedTransactions.some((transaction) => !knownIds.has(transaction.id));
+
     if (postedTransactions.length > 0) {
       const rows = postedTransactions.map((transaction) => ({
         user_id: user.id,
@@ -241,29 +270,6 @@ export async function syncPluggyItem(itemId: string) {
     // this filter existed).
     const currentIds = new Set(postedTransactions.map((transaction) => transaction.id));
 
-    // PostgREST caps a single select at its default max-rows, so accounts
-    // with a long history (this one has 1500+ transactions) need paging to
-    // see every previously synced id, not just the first page.
-    const existingIds: string[] = [];
-    const pageSize = 1000;
-    for (let offset = 0; ; offset += pageSize) {
-      const { data: page, error: existingError } = await supabase
-        .from("transactions")
-        .select("pluggy_transaction_id")
-        .eq("account_id", account.id)
-        .eq("source", "pluggy")
-        .range(offset, offset + pageSize - 1);
-
-      if (existingError) throw new Error(existingError.message);
-      if (!page || page.length === 0) break;
-
-      for (const row of page) {
-        if (row.pluggy_transaction_id) existingIds.push(row.pluggy_transaction_id);
-      }
-
-      if (page.length < pageSize) break;
-    }
-
     const staleIds = existingIds.filter((id) => !currentIds.has(id));
 
     const deleteChunkSize = 200;
@@ -278,7 +284,7 @@ export async function syncPluggyItem(itemId: string) {
     }
   }
 
-  await classifyAfterLoad(supabase, user.id);
+  if (hasNew) await classifyAfterLoad(supabase, user.id, startedAt);
 
   revalidatePath("/accounts");
   revalidatePath("/search");

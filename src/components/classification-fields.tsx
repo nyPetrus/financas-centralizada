@@ -31,7 +31,6 @@ export function ClassificationFields({
   autonomy,
   onAutonomyChange,
   clearable = false,
-  classCategoryIds = [],
   emptyLabel,
 }: {
   categories: Category[];
@@ -43,8 +42,6 @@ export function ClassificationFields({
   autonomy?: Autonomy | null;
   onAutonomyChange?: (value: Autonomy | null) => void;
   clearable?: boolean;
-  // With no category picked, offer the classes that belong to all of these.
-  classCategoryIds?: string[];
   // Names the empty option of all three, for a form where empty means
   // something other than "Sem grupo" and "Padrão do subgrupo".
   emptyLabel?: string;
@@ -52,13 +49,8 @@ export function ClassificationFields({
   const categoryOptions = pickableCategories(categories, categoryId);
   const classOptions = categoryId
     ? pickableClasses(classes, categoryId, classId)
-    : classCategoryIds.length > 0
-      ? pickableClasses(classes, classCategoryIds[0], classId).filter((classItem) =>
-          classCategoryIds.every((id) => classItem.category_ids.includes(id)),
-        )
-      : // Left over from a category that is gone: still there to be cleared.
-        classes.filter((classItem) => classItem.id === classId);
-  const canPickClass = categoryId !== null || classCategoryIds.length > 0;
+    : // Left over from a category that is gone: still there to be cleared.
+      classes.filter((classItem) => classItem.id === classId);
   const selectedClass = classId ? classes.find((c) => c.id === classId) : undefined;
   const classDefault = selectedClass?.autonomy;
 
@@ -98,7 +90,7 @@ export function ClassificationFields({
           >
             <SelectTrigger id="class_id" className="max-w-full">
               <SelectValue
-                placeholder={!canPickClass ? "Escolha o grupo antes" : classOptions.length === 0 ? "Sem subgrupos" : (emptyLabel ?? "Nenhum")}
+                placeholder={categoryId === null ? "Escolha o grupo antes" : classOptions.length === 0 ? "Sem subgrupos" : (emptyLabel ?? "Nenhum")}
               />
             </SelectTrigger>
             <SelectContent>

@@ -63,8 +63,8 @@ How values look (icons vs. names) is in `symbol-display`.
 - **Left**: the "+" (replaced in place by "N selecionadas" when rows are selected),
   then page-wide buttons, then "⋮" while anything is selected.
 - **Right**: "Mostrar/Ocultar inativas" when there are inactive rows, then
-  `ColumnsMenu` at the far right. Rules has no `ColumnsMenu`, since "Se" and
-  "Então" only make sense together; it has a field filter and a search box.
+  `ColumnsMenu` at the far right. Rules has no `ColumnsMenu`, since a rule
+  only makes sense whole; it has a search box instead.
 
 The toolbar renders even with no rows, so "+" stays reachable; the empty message
 replaces only the table.

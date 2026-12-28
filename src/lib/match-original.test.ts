@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { classifyFollowUps, isFollowUp, originalSearchRange, type AccountTransaction } from "./match-original";
+import { classifyFollowUps, isFollowUp, type AccountTransaction } from "./match-original";
 
 function card(id: string, date: string, description: string, amount: number, fields: Partial<AccountTransaction> = {}) {
   return {
     id,
     account_id: "cartao",
     date,
+    created_at: date,
     description,
     amount,
     entity_id: null,
@@ -192,9 +193,4 @@ describe("imposto fora do cartão de crédito", () => {
     const redemption = onAccount(card("resgate", "2026-05-14", "resgate fundo y", 500, classified));
     expect(classifyOne(onAccount(card("imposto", "2026-05-14", text, -1)), [redemption])).toEqual(classified);
   });
-});
-
-it("busca as originais desde 120 dias antes até o dia seguinte", () => {
-  expect(originalSearchRange([])).toBeNull();
-  expect(originalSearchRange([iof, { ...iof, date: "2026-05-02" }])).toEqual({ from: "2026-01-02", before: "2026-05-17" });
 });
