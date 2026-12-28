@@ -17,6 +17,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Finanças Centralizada",
   description: "Controle de finanças pessoais e orçamento",
+  // Same purpose as translate="no" below, for Chrome's page translation.
+  other: { google: "notranslate" },
 };
 
 // Android Chrome otherwise overlays the on-screen keyboard on top of the
@@ -31,8 +33,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    // The app is already in Portuguese: a browser translating it as if it were
+    // English turns "ago" (agosto) into "atrás".
     <html
       lang="pt-BR"
+      translate="no"
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
