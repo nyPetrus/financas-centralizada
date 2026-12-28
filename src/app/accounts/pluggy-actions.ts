@@ -121,7 +121,8 @@ function endOfDayBalances(
   return balances;
 }
 
-export async function syncPluggyItem(itemId: string) {
+/** Returns whether new transactions came in; the caller then calls `requestNewClassification` once. */
+export async function syncPluggyItem(itemId: string): Promise<{ hasNew: boolean }> {
   const startedAt = new Date();
   const supabase = await createClient();
   const {
@@ -291,4 +292,5 @@ export async function syncPluggyItem(itemId: string) {
   revalidatePath("/rules");
   revalidatePath("/budget");
   revalidatePath("/");
+  return { hasNew };
 }

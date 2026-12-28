@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { classifyAfterLoad } from "@/lib/supabase/classify-pending";
+import { requestNewClassification } from "@/app/rules/claude-actions";
 import { normalizeHeader } from "@/lib/import/csv-utils";
 import { parseContabilizeiCsv } from "@/lib/import/parse-contabilizei-csv";
 import { parseNubankCsv } from "@/lib/import/parse-nubank-csv";
@@ -89,7 +90,10 @@ async function runImport(formData: FormData): Promise<ImportResult> {
   }
 
   if (files.some((file) => !file.error)) await markAccountImported(supabase, account.id);
-  if (files.some((file) => file.inserted > 0)) await classifyAfterLoad(supabase, user.id, startedAt);
+  if (files.some((file) => file.inserted > 0)) {
+    await classifyAfterLoad(supabase, user.id, startedAt);
+    await requestNewClassification();
+  }
 
   revalidatePath("/accounts");
   revalidatePath("/search");

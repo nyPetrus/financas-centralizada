@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { addAccount } from "./actions";
+import { requestNewClassification } from "@/app/rules/claude-actions";
 import { getPluggyConnectToken, syncPluggyItem } from "./pluggy-actions";
 import { errorMessage } from "@/lib/error-message";
 
@@ -139,7 +140,8 @@ export function AddAccountMenu({
           onSuccess={({ item }) => {
             startConnecting(async () => {
               try {
-                await syncPluggyItem(item.id);
+                const { hasNew } = await syncPluggyItem(item.id);
+                if (hasNew) await requestNewClassification();
                 setConnectToken(null);
                 onConnected?.();
               } catch (err) {

@@ -34,6 +34,8 @@ Icons always sit left of names. The stored account type `manual` is labeled
   `AccountTypeOptionLabel`, `AutonomyOptionLabel`,
   `TransactionTypeOptionLabel`. Options with no symbol ("Nenhum", "Sem alteração")
   stay text.
+- **The bypass list** (Rules) shows symbol and name, since the user picks what to
+  approve by them.
 - **Budget** shows icon + name: the category is each row's only label.
 
 If it's unclear whether something is a picker or a display, ask.

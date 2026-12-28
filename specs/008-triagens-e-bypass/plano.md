@@ -74,9 +74,8 @@ hoje, só lendo, como se nenhum tivesse classificação:
 
 ### Teste antes do código
 
-O teste é a primeira etapa da entrega: a tarefa tenta uma gravação que **não altera nenhum
-registro**. Se ela parar para pedir autorização, Claude avisa Nayme antes de seguir, porque a
-alternativa é a API, com cobrança à parte.
+Feito em 28/12/2026: a tarefa regravou uma descrição com o mesmo texto, sem parar para pedir
+autorização, e o banco confirmou a gravação.
 
 ### Banco
 
@@ -86,6 +85,7 @@ alternativa é a API, com cobrança à parte.
 | `classification_runs` (nova) | Cada pedido ao Claude: tipo, situação, data e resumo |
 | `classification_changes` (nova) | Cada mudança proposta: valores antigos e novos, título da regra e se foi aplicada |
 | Funções | Entregar as propostas, aplicar a lista do bypass e desfazer. Cada uma faz tudo ou nada |
+| Esquema `claude` | Só o que a tarefa pode usar. O app não tem acesso a ele |
 
 As instruções da tarefa mandam o Claude **não gravar direto nos registros**: ele entrega as
 propostas a uma função do banco, que confere cada uma. Na 3ª triagem, a função só preenche
@@ -93,10 +93,11 @@ campos vazios. No bypass, ela só guarda a lista, até Nayme aprovar.
 
 ### Como funciona
 
-1. O app cria o pedido no banco e chama o endereço da tarefa. A chamada não leva dados.
+1. O app cria o pedido no banco e chama o endereço da tarefa. A chamada não leva dados. As
+   instruções da tarefa estão em [tarefa-do-claude.md](tarefa-do-claude.md).
 2. O Claude lê os pedidos abertos, o arquivo e os registros, e entrega as propostas.
-3. Na 3ª triagem, entram os registros sem grupo que chegaram depois do último pedido
-   concluído. Se um pedido falhar, os registros dele entram no próximo.
+3. Na 3ª triagem, entram os registros sem grupo que chegaram depois do último pedido.
+   Se um pedido falhar, os registros dele entram no próximo.
 4. Se a chamada falhar ou não houver resposta em 30 minutos, o app avisa e mostra **Tentar
    de novo**.
 

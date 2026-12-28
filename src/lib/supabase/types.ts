@@ -110,7 +110,7 @@ export type Transaction = {
   // Manual override only; see effectiveAutonomy for the value to display.
   autonomy: Autonomy | null;
   is_hidden: boolean;
-  // Where each field came from: a rule's id, "original" or "copy:<id>" (see lib/filled-by.ts).
+  // Where each field came from: a rule's id, "original", "copy:<id>" or "file:<id>" (see lib/filled-by.ts).
   entity_filled_by: string | null;
   category_filled_by: string | null;
   class_filled_by: string | null;
@@ -126,4 +126,55 @@ export type BudgetItem = {
   category_id: string;
   planned_amount: number;
   created_at: string;
+};
+
+// "rules" is for new transactions, "bypass" for every one.
+export type RuleFileKind = "rules" | "bypass";
+
+export type RuleFile = {
+  user_id: string;
+  kind: RuleFileKind;
+  content: string;
+  created_at: string;
+  updated_at: string;
+};
+
+// A request to Claude. A "new" run goes from pending to done; a bypass, to
+// ready (a list to approve) and then applied, discarded or undone.
+export type ClassificationRun = {
+  id: string;
+  user_id: string;
+  kind: "new" | "bypass";
+  status: "pending" | "done" | "ready" | "applied" | "discarded" | "undone" | "failed";
+  rules: string;
+  transaction_ids: string[];
+  // Problems the database found, such as a category that doesn't exist.
+  warnings: string[];
+  // What Claude wrote for the user.
+  summary: string | null;
+  error: string | null;
+  created_at: string;
+  finished_at: string | null;
+  applied_at: string | null;
+};
+
+export type ClassificationChange = {
+  id: string;
+  user_id: string;
+  run_id: string;
+  transaction_id: string;
+  rule_title: string;
+  // Who filled in what it replaces.
+  origin: "hand" | "unknown" | "app";
+  status: "proposed" | "applied" | "rejected" | "skipped" | "undone" | "kept";
+  old_entity_id: string | null;
+  old_category_id: string | null;
+  old_class_id: string | null;
+  old_autonomy: Autonomy | null;
+  new_entity_id: string | null;
+  // An entity to create when it's applied.
+  new_entity_name: string | null;
+  new_category_id: string | null;
+  new_class_id: string | null;
+  new_autonomy: Autonomy | null;
 };

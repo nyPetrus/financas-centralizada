@@ -19,7 +19,8 @@ A Google Drive integration exists but is parked: no page shows it.
   tell the user to run the new file there.
 - `.env.local` (gitignored) holds `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `PLUGGY_CLIENT_ID`,
-  `PLUGGY_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Same
+  `PLUGGY_CLIENT_SECRET`, `CLAUDE_TASK_URL`, `CLAUDE_TASK_TOKEN`,
+  `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Same
   values are set in Vercel's project env vars for production.
   The Google ones are only for the parked Drive integration (see
   `google-drive-conventions`).
@@ -110,7 +111,7 @@ skills, Portuguese for specs.
 | `search-page-conventions` | Search page; `filters.md` for URL params |
 | `budget-conventions` | Budget page and its numbers |
 | `accounts-page` | Accounts page |
-| `transaction-description-rules` | Rules page and automatic classification; lowercase descriptions; `entities.md` for entities |
+| `transaction-description-rules` | Rules page and automatic classification; lowercase descriptions; `entities.md` for entities; `claude-files.md` for the files Claude applies and the bypass |
 | `pluggy-sync` | bank sync |
 | `statement-import` | CSV statement import |
 | `google-drive-conventions` | parked Google Drive integration |
