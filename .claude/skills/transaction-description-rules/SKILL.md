@@ -1,6 +1,6 @@
 ---
 name: transaction-description-rules
-description: Use when code inserts or edits a transaction's description, or when touching the Rules page (src/app/rules/), entities or automatic classification — copying the last equal one, how a rule matches, which rule wins, what is filled in and when, "Aplicar regras", "Criar regra", the preview, "Preenchido pelo app". Also read entities.md for entities, and claude-files.md for Claude's rule files and the bypass.
+description: Use when code inserts or edits a transaction's description, or when touching the Rules page (src/app/rules/), entities or automatic classification — copying the last equal one, how a rule matches, which rule wins, "Aplicar regras", "Criar regra", the preview, "Preenchido pelo app". Also read entities.md for entities, and claude-files.md for Claude's rule files and the bypass.
 ---
 
 # Rules
