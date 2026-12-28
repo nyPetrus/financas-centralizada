@@ -46,6 +46,8 @@ A Google Drive integration exists but is parked: no page shows it.
   English, and so do the page names in skills: Dashboard is "Painel", Budget
   "Orçamento", Search "Busca", Groups "Grupos", Rules "Regras" (with the tab Entities "Entidades"),
   Accounts "Contas". A category is "Grupo" on screen and a class is "Subgrupo".
+  Browser translation is turned off in `src/app/layout.tsx`, because it
+  mistranslates Portuguese abbreviations ("ago" became "atrás").
 
 - **Deactivated transactions (`is_hidden`) still count in every total**:
   Dashboard, Budget, Search and Accounts.
