@@ -1,3 +1,5 @@
+import { RunNotices } from "@/components/run-notices";
+import { fetchLatestRuns } from "@/lib/supabase/classification-runs";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllTransactionsInRange } from "@/lib/supabase/fetch-all-transactions";
 import type { Account } from "@/lib/supabase/types";
@@ -18,9 +20,10 @@ export default async function AccountsPage({
   const sortDir: "asc" | "desc" = dirParam === "desc" ? "desc" : "asc";
 
   const supabase = await createClient();
-  const [{ data: accounts, error }, transactions] = await Promise.all([
+  const [{ data: accounts, error }, transactions, runs] = await Promise.all([
     supabase.from("accounts").select("*"),
     fetchAllTransactionsInRange(supabase, "0001-01-01", "9999-12-31"),
+    fetchLatestRuns(supabase),
   ]);
 
   if (error) throw new Error(error.message);
@@ -36,6 +39,7 @@ export default async function AccountsPage({
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6">
       <h1 className="text-2xl font-semibold max-md:sr-only">Contas</h1>
+      <RunNotices runs={runs} />
 
       <AccountsTable
         accounts={allAccounts}

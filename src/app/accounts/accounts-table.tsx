@@ -49,6 +49,7 @@ import type { Account } from "@/lib/supabase/types";
 import { setAccountsActive, updateAccount } from "./actions";
 import { AddAccountMenu } from "./add-account-menu";
 import { ImportTransactionsDialog } from "./import-transactions-dialog";
+import { requestNewClassification } from "@/app/rules/claude-actions";
 import { syncPluggyItem } from "./pluggy-actions";
 import { type SortKey } from "./sort";
 import { errorMessage } from "@/lib/error-message";
@@ -198,15 +199,18 @@ export function AccountsTable({
   function handleSync() {
     setActionError(null);
     startSync(async () => {
+      let hasNew = false;
       try {
         for (const itemId of syncableItemIds) {
-          await syncPluggyItem(itemId);
+          if ((await syncPluggyItem(itemId)).hasNew) hasNew = true;
         }
         clearSelection();
-        router.refresh();
       } catch (err) {
         setActionError(errorMessage(err, "Não foi possível sincronizar."));
       }
+      // Once for all the banks, including those before one that failed.
+      if (hasNew) await requestNewClassification();
+      router.refresh();
     });
   }
 

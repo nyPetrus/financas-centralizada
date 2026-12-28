@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { describeConditions } from "@/lib/describe-rule";
-import { copySource, FROM_ORIGINAL } from "@/lib/filled-by";
+import { copySource, fileChange, FROM_ORIGINAL } from "@/lib/filled-by";
 import { isoToBRDate } from "@/lib/locale-format";
 import { normalizeRule, ruleProblem, type RuleInput } from "@/lib/rule-input";
 import { classifyPendingTransactions, isFilledBy, previewClassification } from "@/lib/supabase/classify-pending";
@@ -179,15 +179,27 @@ export async function describeFilledBy(transactionId: string): Promise<FilledBy[
 
   // Every copied field comes from the same transaction.
   const copyId = sources.map(({ source }) => copySource(source)).find((id) => id !== null);
-  const [copied, rules, accounts] = await Promise.all([
+  const changeIds = [...new Set(sources.map(({ source }) => fileChange(source)).filter((id) => id !== null))];
+  const [copied, rules, accounts, changes] = await Promise.all([
     copyId
       ? supabase.from("transactions").select("date, amount").eq("id", copyId).eq("user_id", userId).maybeSingle()
       : null,
     fetchRules(supabase),
     supabase.from("accounts").select("id, name"),
+    supabase.from("classification_changes").select("id, rule_title, classification_runs(kind)").in("id", changeIds),
   ]);
   if (copied?.error) throw new Error(copied.error.message);
   if (accounts.error) throw new Error(accounts.error.message);
+  if (changes.error) throw new Error(changes.error.message);
+  const changeTexts = new Map(
+    // To-one, though the client's types say it's a list.
+    (changes.data as unknown as { id: string; rule_title: string; classification_runs: { kind: string } }[]).map(
+      ({ id, rule_title, classification_runs: { kind } }) => [
+        id,
+        `${kind === "bypass" ? "Bypass" : "Regras do Claude"}: “${rule_title}”`,
+      ],
+    ),
+  );
   const names = { accounts: new Map(accounts.data.map(({ id, name }) => [id as string, name as string])) };
 
   return sources.map(({ field, source }) => {
@@ -198,6 +210,8 @@ export async function describeFilledBy(transactionId: string): Promise<FilledBy[
         : "Copiado de uma transação que não existe mais";
       return { field, ruleId: null, text };
     }
+    const changeId = fileChange(source);
+    if (changeId) return { field, ruleId: null, text: changeTexts.get(changeId) ?? "Arquivo de regras" };
     const rule = rules.find((candidate) => candidate.id === source);
     return rule
       ? { field, ruleId: rule.id, text: describeConditions(rule, names) }

@@ -63,5 +63,6 @@ reports 0 for all). A transaction missing from Pluggy skews every earlier day.
   their date, description, amount and account are rewritten, so a manual edit to
   those on a synced row is lost at the next sync.
 - At the end, `classifyAfterLoad` fills in empty entities and categories (see
-  `transaction-description-rules`).
+  `transaction-description-rules`). The caller then calls
+  `requestNewClassification` once for all the banks.
 - Descriptions are stored lowercase (see `transaction-description-rules`).

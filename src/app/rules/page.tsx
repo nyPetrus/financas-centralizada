@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describeAccounts, describeResults, describeTexts, type RuleNames } from "@/lib/describe-rule";
+import { fetchLatestRuns } from "@/lib/supabase/classification-runs";
 import { fetchClasses } from "@/lib/supabase/fetch-classes";
 import { fetchEntities } from "@/lib/supabase/fetch-entities";
 import { fetchAllPages } from "@/lib/supabase/fetch-pages";
@@ -8,6 +9,8 @@ import { fetchRules } from "@/lib/supabase/fetch-rules";
 import { createClient } from "@/lib/supabase/server";
 import type { Account, Category } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
+import { RunNotices } from "@/components/run-notices";
+import { BypassContent, FilesContent } from "./claude-content";
 import { EntitiesTable } from "./entities-table";
 import { RulesTable } from "./rules-table";
 import { ENTITY_SORT_KEYS, parseSortKey, RULE_SORT_KEYS, type SortDir } from "./sort";
@@ -28,6 +31,7 @@ async function fetchEntityCounts(supabase: SupabaseClient) {
 const TABS = [
   { href: "/rules", label: "Regras", key: "rules" },
   { href: "/rules?tab=entities", label: "Entidades", key: "entities" },
+  { href: "/rules?tab=files", label: "Arquivos", key: "files" },
 ];
 
 export default async function RulesPage({
@@ -36,18 +40,21 @@ export default async function RulesPage({
   searchParams: Promise<{ tab?: string; sort?: string; dir?: string; rule?: string }>;
 }) {
   const { tab, sort, dir, rule: openRuleId } = await searchParams;
-  const activeTab = tab === "entities" ? "entities" : "rules";
+  // The bypass list comes from the "Arquivos" tab.
+  const isBypassList = tab === "bypass";
+  const activeTab = isBypassList ? "files" : (TABS.find(({ key }) => key === tab)?.key ?? "rules");
   const sortDir: SortDir = dir === "desc" ? "desc" : "asc";
 
   const supabase = await createClient();
   const rulesPromise = fetchRules(supabase);
-  const [rules, entities, categoriesResult, classes, accountsResult, counts] = await Promise.all([
+  const [rules, entities, categoriesResult, classes, accountsResult, counts, runs] = await Promise.all([
     rulesPromise,
     rulesPromise.then((loaded) => fetchEntities(supabase, loaded)),
     supabase.from("categories").select("*").order("name"),
     fetchClasses(supabase),
     supabase.from("accounts").select("*").order("name"),
     activeTab === "entities" ? fetchEntityCounts(supabase) : null,
+    fetchLatestRuns(supabase),
   ]);
   if (categoriesResult.error) throw new Error(categoriesResult.error.message);
   if (accountsResult.error) throw new Error(accountsResult.error.message);
@@ -55,7 +62,20 @@ export default async function RulesPage({
   const accounts = (accountsResult.data ?? []) as Account[];
 
   let content;
-  if (counts) {
+  if (isBypassList) {
+    content = (
+      <BypassContent
+        supabase={supabase}
+        run={runs.bypass}
+        accounts={accounts}
+        entities={entities}
+        categories={categories}
+        classes={classes}
+      />
+    );
+  } else if (activeTab === "files") {
+    content = <FilesContent supabase={supabase} runs={runs} />;
+  } else if (counts) {
     const sortKey = parseSortKey(ENTITY_SORT_KEYS, sort);
     const sorted = [...entities].sort((a, b) => {
       const cmp =
@@ -134,6 +154,7 @@ export default async function RulesPage({
           </Link>
         ))}
       </nav>
+      {!isBypassList && <RunNotices runs={runs} />}
       {content}
     </div>
   );

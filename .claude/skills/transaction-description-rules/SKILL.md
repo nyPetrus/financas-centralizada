@@ -1,6 +1,6 @@
 ---
 name: transaction-description-rules
-description: Use when code inserts or edits a transaction's description, or when touching the Rules page (src/app/rules/), entities or automatic classification — copying the last equal one, how a rule matches, which rule wins, what is filled in and when, "Aplicar regras", "Criar regra", the preview, "Preenchido pelo app". For the Entities tab, renaming, merging and deleting entities, also read entities.md.
+description: Use when code inserts or edits a transaction's description, or when touching the Rules page (src/app/rules/), entities or automatic classification — copying the last equal one, how a rule matches, which rule wins, what is filled in and when, "Aplicar regras", "Criar regra", the preview, "Preenchido pelo app". Also read entities.md for entities, and claude-files.md for Claude's rule files and the bypass.
 ---
 
 # Rules
@@ -46,6 +46,7 @@ neither reads nor writes them.
      from the last earlier one with a category, the same description and the same
      account (`lib/copy-last.ts`). It copies nothing if its own entity is another.
   3. The rules fill in the rest.
+  4. Claude gets the new ones still without a category; see [claude-files.md](claude-files.md).
 - **Sync and import copy only to the transactions they just added** (`newSince`):
   older ones may have been left without a category on purpose. Rules apply to
   old ones too. "Aplicar regras" copies to all.
@@ -76,8 +77,8 @@ neither reads nor writes them.
 ## What filled each field
 
 - `transactions.*_filled_by` (`lib/filled-by.ts`) holds the rule's id, `original`
-  when the value came from the original transaction, or `copy:<transaction id>`.
-  The rule or the transaction may be gone, so it's no foreign key.
+  when the value came from the original transaction, `copy:<transaction id>` or
+  `file:<change id>`. What it names may be gone, so it's no foreign key.
 - **A database trigger clears it when the value changes without it**, so every
   way of editing is covered. Code that edits transactions must not handle it.
 - The edit dialog shows it (`FilledByNotes`, "Preenchido pelo app"), with links to `/rules?rule=<id>`,
@@ -85,7 +86,8 @@ neither reads nor writes them.
 
 ## The page and the dialog
 
-- `/rules` has two tabs, as links: Regras and Entidades (`?tab=entities`).
+- `/rules` has three tabs, as links: Regras, Entidades (`?tab=entities`) and
+  Arquivos (`?tab=files`).
 - The rule text wraps instead of truncating: half a rule means something else.
   The words come from `lib/describe-rule.ts`, written on the server so that the
   list can be sorted and searched by them.
