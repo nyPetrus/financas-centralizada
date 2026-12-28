@@ -33,7 +33,7 @@ export type Entity = {
   id: string;
   user_id: string;
   name: string;
-  // What its "if the entity is" rule fills in, set by fetchEntities.
+  // What its rules give along with it (entityDefaults), set by fetchEntities.
   // Not real columns.
   category_id: string | null;
   class_id: string | null;
@@ -56,8 +56,8 @@ export type EntityAction = "none" | "set" | "name_after" | "ignore";
 
 export type RuleText = { text: string; check_type: CheckType };
 
-// "If every condition holds, then fill in these fields." An empty list or a
-// null means there's no such condition.
+// "If the description is X and the account is Y, then fill in these fields."
+// No accounts means every account.
 export type Rule = {
   id: string;
   user_id: string;
@@ -66,17 +66,6 @@ export type Rule = {
   // rule_texts and rule_targets rows, filled in by fetchRules — not real columns.
   texts: RuleText[];
   account_ids: string[];
-  entity_ids: string[];
-  category_ids: string[];
-  class_ids: string[];
-  direction: "in" | "out" | null;
-  // Compared without the sign.
-  amount_op: "equal_to" | "greater_than" | "less_than" | "between" | null;
-  amount: number | null;
-  amount_max: number | null;
-  // ISO days, both included.
-  date_from: string | null;
-  date_to: string | null;
   entity_action: EntityAction;
   set_entity_id: string | null;
   set_category_id: string | null;
@@ -121,7 +110,7 @@ export type Transaction = {
   // Manual override only; see effectiveAutonomy for the value to display.
   autonomy: Autonomy | null;
   is_hidden: boolean;
-  // The rule that filled in each field, or "original" (see migration 0029).
+  // Where each field came from: a rule's id, "original" or "copy:<id>" (see lib/filled-by.ts).
   entity_filled_by: string | null;
   category_filled_by: string | null;
   class_filled_by: string | null;

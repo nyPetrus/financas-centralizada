@@ -15,11 +15,11 @@ function classify(descriptions: string[], entities: Entity[] = [], rules: Rule[]
   let next = 0;
   const { created, patches } = classifyTransactions({
     pending: descriptions.map((description, index) => makeTransaction(description, { id: String(index) })),
-    nearby: [],
+    history: [],
+    canCopy: () => true,
     rules,
     entities,
     creditCardIds: new Set(),
-    categoryClasses: new Set(),
     userId: "user",
     newId: () => `new-${next++}`,
   });

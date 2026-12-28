@@ -8,7 +8,7 @@ type EntityRow = Omit<Entity, "inherited_names"> & { entity_names: { name: strin
 
 /**
  * Every entity by name, with its inherited names (entity_names) and what its
- * "if the entity is" rule fills in. Pass `rules` when they're already loaded.
+ * rules give along with it. Pass `rules` when they're already loaded.
  */
 export async function fetchEntities(supabase: SupabaseClient, rules?: Rule[]): Promise<Entity[]> {
   const [rows, allRules] = await Promise.all([

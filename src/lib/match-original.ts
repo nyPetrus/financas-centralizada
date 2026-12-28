@@ -1,4 +1,5 @@
 import type { ClassifiableTransaction, ClassificationPatch } from "@/lib/classify-transactions";
+import { FROM_ORIGINAL } from "@/lib/filled-by";
 import { comparisonKey } from "@/lib/text-match";
 
 // Finds the transaction that a refund, a return or a tax belongs to, so both
@@ -36,9 +37,6 @@ const NAMED_REFUND = [
 const PAYMENT_PREFIX =
   /^(?:pix enviado para |pix recebido de |transferencia (?:enviada|recebida)(?: pelo pix)?(?: - |\|)|compra no debito(?: via nupay)?\|)/;
 
-/** Fills the *_filled_by columns when the value came from the original. */
-export const FROM_ORIGINAL = "original";
-
 export type AccountTransaction = ClassifiableTransaction;
 
 type FollowUpKind =
@@ -74,7 +72,6 @@ export function isFollowUp(description: string) {
 const DAY_MS = 86_400_000;
 // The date column may come with a time, which doesn't matter here.
 const dayTime = (date: string) => Date.parse(date.slice(0, 10));
-const toDay = (time: number) => new Date(time).toISOString().slice(0, 10);
 
 const toCents = (amount: number) => Math.round(Math.abs(amount) * 100);
 const sameAmount = (a: AccountTransaction, b: AccountTransaction) => toCents(a.amount) === toCents(b.amount);
@@ -219,15 +216,4 @@ export function classifyFollowUps(
     results.set(followUp.id, { patch, waitsForCategory: !original.category_id });
   }
   return results;
-}
-
-// The days that hold every original the pending ones could belong to: `from`
-// included, `before` not.
-export function originalSearchRange(pending: AccountTransaction[]): { from: string; before: string } | null {
-  if (pending.length === 0) return null;
-  const days = pending.map((transaction) => dayTime(transaction.date)).sort((a, b) => a - b);
-  return {
-    from: toDay(days[0] - MAX_DAYS_REFUND * DAY_MS),
-    before: toDay(days[days.length - 1] + (DAYS_REFUND_BEFORE_PURCHASE + 1) * DAY_MS),
-  };
 }

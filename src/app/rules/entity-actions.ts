@@ -94,6 +94,9 @@ export async function mergeEntities(ids: string[], input: { name: string } & Ent
   if (error) {
     // Raised by the function when one of them no longer exists.
     if (error.code === "P0002") return fail("Uma das entidades não existe mais. Recarregue a página.");
+    if (error.code === "P0003") {
+      return fail(`Já existe uma regra para a descrição igual a “${name}”. Mude o texto dela antes de juntar.`);
+    }
     return fail(friendlyError(error));
   }
   revalidateEntityPages();

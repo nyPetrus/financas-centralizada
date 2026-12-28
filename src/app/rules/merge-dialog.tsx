@@ -111,7 +111,7 @@ export function MergeDialog({
             </ul>
           </section>
 
-          <p className="text-sm text-muted-foreground">Opcional: vira a regra “Se a entidade é” dela, no lugar das que as marcadas têm hoje.</p>
+          <p className="text-sm text-muted-foreground">Opcional: vai para as regras de descrição dela. As exceções, com outro grupo, continuam como estão.</p>
           <ClassificationFields
             categories={categories}
             classes={classes}

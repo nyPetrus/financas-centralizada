@@ -12,8 +12,8 @@ const FIELD_LABELS: Record<FilledBy["field"], string> = {
 };
 
 /**
- * Which rule filled in each field of a transaction, with a link to it. Shows
- * nothing when no rule did.
+ * Where each field that the app filled in came from, with a link to the rule.
+ * Shows nothing when the app filled in none.
  */
 export function FilledByNotes({ transactionId }: { transactionId: string }) {
   const [items, setItems] = useState<FilledBy[]>([]);
@@ -33,8 +33,8 @@ export function FilledByNotes({ transactionId }: { transactionId: string }) {
 
   if (items.length === 0) return null;
   return (
-    <section aria-label="Preenchido por regra" className="flex min-w-0 flex-col gap-1 rounded-md border px-3 py-2 text-sm">
-      <p className="font-medium">Preenchido por regra</p>
+    <section aria-label="Preenchido pelo app" className="flex min-w-0 flex-col gap-1 rounded-md border px-3 py-2 text-sm">
+      <p className="font-medium">Preenchido pelo app</p>
       <dl className="flex flex-col gap-1">
         {items.map(({ field, ruleId, text }) => (
           <div key={field} className="flex gap-2">

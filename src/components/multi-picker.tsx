@@ -16,12 +16,15 @@ export function MultiPicker({
   options,
   values,
   onValuesChange,
+  emptyLabel = "Escolher…",
 }: {
   /** Names the field for screen readers, such as "Conta". */
   label: string;
   options: PickerOption[];
   values: string[];
   onValuesChange: (values: string[]) => void;
+  /** Shown while nothing is picked. */
+  emptyLabel?: string;
 }) {
   const selected = useMemo(() => options.filter((option) => values.includes(option.value)), [options, values]);
   const summary = selected.map((option) => option.label).join(", ");
@@ -39,7 +42,7 @@ export function MultiPicker({
         title={summary || undefined}
         className="flex h-8 w-full min-w-0 items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent pr-2 pl-2.5 text-sm transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:h-10 dark:bg-input/30 dark:hover:bg-input/50"
       >
-        <span className={cn("min-w-0 truncate", !summary && "text-muted-foreground")}>{summary || "Escolher…"}</span>
+        <span className={cn("min-w-0 truncate", !summary && "text-muted-foreground")}>{summary || emptyLabel}</span>
         <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
       </Combobox.Trigger>
       <Combobox.Portal>

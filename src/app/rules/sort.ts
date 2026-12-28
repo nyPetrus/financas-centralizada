@@ -1,4 +1,4 @@
-export const RULE_SORT_KEYS = ["condition", "result"] as const;
+export const RULE_SORT_KEYS = ["description", "account", "result"] as const;
 export type RuleSortKey = (typeof RULE_SORT_KEYS)[number];
 
 export const ENTITY_SORT_KEYS = ["name", "names", "transactions"] as const;
