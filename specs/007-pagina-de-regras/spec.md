@@ -1,6 +1,6 @@
 # 007: Página única de regras
 
-- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado no mesmo dia; regras convertidas no banco em 27/12/2026
+- **Situação:** aprovada em 27/12/2026; [plano](plano.md) aprovado no mesmo dia; no ar em 27/12/2026 e conferida por Nayme em 28/12/2026
 - **Pedido por:** Nayme, em 27/12/2026
 - **Continua:** [004](../004-entidade-grupo-classe/spec.md), [005](../005-regras-de-entidade/spec.md) e
   [006](../006-juntar-entidades/spec.md)
@@ -221,7 +221,7 @@ preenche o grupo de uma transação que estava sem.
 - [x] Com todas as transações sem classificação, em uma simulação, as regras
       convertidas dão o mesmo resultado que os cadastros de hoje. As diferenças, se
       houver, estão na lista que Nayme conferiu.
-- [ ] Os totais por mês e por grupo são iguais antes e depois da troca.
+- [x] Os totais por mês e por grupo são iguais antes e depois da troca.
 - [x] Criar entidades pelo nome, juntar, renomear e desativar continuam funcionando.
 - [x] A aba Entidades mostra a quantidade de transações de cada uma, igual à da Busca,
       e dá para ordenar por ela. Clicar no número mostra essas transações.

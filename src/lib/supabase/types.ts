@@ -33,8 +33,8 @@ export type Entity = {
   id: string;
   user_id: string;
   name: string;
-  // What its "if the entity is" rule fills in, set by fetchEntities. Not the
-  // columns with these names, which are a copy from before the rules.
+  // What its "if the entity is" rule fills in, set by fetchEntities.
+  // Not real columns.
   category_id: string | null;
   class_id: string | null;
   autonomy: Autonomy | null;
