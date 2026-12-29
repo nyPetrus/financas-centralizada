@@ -12,7 +12,7 @@ import {
   type DriveFile,
 } from "@/lib/google-drive/client";
 import { parseContabilizeiCsv } from "@/lib/import/parse-contabilizei-csv";
-import { insertNewStatementRows, loadKnownImportHashes, markAccountImported } from "@/lib/import/statement-import";
+import { insertNewStatementRows, loadKnownTransactions, markAccountImported } from "@/lib/import/statement-import";
 
 // 60s safety margin so a token that's about to expire mid-request still
 // gets refreshed rather than failing the Drive call that follows.
@@ -128,7 +128,7 @@ async function runDriveImport(accountId: string, folderInput: string): Promise<D
     .filter((file) => file.name.toLowerCase().endsWith(".csv"))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const knownHashes = await loadKnownImportHashes(supabase, account.id);
+  const known = await loadKnownTransactions(supabase, account.id);
 
   const files: DriveImportFileResult[] = [];
   let skipped = 0;
@@ -141,7 +141,7 @@ async function runDriveImport(accountId: string, folderInput: string): Promise<D
         userId: user.id,
         accountId: account.id,
         rows: parsed,
-        knownHashes,
+        known,
       });
 
       skipped += fileSkipped;
