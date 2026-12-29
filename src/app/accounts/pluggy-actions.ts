@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { classifyAfterLoad } from "@/lib/supabase/classify-pending";
 import { pluggyClient } from "@/lib/pluggy/client";
-import { counterpartyCoverage } from "@/lib/pluggy/counterparty-coverage";
 import type { Item, Transaction } from "pluggy-sdk";
 
 export async function getPluggyConnectToken() {
@@ -198,8 +197,6 @@ export async function syncPluggyItem(itemId: string): Promise<{ hasNew: boolean 
     const transactions = await pluggyClient.fetchAllTransactions(pluggyAccount.id);
 
     if (transactions.length === 0) continue;
-
-    console.log("Pluggy counterparty coverage:", pluggyAccount.type, JSON.stringify(counterpartyCoverage(transactions)));
 
     // Pending transactions are unsettled holds/forecasts (including
     // not-yet-billed future credit-card installments) that can still
