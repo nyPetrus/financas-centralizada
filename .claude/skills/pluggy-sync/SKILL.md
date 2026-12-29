@@ -8,7 +8,8 @@ description: Use when touching bank sync through Pluggy (src/app/accounts/pluggy
 `syncPluggyItem(itemId)` syncs one bank connection (an "item" holds one or more
 accounts). It runs only when the user presses Sync on Accounts or finishes
 connecting a bank; there is no background job. This code sets the numbers the
-whole app shows and has no tests, so check changes against real data.
+whole app shows and only the reversed-installments step has tests, so check
+changes against real data.
 
 ## Order of work
 
@@ -39,6 +40,10 @@ whole app shows and has no tests, so check changes against real data.
   bill copy is dropped when a live twin has the same day in Brasília time,
   amount and type. Descriptions differ between copies, so don't match on them.
   With no twin, the bill copy stays.
+- **`dropReversedInstallments`** (`src/lib/pluggy/reversed-installments.ts`, cards
+  only): after a purchase in installments is refunded, Pluggy keeps sending its
+  later installments, which no bill has. They are dropped when a refund equal to
+  installment 1 came within 60 days of it. The charge and the refund stay.
 - **Stale rows are deleted.** Pluggy silently stops returning canceled
   transactions, so any `source = 'pluggy'` row of the account missing from the
   current fetch is removed. Existing ids load with `.range()` paging (see
