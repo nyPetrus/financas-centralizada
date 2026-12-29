@@ -7,7 +7,7 @@ import { requestNewClassification } from "@/app/rules/claude-actions";
 import { normalizeHeader } from "@/lib/import/csv-utils";
 import { parseContabilizeiCsv } from "@/lib/import/parse-contabilizei-csv";
 import { parseNubankCsv } from "@/lib/import/parse-nubank-csv";
-import { insertNewStatementRows, loadKnownImportHashes, markAccountImported } from "@/lib/import/statement-import";
+import { insertNewStatementRows, loadKnownTransactions, markAccountImported } from "@/lib/import/statement-import";
 import type { ParsedStatementRow } from "@/lib/import/parsed-statement-row";
 
 // Auto-detects which bank's format a file is in from its header row alone,
@@ -56,7 +56,7 @@ async function runImport(formData: FormData): Promise<ImportResult> {
   if (accountError) throw new Error(accountError.message);
   if (!account) throw new Error("Conta não encontrada.");
 
-  const knownHashes = await loadKnownImportHashes(supabase, account.id);
+  const known = await loadKnownTransactions(supabase, account.id);
 
   // Sorted by name so overlapping statements dedupe in a predictable order.
   const sortedUploads = [...uploads].sort((a, b) => a.name.localeCompare(b.name));
@@ -74,7 +74,7 @@ async function runImport(formData: FormData): Promise<ImportResult> {
         userId: user.id,
         accountId: account.id,
         rows: parsed,
-        knownHashes,
+        known,
       });
 
       skipped += fileSkipped;

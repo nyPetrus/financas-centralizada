@@ -1,6 +1,10 @@
 // Parser for Contabilizei Bank's exported statement CSV:
 //   Data,Categoria,Lançamento,Descrição,Entrada,Saída,Saldo do dia
 //   02/04/2026,Pessoa Jurídica,TED,ECUSTOMIZE ...,"R$ 5.000,00",-,"R$ 5.000,00"
+// Since late 2026 the description has several lines, and rows that never
+// happened (a pix that failed) come marked "[Não contabilizado]":
+//   "Pix enviado - FULANO\r\n00.000.000/0001-00\r\nAgência: 1 / Conta: 1"
+//   "Transferência recebida\r\n00.000.000/0001-00\r\nAgência: 1 / Conta: 1"
 // Pure string-in/rows-out so it stays independent of Drive and Supabase.
 
 import { normalizeHeader, parseCsv } from "./csv-utils";
@@ -14,6 +18,22 @@ function parseBrl(value: string): number | null {
   if (!/\d/.test(cleaned)) return null;
   const parsed = Number(cleaned.replace(",", "."));
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+const NOT_POSTED = "[não contabilizado]";
+
+// Just the name, as the older statements had it, so that the copy of the last
+// equal transaction and the rules keep matching. Without a name, the CNPJ or
+// CPF tells who it was. Branch and account number are left out.
+function cleanDescription(value: string) {
+  const [first = "", document] = value
+    .toLowerCase()
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const name = first.replace(/^(?:pix|ted|transferência) (?:enviad[oa]|recebid[oa]) - /, "");
+  if (name !== first || !document || !/^[\d*./-]+$/.test(document)) return name;
+  return `${name} ${document}`;
 }
 
 export function parseContabilizeiCsv(text: string): ParsedStatementRow[] {
@@ -31,7 +51,9 @@ export function parseContabilizeiCsv(text: string): ParsedStatementRow[] {
     throw new Error("Colunas não reconhecidas. O arquivo precisa ter Data, Descrição, Entrada, Saída e Saldo do dia.");
   }
 
-  return records.map((record, index) => {
+  return records.flatMap((record, index) => {
+    if (record[descriptionIndex]?.trim().toLowerCase().startsWith(NOT_POSTED)) return [];
+
     const line = index + 2;
     const dateMatch = record[dateIndex]?.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
     if (!dateMatch) throw new Error(`Linha ${line}: data inválida "${record[dateIndex] ?? ""}".`);
@@ -42,7 +64,7 @@ export function parseContabilizeiCsv(text: string): ParsedStatementRow[] {
 
     return {
       date: `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`,
-      description: (record[descriptionIndex] ?? "").trim().toLowerCase(),
+      description: cleanDescription(record[descriptionIndex] ?? ""),
       amount: income - Math.abs(expense),
       balance: parseBrl(record[balanceIndex] ?? ""),
     };
