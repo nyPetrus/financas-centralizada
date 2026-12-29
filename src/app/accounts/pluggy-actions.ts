@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { classifyAfterLoad } from "@/lib/supabase/classify-pending";
 import { pluggyClient } from "@/lib/pluggy/client";
+import { dropReversedInstallments } from "@/lib/pluggy/reversed-installments";
 import type { Item, Transaction } from "pluggy-sdk";
 
 export async function getPluggyConnectToken() {
@@ -207,12 +208,15 @@ export async function syncPluggyItem(itemId: string): Promise<{ hasNew: boolean 
     pendingCutoff.setUTCDate(pendingCutoff.getUTCDate() + 1);
     const pendingCutoffDate = pendingCutoff.toISOString().slice(0, 10);
 
-    const postedTransactions = dropBillLineDuplicates(
+    const reportedTransactions = dropBillLineDuplicates(
       transactions.filter((transaction) => {
         if (transaction.status !== "PENDING") return true;
         return transaction.date.toISOString().slice(0, 10) <= pendingCutoffDate;
       }),
     );
+    const postedTransactions = isCreditCard
+      ? dropReversedInstallments(reportedTransactions, accountAmount)
+      : reportedTransactions;
 
     const signedAmount = (transaction: Transaction) =>
       transaction.type === "DEBIT" ? -Math.abs(accountAmount(transaction)) : Math.abs(accountAmount(transaction));
